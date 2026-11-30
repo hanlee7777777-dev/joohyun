@@ -21,3 +21,11 @@ body[data-jhpage="gallery"] .sect .item:active,body[data-jhpage="gallery"] .jhPr
 /* 글자 박스 누르는 동안 확대 (손 떼면 원래대로) */
 .jhPromoTr,.jhZoomTxt{transition:transform .2s ease;-webkit-tap-highlight-color:transparent;cursor:pointer;}
 .jhPromoTr:active,.jhZoomTxt:active{transform:scale(1.12);position:relative;z-index:5;}
+
+/* 갤럭시 폴드·태블릿(가로 601~1023px): 서브페이지 본문·사진·박스를 화면 폭에 꽉 차게 */
+@media (min-width:601px) and (max-width:1023px){
+  #subPage .wrap,[id^="subPage"] .wrap{max-width:100%!important;}
+  [id^="subPage"] .nav{max-width:100%!important;}
+  .subFoot3{max-width:100%!important;}
+  .jhBtnSec{max-width:100%!important;}
+}
