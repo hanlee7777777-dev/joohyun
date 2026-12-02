@@ -32,3 +32,9 @@ body[data-jhpage="gallery"] .sect .item:active,body[data-jhpage="gallery"] .jhPr
 
 /* 사진 위 글자를 모든 언어에서 표시 (한국어 포함) */
 .jhGalT.jhGalTAll{display:block!important;position:absolute;transform:translate(-50%,-50%);color:#fff;text-align:center;line-height:1.3;pointer-events:none;z-index:2;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6);}
+
+/* 자동차 문구 애니메이션: 차는 항상 선 위, 글자는 차가 지나간 직후 나타남 (jh-common.js가 위치 계산) */
+.runningDogWrap .runningDog{top:auto!important;bottom:10px!important;line-height:0!important;font-size:0!important;height:20px!important;}
+.runningDogWrap .runningDog svg{display:block!important;}
+html.jhCarSync .runningDog,html.jhCarSync .carLetter,html.jhCarSync .wLetter,html.jhCarSync .carTrailSvg path{animation:none!important;}
+html.jhCarSync .carLetter,html.jhCarSync .wLetter{transition:opacity .35s ease;}
