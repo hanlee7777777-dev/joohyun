@@ -38,3 +38,10 @@ body[data-jhpage="gallery"] .sect .item:active,body[data-jhpage="gallery"] .jhPr
 .runningDogWrap .runningDog svg{display:block!important;}
 html.jhCarSync .runningDog,html.jhCarSync .carLetter,html.jhCarSync .wLetter,html.jhCarSync .carTrailSvg path{animation:none!important;}
 html.jhCarSync .carLetter,html.jhCarSync .wLetter{transition:opacity .35s ease;}
+
+/* 갤럭시 탭 등 태블릿 가로 화면: 아래로 스크롤하면 상단·하단 바(카톡·라인) 숨김, 위로 올리면 다시 표시 */
+@media (orientation:landscape) and (pointer:coarse) and (min-width:1024px){
+  .top,[id^="subPage"] .nav,.bottom,.subFoot3{transition:translate .3s ease,transform .3s ease!important;}
+  html.jhBarsHideT .top,html.jhBarsHideT [id^="subPage"] .nav{translate:0 -110%;}
+  html.jhBarsHideT .bottom,html.jhBarsHideT .subFoot3{translate:0 110%;}
+}
