@@ -66,3 +66,20 @@ window.addEventListener('load',function(){setTimeout(go,50);setTimeout(go,400);}
   }
   requestAnimationFrame(frame);
 })();
+
+/* 태블릿 가로 화면 바 자동 숨김 (휴대폰 가로 화면과 같은 방식) */
+(function(){
+  var mq=window.matchMedia('(orientation: landscape) and (pointer: coarse) and (min-width: 1024px)');
+  var lastY=window.scrollY||0,tick=false,H=document.documentElement;
+  function run(){
+    tick=false;
+    if(!mq.matches){H.classList.remove('jhBarsHideT');lastY=window.scrollY||0;return;}
+    var y=window.scrollY||0;
+    if(y<=40)H.classList.remove('jhBarsHideT');
+    else if(y>lastY+4)H.classList.add('jhBarsHideT');
+    else if(y<lastY-4)H.classList.remove('jhBarsHideT');
+    lastY=y;
+  }
+  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(run);}},{passive:true});
+  window.addEventListener('resize',run);window.addEventListener('orientationchange',function(){H.classList.remove('jhBarsHideT');lastY=window.scrollY||0;});
+})();
