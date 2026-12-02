@@ -40,3 +40,29 @@ window.addEventListener('load',function(){setTimeout(go,50);setTimeout(go,400);}
 
 /* 아이폰에서도 누르는 동안 확대(:active)가 작동하도록 */
 /* jhActiveTouch */document.addEventListener("touchstart",function(){},{passive:true});
+
+/* 자동차 문구 애니메이션 동기화 — 차가 글자를 지나가는 순간 그 글자가 나타남 (메인·서브·PC·모바일 동일) */
+(function(){
+  var CYCLE=24000, RUN=0.696*CYCLE;
+  if(!document.querySelector('.runningDogWrap')) return;
+  document.documentElement.classList.add('jhCarSync');
+  var t0=performance.now();
+  function cx(el){var r=el.getBoundingClientRect();return r.left+r.width/2;}
+  function frame(now){
+    var t=(now-t0)%CYCLE, p=Math.min(t/RUN,1);
+    var wraps=document.querySelectorAll('.runningDogWrap');
+    for(var i=0;i<wraps.length;i++){
+      var w=wraps[i]; if(!w.offsetParent) continue;
+      var wr=w.getBoundingClientRect(), W=wr.width;
+      var car=w.querySelector('.runningDog'); if(!car) continue;
+      var leftPct=-15+120*p; car.style.left=leftPct+'%'; car.style.transform='scaleX(-1)';
+      var carX=wr.left+W*leftPct/100+car.offsetWidth*0.5;   /* 차 중앙 */
+      var path=w.querySelector('.carTrailSvg path');
+      if(path){var f=Math.max(0,Math.min(1,(carX-wr.left)/W));path.style.strokeDashoffset=(100-100*f)+'';}
+      var root=w.parentNode, letters=root.querySelectorAll('.carLetter,.wLetter');
+      for(var k=0;k<letters.length;k++){var L=letters[k];var on=(t<RUN+50&&p<1)?(carX>=cx(L)):true;L.style.opacity=on?'1':'0';}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
