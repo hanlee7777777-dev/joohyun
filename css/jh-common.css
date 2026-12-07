@@ -55,3 +55,4 @@ html[data-jhlang="hy"] header.top .logoText [data-i18n-html="heroSlogan"]{font-s
 html[data-jhlang="es"] section.hero .heroSignatureImg{translate:0 -36px;}
 html[data-jhlang="hy"] section.hero .heroSignatureImg{translate:0 -64px;}
 html[data-jhlang="en"] section.hero .heroSignatureImg{translate:0 -30px;}
+html[data-jhlang="hy"] [data-i18n="rt_n4ba"]{font-size:3.5cqw!important;}
