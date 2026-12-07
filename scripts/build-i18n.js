@@ -130,6 +130,9 @@ function build() {
         s = s.replace(new RegExp('(<meta ' + reEsc(a) + ' content=")[^"]*"'), (_, x) => x + escAttr(v) + '"');
       }
       s = s.split('content="ko_KR"').join('content="' + L.locale + '"');
+      const sn = (CFG.siteName && CFG.siteName[L.code]) || 'J.JOOHYUN';
+      s = s.replace(/(<meta property="og:site_name" content=")[^"]*"/, (_, x) => x + escAttr(sn) + '"');
+      s = s.replace(/("@type":\s*"WebSite",\s*"name":\s*")[^"]*(",\s*"alternateName":\s*")[^"]*(",\s*"url":\s*")[^"]*"/, (_, a, b, c) => a + sn + b + 'J.JOOHYUN' + c + lUrl(L.folder, p) + '"');
       s = s.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + lUrl(L.folder, p) + '">');
       s = s.replace(/(<meta property="og:url" content=")[^"]*"/, (_, x) => x + lUrl(L.folder, p) + '"');
       s = s.replace('<link rel="canonical"', alt + '<link rel="canonical"');
