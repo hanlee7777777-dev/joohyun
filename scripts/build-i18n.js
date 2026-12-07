@@ -117,8 +117,9 @@ function build() {
       s = bake(s, 'data-i18n', dic, false);
       s = bakePh(s, dic);
       // 한국어 이미지 설명(alt)·고정 문구 → 영어
-      s = s.replace(/\salt="([^"]*)"/g, (m0, a) => (ALT.alt[a] ? ' alt="' + escAttr(ALT.alt[a]) + '"' : m0));
-      s = s.replace(/>(\s*)([^<>]*?[가-힣][^<>]*?)(\s*)</g, (m0, a, t, b) => (ALT.text[t] ? '>' + a + ALT.text[t] + b + '<' : m0));
+      const AA = ALT['alt_' + L.code] || ALT.alt, AT = ALT['text_' + L.code] || ALT.text;
+      s = s.replace(/\salt="([^"]*)"/g, (m0, a) => (AA[a] ? ' alt="' + escAttr(AA[a]) + '"' : m0));
+      s = s.replace(/>(\s*)([^<>]*?[가-힣][^<>]*?)(\s*)</g, (m0, a, t, b) => (AT[t] ? '>' + a + AT[t] + b + '<' : m0));
       s = s.replace(new RegExp('href="/(' + SLUGS.map(reEsc).join('|') + ')"', 'g'), 'href="/' + L.folder + '/$1"');
       s = s.split('href="/"').join('href="/' + L.folder + '"');
       s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
