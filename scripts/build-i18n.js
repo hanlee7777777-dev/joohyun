@@ -12,6 +12,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'dist');
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n-pages.json'), 'utf8'));
+const ALT = JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n-alt.json'), 'utf8'));
 const BASE = 'https://www.joo92.com';
 const PAGES = CFG.pages;
 const SLUGS = PAGES.filter(p => p !== 'index');
@@ -115,9 +116,29 @@ function build() {
       s = bake(s, 'data-i18n-html', dic, true);
       s = bake(s, 'data-i18n', dic, false);
       s = bakePh(s, dic);
+      // 한국어 이미지 설명(alt)·고정 문구 → 영어
+      s = s.replace(/\salt="([^"]*)"/g, (m0, a) => (ALT.alt[a] ? ' alt="' + escAttr(ALT.alt[a]) + '"' : m0));
+      s = s.replace(/>(\s*)([^<>]*?[가-힣][^<>]*?)(\s*)</g, (m0, a, t, b) => (ALT.text[t] ? '>' + a + ALT.text[t] + b + '<' : m0));
       s = s.replace(new RegExp('href="/(' + SLUGS.map(reEsc).join('|') + ')"', 'g'), 'href="/' + L.folder + '/$1"');
       s = s.split('href="/"').join('href="/' + L.folder + '"');
       s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
+      // 매장 정보(구조화 데이터) → 영어
+      s = s.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (m0, a, j, b) => {
+        let o; try { o = JSON.parse(j); } catch (e) { return m0; }
+        const S = ALT.salon;
+        if (o['@type'] === 'Service') {
+          const V = (ALT.service || {})[p];
+          if (V) { o.serviceType = V.serviceType; o.name = V.name; o.description = V.description; }
+          o.areaServed = S.areaServed[0]; o.url = lUrl(L.folder, p);
+          if (o.provider) { o.provider.name = S.name; o.provider.url = lUrl(L.folder, 'index'); }
+          return a + '\n' + JSON.stringify(o, null, 2) + '\n' + b;
+        }
+        if (o['@type'] !== 'HairSalon') return m0;
+        o.name = S.name; o.description = S.description; o.areaServed = S.areaServed; o.priceRange = S.priceRange;
+        o.url = lUrl(L.folder, p);
+        if (o.address) { o.address.streetAddress = S.streetAddress; o.address.addressLocality = S.addressLocality; o.address.addressRegion = S.addressRegion; }
+        return a + '\n' + JSON.stringify(o, null, 2) + '\n' + b;
+      });
       const home = BASE + '/' + L.folder;
       s = s.split("window.location.href='" + BASE + "/'").join("window.location.href='" + home + "'");
       s = s.split("location.href = '" + BASE + "/'").join("location.href = '" + home + "'");
