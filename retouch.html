@@ -88,7 +88,7 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
   ]
 }
 </script>
-<script>try{var __l=localStorage.getItem('jhLang');if(__l&&__l!=='ko'){["/i18n/common.js?v=20261207hy","/i18n/retouch.js?v=20261207hy"].forEach(function(u){var k=document.createElement('link');k.rel='preload';k.as='script';k.href=u;document.head.appendChild(k);});}}catch(e){}</script>
+<script>try{var __l=localStorage.getItem('jhLang');if(__l&&__l!=='ko'){["/i18n/common.js?v=20261207hy2","/i18n/retouch.js?v=20261207hy"].forEach(function(u){var k=document.createElement('link');k.rel='preload';k.as='script';k.href=u;document.head.appendChild(k);});}}catch(e){}</script>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -4293,7 +4293,7 @@ document.addEventListener('touchend', function(e){
   document.addEventListener("click",function(){ menu.style.display="none"; });
 
   var I18N = {};
-  var __jhI18nFiles = ["/i18n/common.js?v=20261207hy","/i18n/retouch.js?v=20261207hy"];
+  var __jhI18nFiles = ["/i18n/common.js?v=20261207hy2","/i18n/retouch.js?v=20261207hy"];
   var __jhI18nState = 0, __jhI18nCbs = [];
   function __jhLoadI18n(cb){
     if(__jhI18nState===2){ cb(); return; }
@@ -6424,7 +6424,7 @@ document.addEventListener('DOMContentLoaded', function(){
          <img class="jhHairGuideImg" data-lang="es" src="/images/site/hairguide-es.webp" alt="기장 참고 이미지" style="width:100%;display:none;border-radius:16px;border:1px solid #f3a8c8;" loading="lazy" decoding="async">
          <img class="jhHairGuideImg" data-lang="hy" src="/images/site/hairguide-hy.webp" alt="기장 참고 이미지" style="width:100%;display:none;border-radius:16px;border:1px solid #f3a8c8;" loading="lazy" decoding="async">
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;">
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;">
           <div style="text-align:center;">
             <img src="/images/site/79b11002d1.webp" alt="숏단발 / 숏컷" style="width:100%;border-radius:12px;display:block;" loading="lazy">
             <p style="margin:6px 0 0;font-size:13px;font-weight:700;color:#3b0a5c;" data-i18n="sp17_row_shotcut">숏컷</p>
