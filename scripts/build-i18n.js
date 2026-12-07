@@ -77,8 +77,9 @@ function bakePh(s, dic) {
   });
 }
 
-function removeKoOnly(s) {
-  const re = new RegExp('<([a-zA-Z0-9]+)\\b[^>]*\\sclass="[^"]*\\b(?:' + KO_ONLY.join('|') + ')\\b[^"]*"[^>]*>', 'g');
+function removeKoOnly(s) { return removeClass(s, KO_ONLY.join('|')); }
+function removeClass(s, cls) {
+  const re = new RegExp('<([a-zA-Z0-9]+)\\b[^>]*\\sclass="[^"]*\\b(?:' + cls + ')\\b[^"]*"[^>]*>', 'g');
   const starts = [];
   let m;
   while ((m = re.exec(s))) starts.push({ start: m.index, end: re.lastIndex, tag: m[1].toLowerCase() });
@@ -113,6 +114,7 @@ function build() {
       const keep = [];
       s = s.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/g, m => { keep.push(m); return '\u0000' + (keep.length - 1) + '\u0000'; });
       s = removeKoOnly(s);
+      s = ['en', 'es', 'hy'].includes(L.code) ? s.split('class="faqItem jhUsOnly" style="display:none"').join('class="faqItem jhUsOnly"') : removeClass(s, 'jhUsOnly');
       s = bake(s, 'data-i18n-html', dic, true);
       s = bake(s, 'data-i18n', dic, false);
       s = bakePh(s, dic);
