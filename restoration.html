@@ -872,7 +872,7 @@ document.addEventListener('selectstart', function(e){ e.preventDefault(); });
       var src = flags[lang] || (lang==="ko" && curFlagImg ? curFlagImg.getAttribute("src") : "");
       var img = document.createElement("img");
       img.src = src;
-      var extraBorder = (lang === "vi" || lang === "th" || lang === "zh" || lang === "zh-TW") ? ",0 0 0 1px #fff" : "";
+      var extraBorder = (lang === "vi" || lang === "th" || lang === "zh" || lang === "zh-TW" || lang === "es" || lang === "hy") ? ",0 0 0 1px #fff" : "";
       img.style.cssText = "width:26px;height:18px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08)" + extraBorder + ";object-fit:cover;display:block;";
       fw.replaceWith(img);
     }
@@ -951,7 +951,7 @@ document.addEventListener('selectstart', function(e){ e.preventDefault(); });
   function applySavedLangOnLoad(){
     if(savedLang && flags[savedLang]){
       curFlagImg.src = flags[savedLang];
-      if(savedLang === "vi" || savedLang === "th" || savedLang === "zh" || savedLang === "zh-TW"){ curFlagImg.style.border = "0.7px solid #fff"; }
+      if(savedLang === "vi" || savedLang === "th" || savedLang === "zh" || savedLang === "zh-TW" || savedLang === "es" || savedLang === "hy"){ curFlagImg.style.border = "0.7px solid #fff"; }
       applyLang(savedLang);
     }
   }
@@ -965,7 +965,7 @@ document.addEventListener('selectstart', function(e){ e.preventDefault(); });
     opt.addEventListener("click",function(){
       var lang = this.dataset.lang;
       curFlagImg.src = flags[lang] || curFlagImg.src;
-      if(lang === "vi" || lang === "th" || lang === "zh" || lang === "zh-TW"){
+      if(lang === "vi" || lang === "th" || lang === "zh" || lang === "zh-TW" || lang === "es" || lang === "hy"){
         curFlagImg.style.border = "0.7px solid #fff";
       } else {
         curFlagImg.style.border = "none";
