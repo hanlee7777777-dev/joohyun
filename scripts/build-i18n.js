@@ -1,7 +1,7 @@
 /*
  * 제이주현 외국어 페이지 자동 생성 (Vercel 배포 때 자동 실행)
  * - 저장소 전체를 dist/ 로 복사한 뒤, 한국어 html + i18n 번역 파일로
- *   /en /ja /zh /zh-tw /vi /th 페이지를 새로 만들어 덮어씁니다.
+ *   /en /ja /zh /zh-tw /es /vi /th 페이지를 새로 만들어 덮어씁니다.
  * - 페이지별 외국어 제목·설명: scripts/i18n-pages.json
  * - 외국어 페이지에서 빼고 싶은 부분: class 에 jhKoOnly 를 붙이면 됩니다.
  */

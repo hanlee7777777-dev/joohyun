@@ -41,6 +41,13 @@
    "htmlLang": "th",
    "hreflang": "th",
    "locale": "th_TH"
+  },
+  {
+   "code": "es",
+   "folder": "es",
+   "htmlLang": "es",
+   "hreflang": "es",
+   "locale": "es_ES"
   }
  ],
  "pages": [
@@ -357,6 +364,56 @@
     "แกลเลอรีผลงานต่อผม | J.JOOHYUN",
     "ผลงานของผู้อำนวยการจูฮยอน: ต่อผมสี ไฮไลต์ ถักสลิม 1 มม. ล้างสีดำและฟอกสี"
    ]
+  },
+  "es": {
+   "index": [
+    "Extensiones de cabello en Gangnam, Seúl | J.JOOHYUN",
+    "Extensiones imperceptibles en Gangnam, Seúl. Servicio 1:1 de la directora Joohyun, a medida de tu rostro y tu cabello. Consulta 24/7."
+   ],
+   "course": [
+    "Curso de extensiones en Seúl | J.JOOHYUN",
+    "Formación 1:1 en extensiones en Gangnam, Seúl: de la técnica a la práctica con clientas reales, con la directora Joohyun, medallista de oro."
+   ],
+   "price": [
+    "Precios de extensiones en Seúl | J.JOOHYUN",
+    "Precios de extensiones por largo en J.JOOHYUN, Gangnam, Seúl. Consulta la guía completa de precios antes de reservar."
+   ],
+   "restoration": [
+    "Reparación y restauración de extensiones | Seúl",
+    "¿Corte fallido, extensiones dañadas o uniones visibles? Diagnosticamos y rediseñamos para recuperar un look natural. J.JOOHYUN, Gangnam, Seúl."
+   ],
+   "slim-braid": [
+    "Extensiones trenzado slim 1 mm y pelo corto | Seúl",
+    "Extensiones de trenzado slim de 1 mm hechas a mano, sin presión ni tirones: imperceptibles incluso en cabello corto o bob. J.JOOHYUN, Gangnam, Seúl."
+   ],
+   "black-color-cut": [
+    "Quitar negro, decoloración, color y corte | Seúl",
+    "De quitar el tinte negro a decolorar, dar color y cortar extensiones: la directora Joohyun revisa tu cabello y cuero cabelludo y lo hace todo ella misma."
+   ],
+   "color-point": [
+    "Extensiones de color y punto arcoíris | Seúl",
+    "Extensiones de color básico, especial y de punto diseñadas por la directora Joohyun, pionera del color arcoíris. Gangnam, Seúl."
+   ],
+   "retouch": [
+    "Retoque y retirada de extensiones | Gangnam",
+    "Retoque, retirada y volumen añadido para tus extensiones en J.JOOHYUN, Sinnonhyeon, Gangnam, Seúl."
+   ],
+   "care": [
+    "Cómo cuidar tus extensiones | J.JOOHYUN",
+    "Consejos de lavado, cepillado y descanso para mantener tus extensiones naturales y bonitas por más tiempo."
+   ],
+   "suggestion": [
+    "Las mejores extensiones de Gangnam | J.JOOHYUN",
+    "¿Buscas el mejor salón de extensiones de Gangnam? Diseño 1:1 de la directora Joohyun según tu rostro y cabello, cerca de Sinsa y Cheongdam."
+   ],
+   "review": [
+    "Reseñas de extensiones | J.JOOHYUN Gangnam",
+    "Reseñas reales y fotos de antes y después de clientas de extensiones de J.JOOHYUN en Gangnam, Seúl."
+   ],
+   "gallery": [
+    "Galería de fotos de extensiones | J.JOOHYUN",
+    "Trabajos de la directora Joohyun: color y punto, trenzado slim de 1 mm, quitar negro y decoloración con extensiones en Gangnam, Seúl."
+   ]
   }
  },
  "keywords": {
@@ -365,6 +422,7 @@
   "zh": "首尔接发, 江南接发, 韩国接发, 编织接发, J.JOOHYUN",
   "zh-TW": "首爾接髮, 江南接髮, 韓國接髮, 編織接髮, J.JOOHYUN",
   "vi": "nối tóc Seoul, nối tóc Gangnam, nối tóc Hàn Quốc, nối tóc tết, J.JOOHYUN",
-  "th": "ต่อผม โซล, ต่อผม กังนัม, ต่อผม เกาหลี, ต่อผมถัก, J.JOOHYUN"
+  "th": "ต่อผม โซล, ต่อผม กังนัม, ต่อผม เกาหลี, ต่อผมถัก, J.JOOHYUN",
+  "es": "extensiones de cabello Seúl, extensiones de cabello Gangnam, extensiones coreanas, extensiones Corea, extensiones trenzado slim 1 mm, J.JOOHYUN"
  }
 }
