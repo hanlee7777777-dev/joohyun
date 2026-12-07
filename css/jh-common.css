@@ -50,3 +50,8 @@ html.jhCarSync .carLetter,html.jhCarSync .wLetter{transition:opacity .35s ease;}
 html[data-jhlang="hy"] header.top .logo{min-width:0;}
 html[data-jhlang="hy"] header.top .logoText b{font-size:14px!important;}
 html[data-jhlang="hy"] header.top .logoText [data-i18n-html="heroSlogan"]{font-size:17px!important;letter-spacing:-0.02em;}
+
+/* 스페인어·아르메니아어: 히어로 서명이 분홍 박스에 겹치지 않게 위로 */
+html[data-jhlang="es"] section.hero .heroSignatureImg{translate:0 -36px;}
+html[data-jhlang="hy"] section.hero .heroSignatureImg{translate:0 -64px;}
+html[data-jhlang="en"] section.hero .heroSignatureImg{translate:0 -30px;}
