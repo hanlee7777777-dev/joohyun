@@ -45,3 +45,8 @@ html.jhCarSync .carLetter,html.jhCarSync .wLetter{transition:opacity .35s ease;}
   html.jhBarsHideT .top,html.jhBarsHideT [id^="subPage"] .nav{translate:0 -110%;}
   html.jhBarsHideT .bottom,html.jhBarsHideT .subFoot3{translate:0 110%;}
 }
+
+/* 아르메니아어: 상단 제목이 길어 국기가 밀리지 않게 */
+html[data-jhlang="hy"] header.top .logo{min-width:0;}
+html[data-jhlang="hy"] header.top .logoText b{font-size:14px!important;}
+html[data-jhlang="hy"] header.top .logoText [data-i18n-html="heroSlogan"]{font-size:17px!important;letter-spacing:-0.02em;}
