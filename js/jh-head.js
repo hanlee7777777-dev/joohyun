@@ -13,3 +13,11 @@ window.addEventListener('load',function(){go();setTimeout(go,300);});
 var c=0;(function tick(){go();if(++c<90)requestAnimationFrame(tick);})();
 setTimeout(show,1200);
 }catch(e){}})();
+/* 한국어 페이지: 저장된 외국어가 있으면 해당 언어 주소로 바로 이동 (한국어 화면 깜빡임 방지) */
+(function(){try{if(document.documentElement.hasAttribute('data-jhlang'))return;
+var F={en:'en',ja:'ja',zh:'zh','zh-TW':'zh-tw',vi:'vi',th:'th',es:'es',hy:'hy'};
+function url(g){var p=location.pathname.replace(/\.html$/,'').replace(/^\/+|\/+$/g,'');if(p==='index')p='';return '/'+F[g]+(p?'/'+p:'')+location.search+location.hash;}
+var l=null;try{l=localStorage.getItem('jhLang');}catch(e){}
+if(l&&F[l]){location.replace(url(l));return;}
+document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('.langOpt[data-lang]');if(!o)return;var g=o.getAttribute('data-lang');if(!F[g])return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem('jhLang',g);}catch(x){}location.href=url(g);},true);
+}catch(e){}})();
