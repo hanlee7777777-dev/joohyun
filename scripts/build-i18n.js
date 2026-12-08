@@ -148,6 +148,8 @@ function build() {
       s = s.split("location.href='" + BASE + "/'").join("location.href='" + home + "'");
       s = s.replace(new RegExp("'(/(?:" + SLUGS.map(reEsc).join('|') + "))'", 'g'), "'/" + L.folder + "$1'");
       const [t, d] = CFG.meta[L.code][p];
+      { const fm = s.match(/var flags=\{([\s\S]*?)\};/); if (fm) { const re = new RegExp('(?:^|[,{\\s])"?' + L.code.replace('-', '\\-') + '"?\\s*:\\s*"([^"]+)"'); const fx = fm[1].match(re); if (fx) { const bd = ['vi', 'th', 'zh', 'zh-TW', 'es', 'hy'].includes(L.code) ? 'border:0.7px solid #fff;' : ''; s = s.replace(/(<img id="langCurrentFlag" src=")[^"]*(" style=")/, (_, a, c) => a + fx[1] + c + bd); } } }
+      s = s.replace(/(<img class="jhHairGuideImg" data-lang="([^"]+)"[^>]*?style="[^"]*?)display:(?:none|block)/g, (m0, a, lg) => a + 'display:' + (lg === L.code ? 'block' : 'none'));
       s = s.replace('<html lang="ko">', '<html lang="' + L.htmlLang + '" data-jhlang="' + L.code + '">');
       s = s.replace(/<title>[^<]*<\/title>/, '<title>' + escText(t) + '</title>');
       for (const [a, v] of [['name="description"', d], ['property="og:title"', t], ['property="og:description"', d], ['name="twitter:title"', t], ['name="twitter:description"', d], ['name="keywords"', CFG.keywords[L.code]]]) {
