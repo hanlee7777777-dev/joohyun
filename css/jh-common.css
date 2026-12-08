@@ -57,3 +57,4 @@ html[data-jhlang="hy"] section.hero .heroSignatureImg{translate:0 -64px;}
 html[data-jhlang="en"] section.hero .heroSignatureImg{translate:0 -30px;}
 html[data-jhlang="hy"] [data-i18n="rt_n4ba"]{font-size:3.5cqw!important;}
 html[data-jhlang="en"] .jhUsOnly,html[data-jhlang="es"] .jhUsOnly,html[data-jhlang="hy"] .jhUsOnly{display:block!important;}
+html[data-jhlang]:not([data-jhlang="ko"]) .jhKoBrand{display:none!important;}
