@@ -16,7 +16,7 @@ const ALT = JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n-alt.json'), 'u
 const BASE = 'https://www.joo92.com';
 const PAGES = CFG.pages;
 const SLUGS = PAGES.filter(p => p !== 'index');
-const KO_ONLY = ['jhKoOnly'];
+const KO_ONLY = ['jhKoOnly', 'jhKoBrand'];
 const VOID = new Set(['img', 'input', 'br', 'meta', 'link', 'hr', 'source']);
 const SKIP = new Set(['.git', 'dist', 'node_modules', 'scripts', '.vercel', '.github']);
 
