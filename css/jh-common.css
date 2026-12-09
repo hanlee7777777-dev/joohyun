@@ -61,11 +61,11 @@ html[data-jhlang]:not([data-jhlang="ko"]) .jhKoBrand{display:none!important;}
 body.subOpen .top{position:sticky!important;top:0!important;left:auto!important;transform:none!important;margin-left:auto!important;margin-right:auto!important;}
 body.subOpen [id^="subPage"] .nav{top:72px!important;}
 html.barsAutoHide body.subOpen .top{transform:translateY(-100%)!important;}
-body.subOpen .top{transition:transform .25s ease!important;}
+body.subOpen .top{transition:translate .25s ease!important;}
 body.subOpen [id^="subPage"] .nav{transition:top .25s ease,transform .3s ease!important;}
-html.jhHdrHide body.subOpen .top{transform:translateY(-100%)!important;}
+html.jhHdrHide body.subOpen .top{translate:0 -100%!important;}
 html.jhHdrHide body.subOpen [id^="subPage"] .nav{top:0!important;}
-body.jhSubPage header.top{position:sticky!important;top:0!important;transition:transform .25s ease!important;}
+body.jhSubPage header.top{position:sticky!important;top:0!important;transition:translate .25s ease!important;}
 body.jhSubPage > .nav{top:var(--jhHdrH,78px)!important;transition:top .25s ease,transform .3s ease!important;}
-html.jhHdrHide body.jhSubPage header.top{transform:translateY(-100%)!important;}
+html.jhHdrHide body.jhSubPage header.top{translate:0 -100%!important;}
 html.jhHdrHide body.jhSubPage > .nav{top:0!important;}
