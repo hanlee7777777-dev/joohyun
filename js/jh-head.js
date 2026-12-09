@@ -21,3 +21,9 @@ var l=null;try{l=localStorage.getItem('jhLang');}catch(e){}
 if(l&&F[l]){location.replace(url(l));return;}
 document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('.langOpt[data-lang]');if(!o)return;var g=o.getAttribute('data-lang');if(!F[g])return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem('jhLang',g);}catch(x){}location.href=url(g);},true);
 }catch(e){}})();
+/* 하위 페이지: 스크롤 내리면 로고 줄 숨김(제목만), 올리면 다시 표시 */
+(function(){try{var last=window.scrollY||0,H=document.documentElement;
+window.addEventListener('scroll',function(){var y=window.scrollY||0,b=document.body;
+if(!b||!b.classList.contains('subOpen')||y<120){H.classList.remove('jhHdrHide');last=y;return;}
+if(y>last+6){H.classList.add('jhHdrHide');last=y;}else if(y<last-6){H.classList.remove('jhHdrHide');last=y;}
+},{passive:true});}catch(e){}})();
