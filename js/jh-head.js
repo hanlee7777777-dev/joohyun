@@ -21,10 +21,10 @@ var l=null;try{l=localStorage.getItem('jhLang');}catch(e){}
 if(l&&F[l]){location.replace(url(l));return;}
 document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('.langOpt[data-lang]');if(!o)return;var g=o.getAttribute('data-lang');if(!F[g])return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem('jhLang',g);}catch(x){}location.href=url(g);},true);
 }catch(e){}})();
-/* 하위 페이지: 위로 되돌아갈 때 로고 줄 숨김(제목만), 아래로 읽을 때 표시 */
+/* 하위 페이지: 아래로 읽을 때 제목 줄만, 위로 되돌아갈 때 로고 줄도 표시 */
 (function(){try{var last=window.scrollY||0,H=document.documentElement;
 window.addEventListener('scroll',function(){var y=window.scrollY||0,b=document.body;
 if(b&&b.classList.contains('jhSubPage')){var hd=document.querySelector('header.top');if(hd)H.style.setProperty('--jhHdrH',hd.offsetHeight+'px');}
 if(!b||!(b.classList.contains('subOpen')||b.classList.contains('jhSubPage'))||y<120){H.classList.remove('jhHdrHide');last=y;return;}
-if(y<last-6){H.classList.add('jhHdrHide');last=y;}else if(y>last+6){H.classList.remove('jhHdrHide');last=y;}
+if(y>last+6){H.classList.add('jhHdrHide');last=y;}else if(y<last-6){H.classList.remove('jhHdrHide');last=y;}
 },{passive:true});}catch(e){}})();
