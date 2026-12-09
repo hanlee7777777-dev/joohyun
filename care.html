@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script src="/js/jh-head.js"></script>
+<script src="/js/jh-head.js?v=20261209h"></script>
 
 <meta charset="utf-8">
 <script>(function(){var M={'7':'/slim-braid','8':'/suggestion','12':'/price','18':'/course'};var c=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';var m=location.hash.match(/^#sub(\d+)$/);if(m&&M[m[1]]&&M[m[1]]!==c){location.replace(M[m[1]]);}
@@ -8647,7 +8647,7 @@ function clean(){if(location.hash==='#sub'+N){try{history.replaceState({sub:N},'
 function reopen(){var any=[].some.call(document.querySelectorAll('[id^=subPage]'),function(e){return e.style.display==='block'});if(!location.hash&&!any){var s=document.getElementById('subPage'+N);if(s){s.style.display='block';s.setAttribute('aria-hidden','false');document.body.classList.add('subOpen');}}}
 document.addEventListener('DOMContentLoaded',function(){setTimeout(clean,0);});window.addEventListener('load',clean);
 window.addEventListener('popstate',function(){setTimeout(reopen,0);});})();</script>
-<link rel="stylesheet" href="/css/jh-common.css">
+<link rel="stylesheet" href="/css/jh-common.css?v=20261209h">
 <script src="/js/jh-common.js"></script>
 </body>
 </html>
