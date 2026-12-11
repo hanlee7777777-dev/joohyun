@@ -69,3 +69,12 @@ body.jhSubPage header.top{position:sticky!important;top:0!important;transition:t
 body.jhSubPage > .nav{top:var(--jhHdrH,78px)!important;transition:top .25s ease,transform .3s ease!important;}
 html.jhHdrHide body.jhSubPage header.top{translate:0 -100%!important;}
 html.jhHdrHide body.jhSubPage > .nav{top:0!important;}
+
+.jhPhTtl{display:block;color:#c2185b;font-size:19px;font-weight:800;line-height:1.4;margin:0 4px 12px;padding-top:16px;text-align:left;word-break:keep-all;}
+.jhPhTtl[data-i18n-html="faq_n9_desc_ttl"] ~ .jhPromoTr[data-i18n-html="faq_n9_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="cr_k1_desc_ttl"] ~ .jhPromoTr[data-i18n-html="cr_k1_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="cp_rb_desc_ttl"] ~ .jhPromoTr[data-i18n-html="cp_rb_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="crs_k1_desc_ttl"] ~ .jhPromoTr[data-i18n-html="crs_k1_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="rs_n_desc_ttl"] ~ .jhPromoTr[data-i18n-html="rs_n_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="rt_n4_desc_ttl"] ~ .jhPromoTr[data-i18n-html="rt_n4_desc"] .jhPtT{display:none;}
+.jhPhTtl + .jhCapWrap{margin-top:0!important;}
