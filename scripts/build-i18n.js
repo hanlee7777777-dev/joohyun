@@ -163,9 +163,9 @@ function build() {
       s = s.replace(/(<meta property="og:url" content=")[^"]*"/, (_, x) => x + lUrl(L.folder, p) + '"');
       s = s.replace('<link rel="canonical"', alt + '<link rel="canonical"');
       const force = '<script id="jhEnForce">try{localStorage.setItem(\'jhLang\',\'' + L.code + '\');}catch(e){}' +
-        'var __jhU=' + JSON.stringify(Object.assign({ ko: koUrl(p) }, ...CFG.langs.map(x => ({ [x.code]: lUrl(x.folder, p) })))) + ';' +
+        'var __jhU=' + JSON.stringify(Object.assign({ ko: koUrl(p) }, ...CFG.langs.map(x => ({ [x.code]: lUrl(x.folder, p) }))), (k, v) => (typeof v === 'string' ? (v.replace(/^https?:\/\/[^/]+/, '') || '/') : v)) + ';' +
         'document.addEventListener(\'click\',function(e){var o=e.target.closest&&e.target.closest(\'.langOpt[data-lang]\');if(!o)return;var g=o.getAttribute(\'data-lang\');' +
-        'if(g===\'' + L.code + '\'||!__jhU[g])return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem(\'jhLang\',g);}catch(x){}location.href=__jhU[g];},true);</script>\n';
+        'if(g===\'' + L.code + '\'||!__jhU[g])return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem(\'jhLang\',g);}catch(x){}location.href=__jhU[g]+location.hash;},true);</script>\n';
       s = s.replace('</title>', '</title>\n' + force);
       fs.mkdirSync(path.join(OUT, L.folder), { recursive: true });
       fs.writeFileSync(path.join(OUT, L.folder, p + '.html'), s);
