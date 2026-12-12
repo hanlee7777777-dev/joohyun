@@ -80,3 +80,4 @@ html.jhHdrHide body.jhSubPage > .nav{top:0!important;}
 .jhPhTtl + .jhCapWrap{margin-top:0!important;}
 .jhPhTtl[data-i18n-html="gl_n9_desc_ttl"] ~ .jhPromoTr[data-i18n-html="gl_n9_desc"] .jhPtT{display:none;}
 body[data-jhpage="gallery"] #subPage .sect, body[data-jhpage="gallery"] .sect{margin-top:22px!important;}
+.jhPromoTr p,.jhPromoTr li{font-size:17px!important;line-height:1.62!important;}
