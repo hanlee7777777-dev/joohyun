@@ -52,9 +52,32 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS inventory_logs (id SERIAL PRIMARY KEY, item_id INT NOT NULL REFERENCES inventory_items(id) ON DELETE CASCADE, change INT NOT NULL, reason TEXT NOT NULL, visit_id INT REFERENCES visits(id) ON DELETE SET NULL, memo TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS inventory_logs_visit ON inventory_logs(visit_id)`);
   await q(`CREATE INDEX IF NOT EXISTS visits_date ON visits(visit_date)`);
+  await q(`CREATE TABLE IF NOT EXISTS push_subs (id SERIAL PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ`);
   _ready = true;
+}
+
+const VAPID_PUBLIC = 'BH5bSGy-LesmPwgK9e6Y8wpwUcZmNDBD1LB8Yji7r3mTUIV3wSz2IHPVabwl7DYOgYwYrjn-le-v3RwDG2hknRI';
+let _wp = null;
+async function webpush() {
+  if (_wp) return _wp;
+  if (!process.env.VAPID_PRIVATE_KEY) throw new Error('VAPID_PRIVATE_KEY 없음');
+  const m = await import('web-push'); const wp = m.default || m;
+  wp.setVapidDetails('mailto:admin@joo92.com', VAPID_PUBLIC, process.env.VAPID_PRIVATE_KEY);
+  _wp = wp; return wp;
+}
+// 등록된 모든 기기에 알림 보내기 (만료된 기기는 지움)
+async function pushAll(q, payload, onlyEndpoint) {
+  const wp = await webpush();
+  const subs = onlyEndpoint ? await q(`SELECT * FROM push_subs WHERE endpoint=$1`, [onlyEndpoint]) : await q(`SELECT * FROM push_subs`);
+  let sent = 0;
+  for (const s of subs) {
+    try { await wp.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 60 * 60 * 6, urgency: 'high' }); sent++; }
+    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await q(`DELETE FROM push_subs WHERE id=$1`, [s.id]); }
+  }
+  return { sent, total: subs.length };
 }
 
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, db, ensureTables, noStore };
+module.exports = { isAuthed, setLogin, clearLogin, passwordOk, db, ensureTables, noStore, pushAll, VAPID_PUBLIC };

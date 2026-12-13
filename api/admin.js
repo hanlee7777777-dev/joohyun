@@ -85,7 +85,7 @@ const A = {
     const cid = await findOrCreateCustomer(q, b);
     const vals = [cid, b.start_at, str(b.service, 100), int(b.staff_id), int(b.deposit), status, str(b.memo, 2000)];
     let r;
-    if (b.id) r = (await q(`UPDATE reservations SET customer_id=$2, start_at=$3::timestamptz, service=$4, staff_id=$5, deposit=$6, status=$7, memo=$8 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
+    if (b.id) r = (await q(`UPDATE reservations SET customer_id=$2, reminded_at=CASE WHEN start_at IS DISTINCT FROM $3::timestamptz THEN NULL ELSE reminded_at END, start_at=$3::timestamptz, service=$4, staff_id=$5, deposit=$6, status=$7, memo=$8 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
     else r = (await q(`INSERT INTO reservations(customer_id, start_at, service, staff_id, deposit, status, memo) VALUES($1,$2::timestamptz,$3,$4,$5,$6,$7) RETURNING *`, vals))[0];
     // 완료로 바꾸면 시술 기록을 자동으로 남김
     if (r && status === '완료' && !r.visit_id) {
@@ -136,6 +136,18 @@ const A = {
   async 'inv.logs'(q, b) {
     return q(`SELECT l.*, c.name AS customer_name, v.visit_date::text AS visit_date FROM inventory_logs l LEFT JOIN visits v ON v.id=l.visit_id LEFT JOIN customers c ON c.id=v.customer_id WHERE l.item_id=$1 ORDER BY l.id DESC LIMIT 100`, [int(b.item_id)]);
   },
+
+  // ---------- 알림 기기 ----------
+  async 'push.subscribe'(q, b) {
+    const sub = b.sub || {}; const k = sub.keys || {};
+    if (!sub.endpoint || !k.p256dh || !k.auth) throw new Error('알림 정보가 올바르지 않아요');
+    await q(`INSERT INTO push_subs(endpoint, p256dh, auth, label) VALUES($1,$2,$3,$4) ON CONFLICT (endpoint) DO UPDATE SET p256dh=EXCLUDED.p256dh, auth=EXCLUDED.auth, label=EXCLUDED.label`, [sub.endpoint, k.p256dh, k.auth, str(b.label, 60)]);
+    return { ok: true };
+  },
+  async 'push.unsubscribe'(q, b) { await q(`DELETE FROM push_subs WHERE endpoint=$1`, [String(b.endpoint || '')]); return { ok: true }; },
+  async 'push.list'(q) { return q(`SELECT id, label, created_at, endpoint FROM push_subs ORDER BY id`); },
+  async 'push.delete'(q, b) { await q(`DELETE FROM push_subs WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+  async 'push.test'(q, b) { return L.pushAll(q, { title: '제이주현 관리자', body: '알림이 잘 도착했어요. 예약 12시간 전에 이렇게 알려드려요 💗', url: '/admin' }, b.endpoint || null); },
 
   // ---------- 매출 ----------
   async 'stats.summary'(q, b) {
