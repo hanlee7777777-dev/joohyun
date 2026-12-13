@@ -19,6 +19,19 @@ async function findOrCreateCustomer(q, b) {
   return r[0].id;
 }
 
+// 시술에 쓴 모발: 이전 기록을 되돌리고 새로 차감
+async function setUsage(q, visitId, items) {
+  const old = await q(`SELECT id, item_id, change FROM inventory_logs WHERE visit_id=$1 AND reason='사용'`, [visitId]);
+  for (const l of old) await q(`UPDATE inventory_items SET qty=qty-$2 WHERE id=$1`, [l.item_id, l.change]);
+  if (old.length) await q(`DELETE FROM inventory_logs WHERE visit_id=$1 AND reason='사용'`, [visitId]);
+  const merged = {};
+  for (const it of items || []) { const id = int(it.item_id), n = int(it.qty); if (id && n > 0) merged[id] = (merged[id] || 0) + n; }
+  for (const [id, n] of Object.entries(merged)) {
+    await q(`INSERT INTO inventory_logs(item_id, change, reason, visit_id) VALUES($1,$2,'사용',$3)`, [Number(id), -n, visitId]);
+    await q(`UPDATE inventory_items SET qty=qty-$2 WHERE id=$1`, [Number(id), n]);
+  }
+}
+
 const A = {
   async 'staff.list'(q) { return q(`SELECT id, name, active FROM staff ORDER BY active DESC, id`); },
   async 'staff.save'(q, b) {
@@ -43,8 +56,8 @@ const A = {
     const id = int(b.id);
     const c = (await q(`SELECT * FROM customers WHERE id=$1`, [id]))[0];
     if (!c) throw new Error('고객을 찾을 수 없어요');
-    c.visits = await q(`SELECT v.*, v.visit_date::text AS visit_date, s.name AS staff_name FROM visits v LEFT JOIN staff s ON s.id=v.staff_id WHERE v.customer_id=$1 ORDER BY v.visit_date DESC, v.id DESC`, [id]);
-    c.reservations = await q(`SELECT r.*, s.name AS staff_name FROM reservations r LEFT JOIN staff s ON s.id=r.staff_id WHERE r.customer_id=$1 ORDER BY r.start_at DESC LIMIT 50`, [id]);
+    c.visits = await q(`SELECT v.*, v.visit_date::text AS visit_date, s.name AS staff_name, (SELECT json_agg(json_build_object('item_id', l.item_id, 'qty', -l.change, 'label', concat_ws(' ', i.brand, i.color, CASE WHEN i.length_cm IS NULL THEN NULL ELSE i.length_cm || 'cm' END), 'unit', i.unit) ORDER BY l.id) FROM inventory_logs l JOIN inventory_items i ON i.id=l.item_id WHERE l.visit_id=v.id AND l.reason='사용') AS items FROM visits v LEFT JOIN staff s ON s.id=v.staff_id WHERE v.customer_id=$1 ORDER BY v.visit_date DESC, v.id DESC`, [id]);
+    c.reservations = await q(`SELECT r.*, s.name AS staff_name, vv.price AS visit_price FROM reservations r LEFT JOIN staff s ON s.id=r.staff_id LEFT JOIN visits vv ON vv.id=r.visit_id WHERE r.customer_id=$1 ORDER BY r.start_at DESC LIMIT 50`, [id]);
     c.photos = await q(`SELECT id, visit_id, created_at FROM photos WHERE customer_id=$1 ORDER BY id DESC`, [id]);
     return c;
   },
@@ -62,8 +75,8 @@ const A = {
   },
 
   async 'resv.range'(q, b) {
-    return q(`SELECT r.*, c.name AS customer_name, c.phone AS customer_phone, s.name AS staff_name
-      FROM reservations r JOIN customers c ON c.id=r.customer_id LEFT JOIN staff s ON s.id=r.staff_id
+    return q(`SELECT r.*, c.name AS customer_name, c.phone AS customer_phone, s.name AS staff_name, vv.price AS visit_price
+      FROM reservations r JOIN customers c ON c.id=r.customer_id LEFT JOIN staff s ON s.id=r.staff_id LEFT JOIN visits vv ON vv.id=r.visit_id
       WHERE r.start_at >= $1::timestamptz AND r.start_at < $2::timestamptz ORDER BY r.start_at`, [b.from, b.to]);
   },
   async 'resv.save'(q, b) {
@@ -76,8 +89,10 @@ const A = {
     else r = (await q(`INSERT INTO reservations(customer_id, start_at, service, staff_id, deposit, status, memo) VALUES($1,$2::timestamptz,$3,$4,$5,$6,$7) RETURNING *`, vals))[0];
     // 완료로 바꾸면 시술 기록을 자동으로 남김
     if (r && status === '완료' && !r.visit_id) {
-      const v = (await q(`INSERT INTO visits(customer_id, visit_date, service, staff_id, memo) VALUES($1, ($2::timestamptz AT TIME ZONE 'Asia/Seoul')::date, $3, $4, $5) RETURNING id`, [cid, r.start_at, r.service, r.staff_id, r.memo]))[0];
+      const v = (await q(`INSERT INTO visits(customer_id, visit_date, service, staff_id, price, memo) VALUES($1, ($2::timestamptz AT TIME ZONE 'Asia/Seoul')::date, $3, $4, $5, $6) RETURNING id`, [cid, r.start_at, r.service, r.staff_id, int(b.price), r.memo]))[0];
       r = (await q(`UPDATE reservations SET visit_id=$2 WHERE id=$1 RETURNING *`, [r.id, v.id]))[0];
+    } else if (r && r.visit_id && int(b.price) !== null) {
+      await q(`UPDATE visits SET price=$2 WHERE id=$1`, [r.visit_id, int(b.price)]);
     }
     return r;
   },
@@ -86,10 +101,58 @@ const A = {
   async 'visit.save'(q, b) {
     if (!b.visit_date) throw new Error('날짜를 입력해 주세요');
     const vals = [int(b.customer_id), b.visit_date, str(b.service, 100), int(b.staff_id), int(b.price), str(b.memo, 3000)];
-    if (b.id) return (await q(`UPDATE visits SET customer_id=$2, visit_date=$3::date, service=$4, staff_id=$5, price=$6, memo=$7 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
-    return (await q(`INSERT INTO visits(customer_id, visit_date, service, staff_id, price, memo) VALUES($1,$2::date,$3,$4,$5,$6) RETURNING *`, vals))[0];
+    let v;
+    if (b.id) v = (await q(`UPDATE visits SET customer_id=$2, visit_date=$3::date, service=$4, staff_id=$5, price=$6, memo=$7 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
+    else v = (await q(`INSERT INTO visits(customer_id, visit_date, service, staff_id, price, memo) VALUES($1,$2::date,$3,$4,$5,$6) RETURNING *`, vals))[0];
+    if (v && Array.isArray(b.items)) await setUsage(q, v.id, b.items);
+    return v;
   },
-  async 'visit.delete'(q, b) { await q(`DELETE FROM visits WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+  async 'visit.delete'(q, b) { const id = int(b.id); await setUsage(q, id, []); await q(`DELETE FROM visits WHERE id=$1`, [id]); return { ok: true }; },
+
+  // ---------- 재고 ----------
+  async 'inv.list'(q, b) {
+    return q(`SELECT i.*, (SELECT COALESCE(SUM(-change),0) FROM inventory_logs l WHERE l.item_id=i.id AND l.reason='사용' AND l.created_at > now() - interval '30 days') AS used30
+      FROM inventory_items i ${b.all ? '' : 'WHERE i.active'} ORDER BY i.active DESC, (i.qty <= i.low_qty) DESC, i.brand, i.color, i.length_cm`);
+  },
+  async 'inv.save'(q, b) {
+    const brand = str(b.brand, 50); if (!brand) throw new Error('브랜드(제품명)를 입력해 주세요');
+    const vals = [brand, str(b.color, 50), int(b.length_cm), str(b.unit, 10) || '가닥', Math.max(0, int(b.low_qty) || 0), str(b.memo, 1000)];
+    if (b.id) return (await q(`UPDATE inventory_items SET brand=$2, color=$3, length_cm=$4, unit=$5, low_qty=$6, memo=$7 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
+    const it = (await q(`INSERT INTO inventory_items(brand, color, length_cm, unit, low_qty, memo) VALUES($1,$2,$3,$4,$5,$6) RETURNING *`, vals))[0];
+    const init = int(b.qty);
+    if (init) { await q(`INSERT INTO inventory_logs(item_id, change, reason, memo) VALUES($1,$2,'입고','처음 등록')`, [it.id, init]); return (await q(`UPDATE inventory_items SET qty=qty+$2 WHERE id=$1 RETURNING *`, [it.id, init]))[0]; }
+    return it;
+  },
+  async 'inv.adjust'(q, b) {
+    const id = int(b.item_id); let change = int(b.change);
+    const reason = ['입고', '출고', '조정', '반품'].includes(b.reason) ? b.reason : '조정';
+    if (b.set_to !== undefined && b.set_to !== '') { const cur = (await q(`SELECT qty FROM inventory_items WHERE id=$1`, [id]))[0]; if (!cur) throw new Error('품목이 없어요'); change = int(b.set_to) - cur.qty; }
+    if (!change) throw new Error('수량을 입력해 주세요');
+    if (reason === '출고' && change > 0) change = -change;
+    await q(`INSERT INTO inventory_logs(item_id, change, reason, memo) VALUES($1,$2,$3,$4)`, [id, change, reason, str(b.memo, 500)]);
+    return (await q(`UPDATE inventory_items SET qty=qty+$2 WHERE id=$1 RETURNING *`, [id, change]))[0];
+  },
+  async 'inv.toggle'(q, b) { return (await q(`UPDATE inventory_items SET active=NOT active WHERE id=$1 RETURNING *`, [int(b.id)]))[0]; },
+  async 'inv.logs'(q, b) {
+    return q(`SELECT l.*, c.name AS customer_name, v.visit_date::text AS visit_date FROM inventory_logs l LEFT JOIN visits v ON v.id=l.visit_id LEFT JOIN customers c ON c.id=v.customer_id WHERE l.item_id=$1 ORDER BY l.id DESC LIMIT 100`, [int(b.item_id)]);
+  },
+
+  // ---------- 매출 ----------
+  async 'stats.summary'(q, b) {
+    const from = b.from, to = b.to; // to는 포함하지 않음
+    if (!from || !to) throw new Error('기간을 선택해 주세요');
+    const unit = b.unit === 'month' ? 'month' : 'day';
+    const P = [from, to];
+    const W = `visit_date >= $1::date AND visit_date < $2::date`;
+    const [tot] = await q(`SELECT COUNT(*)::int AS cnt, COALESCE(SUM(price),0)::bigint AS total, COUNT(price)::int AS priced, COUNT(DISTINCT customer_id)::int AS customers FROM visits WHERE ${W}`, P);
+    const [nw] = await q(`SELECT COUNT(*)::int AS n FROM customers c WHERE (SELECT MIN(visit_date) FROM visits v WHERE v.customer_id=c.id) >= $1::date AND (SELECT MIN(visit_date) FROM visits v WHERE v.customer_id=c.id) < $2::date`, P);
+    const series = await q(`SELECT to_char(date_trunc('${unit}', visit_date), 'YYYY-MM-DD') AS p, COALESCE(SUM(price),0)::bigint AS total, COUNT(*)::int AS cnt FROM visits WHERE ${W} GROUP BY 1 ORDER BY 1`, P);
+    const services = await q(`SELECT COALESCE(NULLIF(service,''),'기타') AS name, COALESCE(SUM(price),0)::bigint AS total, COUNT(*)::int AS cnt FROM visits WHERE ${W} GROUP BY 1 ORDER BY 2 DESC, 3 DESC`, P);
+    const staff = await q(`SELECT COALESCE(s.name,'담당자 없음') AS name, COALESCE(SUM(v.price),0)::bigint AS total, COUNT(*)::int AS cnt FROM visits v LEFT JOIN staff s ON s.id=v.staff_id WHERE ${W.replace(/visit_date/g, 'v.visit_date')} GROUP BY 1 ORDER BY 2 DESC`, P);
+    const hair = await q(`SELECT concat_ws(' ', i.brand, i.color, CASE WHEN i.length_cm IS NULL THEN NULL ELSE i.length_cm || 'cm' END) AS name, i.unit, SUM(-l.change)::int AS used FROM inventory_logs l JOIN inventory_items i ON i.id=l.item_id JOIN visits v ON v.id=l.visit_id WHERE l.reason='사용' AND ${W.replace(/visit_date/g, 'v.visit_date')} GROUP BY 1,2 ORDER BY 3 DESC LIMIT 15`, P);
+    const [dep] = await q(`SELECT COALESCE(SUM(deposit),0)::bigint AS total FROM reservations WHERE status<>'취소' AND (start_at AT TIME ZONE 'Asia/Seoul')::date >= $1::date AND (start_at AT TIME ZONE 'Asia/Seoul')::date < $2::date`, P);
+    return { unit, total: Number(tot.total), cnt: tot.cnt, priced: tot.priced, customers: tot.customers, new_customers: nw.n, deposits: Number(dep.total), series, services, staff, hair };
+  },
 
   async 'photo.upload'(q, b) {
     const cid = int(b.customer_id); if (!cid) throw new Error('고객 정보가 없어요');

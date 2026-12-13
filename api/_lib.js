@@ -48,6 +48,10 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS reservations (id SERIAL PRIMARY KEY, customer_id INT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, start_at TIMESTAMPTZ NOT NULL, service TEXT, staff_id INT REFERENCES staff(id) ON DELETE SET NULL, deposit INT, status TEXT NOT NULL DEFAULT '대기', memo TEXT, visit_id INT REFERENCES visits(id) ON DELETE SET NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS reservations_start ON reservations(start_at)`);
   await q(`CREATE TABLE IF NOT EXISTS photos (id SERIAL PRIMARY KEY, customer_id INT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, visit_id INT REFERENCES visits(id) ON DELETE SET NULL, path TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS inventory_items (id SERIAL PRIMARY KEY, brand TEXT NOT NULL, color TEXT, length_cm INT, unit TEXT NOT NULL DEFAULT '가닥', qty INT NOT NULL DEFAULT 0, low_qty INT NOT NULL DEFAULT 0, memo TEXT, active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS inventory_logs (id SERIAL PRIMARY KEY, item_id INT NOT NULL REFERENCES inventory_items(id) ON DELETE CASCADE, change INT NOT NULL, reason TEXT NOT NULL, visit_id INT REFERENCES visits(id) ON DELETE SET NULL, memo TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`CREATE INDEX IF NOT EXISTS inventory_logs_visit ON inventory_logs(visit_id)`);
+  await q(`CREATE INDEX IF NOT EXISTS visits_date ON visits(visit_date)`);
   _ready = true;
 }
 
