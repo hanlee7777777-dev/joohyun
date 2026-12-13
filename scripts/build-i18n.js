@@ -18,7 +18,7 @@ const PAGES = CFG.pages;
 const SLUGS = PAGES.filter(p => p !== 'index');
 const KO_ONLY = ['jhKoOnly', 'jhKoBrand'];
 const VOID = new Set(['img', 'input', 'br', 'meta', 'link', 'hr', 'source']);
-const SKIP = new Set(['.git', 'dist', 'node_modules', 'scripts', '.vercel', '.github']);
+const SKIP = new Set(['.git', 'dist', 'node_modules', 'scripts', '.vercel', '.github', 'api', 'package.json', 'package-lock.json']);
 
 function copyDir(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
