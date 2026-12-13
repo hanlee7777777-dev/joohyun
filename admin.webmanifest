@@ -1,0 +1,16 @@
+{
+ "name": "제이주현 관리자",
+ "short_name": "제이주현 관리",
+ "start_url": "/admin",
+ "scope": "/admin",
+ "display": "standalone",
+ "background_color": "#fdf3f7",
+ "theme_color": "#c2185b",
+ "icons": [
+  {
+   "src": "/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}

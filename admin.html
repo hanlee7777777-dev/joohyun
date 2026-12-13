@@ -8,6 +8,8 @@
 <title>제이주현 관리자</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--pk:#c2185b;--pk2:#f48fb1;--bg:#fdf3f7;--line:#f3d3e0;--tx:#2b2230;--mu:#8a7a86;--ok:#2e7d32;--warn:#ef6c00;--bad:#9e9e9e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -478,7 +480,7 @@ function renderRetouch(){
 /* ---------- 설정 ---------- */
 function renderSet(){
   var v=$('#view');
-  v.innerHTML='<div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
+  v.innerHTML='<div class="card"><div class="sec-h"><h3>예약 알림</h3></div><div id="pushBox" class="muted">확인 중…</div></div><div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
     '<div class="card"><div class="sec-h"><h3>계정</h3></div><button class="btn line" id="logout" style="width:100%">로그아웃</button><p class="muted" style="margin:10px 0 0">비밀번호는 Vercel → joohyun → Settings → Environment Variables의 ADMIN_PASSWORD에서 바꿀 수 있어요. 바꾸면 모든 기기에서 다시 로그인해야 해요.</p></div>'+
     '<div class="card"><div class="muted">휴대폰 홈 화면에 추가하면 앱처럼 바로 열 수 있어요.<br>안드로이드: 크롬 ⋮ → 홈 화면에 추가 · 아이폰: 사파리 공유 → 홈 화면에 추가</div></div>';
   function list(){ $('#stList').innerHTML=S.staff.length?S.staff.map(function(s){ return '<div class="list-item"><div class="av" style="'+(s.active?'':'opacity:.4')+'">'+esc(s.name.slice(0,1))+'</div><div class="grow"><b style="'+(s.active?'':'color:#aaa')+'">'+esc(s.name)+'</b>'+(s.active?'':' <span class="muted">(숨김)</span>')+'</div><button class="btn sm gray" data-t="'+s.id+'">'+(s.active?'숨김':'다시 보이기')+'</button></div>'; }).join(''):'<div class="muted">아직 등록된 담당자가 없어요</div>';
@@ -486,6 +488,36 @@ function renderSet(){
   list();
   $('#stAdd').onclick=function(){ var n=$('#stName').value.trim(); if(!n) return; api('staff.save',{name:n}).then(function(){ $('#stName').value=''; return loadStaff(); }).then(list).catch(fail); };
   $('#logout').onclick=function(){ api('logout').then(showLogin); };
+  renderPush();
+}
+
+/* ---------- 예약 알림 (이 기기만) ---------- */
+var VAPID_PUBLIC='BH5bSGy-LesmPwgK9e6Y8wpwUcZmNDBD1LB8Yji7r3mTUIV3wSz2IHPVabwl7DYOgYwYrjn-le-v3RwDG2hknRI';
+function b64u(s){ var p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i); return a; }
+function devLabel(){ var u=navigator.userAgent; var m=/iPhone|iPad/.test(u)?'아이폰':/Android/.test(u)?'안드로이드':/Mac/.test(u)?'맥':/Windows/.test(u)?'윈도우 PC':'기기'; var br=/SamsungBrowser/.test(u)?'삼성 인터넷':/CriOS|Chrome/.test(u)?'크롬':/Safari/.test(u)?'사파리':''; return m+(br?' · '+br:''); }
+function swReg(){ return navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}); }
+function renderPush(){
+  var box=$('#pushBox'); if(!box) return;
+  var ok=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+  if(!ok){ var ios=/iPhone|iPad/.test(navigator.userAgent); box.innerHTML=ios?'아이폰은 사파리에서 <b>공유 → 홈 화면에 추가</b>한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요.':'이 브라우저는 알림을 지원하지 않아요. 크롬이나 삼성 인터넷으로 열어 주세요.'; return; }
+  swReg().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
+    var on=!!sub&&Notification.permission==='granted';
+    box.className='';
+    box.innerHTML='<p class="muted" style="margin:0 0 10px">예약 시간 <b>12시간 전</b>에 이 휴대폰으로 알림이 와요. 알림을 켠 기기에서만 받고, 손님이나 다른 사람에게는 가지 않아요.</p>'+
+      '<div class="row" style="gap:8px"><span class="chip '+(on?'st-완료':'st-취소')+'" style="text-decoration:none">'+(on?'이 기기 알림 켜짐':'이 기기 알림 꺼짐')+'</span></div>'+
+      '<div class="row" style="gap:8px;margin-top:10px">'+(on?'<button class="btn sm gray grow" id="pOff">이 기기 알림 끄기</button><button class="btn sm line grow" id="pTest">테스트 알림</button>':'<button class="btn grow" id="pOn">이 기기에서 알림 받기</button>')+'</div>'+
+      (Notification.permission==='denied'?'<p class="muted" style="color:#c62828;margin:10px 0 0">알림이 차단돼 있어요. 휴대폰 설정 → 앱 → 브라우저 → 알림에서 joo92.com 알림을 허용해 주세요.</p>':'')+
+      '<div id="pDevs" style="margin-top:12px"></div>';
+    if($('#pOn')) $('#pOn').onclick=function(){ var btn=this; btn.disabled=true;
+      Notification.requestPermission().then(function(p){ if(p!=='granted') throw new Error('알림 권한을 허용해 주세요');
+        return swReg().then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}); }); })
+      .then(function(s){ return api('push.subscribe',{sub:s.toJSON(),label:devLabel()}); })
+      .then(function(){ toast('이 기기에서 알림을 받아요'); renderPush(); }).catch(function(e){ btn.disabled=false; fail(e); }); };
+    if($('#pOff')) $('#pOff').onclick=function(){ sub.unsubscribe().then(function(){ return api('push.unsubscribe',{endpoint:sub.endpoint}); }).then(function(){ toast('알림을 껐어요'); renderPush(); }).catch(fail); };
+    if($('#pTest')) $('#pTest').onclick=function(){ api('push.test',{endpoint:sub.endpoint}).then(function(r){ toast(r.sent?'테스트 알림을 보냈어요':'보내지 못했어요. 알림을 다시 켜 주세요'); }).catch(fail); };
+    api('push.list').then(function(rows){ var el=$('#pDevs'); if(!el) return; el.innerHTML=rows.length?'<div class="muted" style="margin-bottom:4px">알림 받는 기기 '+rows.length+'대</div>'+rows.map(function(d){ var me=sub&&d.endpoint===sub.endpoint; return '<div class="log"><div>'+esc(d.label||'기기')+(me?' <b style="color:var(--pk)">(이 기기)</b>':'')+'<div class="muted">'+dateOf(d.created_at)+' 등록</div></div><button class="btn sm gray" data-del="'+d.id+'">삭제</button></div>'; }).join(''):'';
+      el.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ if(!confirm('이 기기의 알림을 해제할까요?'))return; api('push.delete',{id:b.dataset.del}).then(renderPush).catch(fail); }; }); }).catch(function(){});
+  }).catch(function(e){ box.textContent='알림 준비 중 오류: '+e.message; });
 }
 
 /* 시작 */
