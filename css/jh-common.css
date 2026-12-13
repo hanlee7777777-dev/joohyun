@@ -85,3 +85,5 @@ body[data-jhpage="gallery"] #subPage .sect, body[data-jhpage="gallery"] .sect{ma
 .jhPromoTr .jhPtT{font-size:17px!important;font-weight:700!important;line-height:1.45!important;}
 .jhPromoTr .jhPtS{font-size:16px!important;font-weight:600!important;line-height:1.5!important;margin-top:6px!important;}
 .jhPhTtl[data-i18n-html="rs_vid_ttl"] ~ .jhPromoTr[data-i18n-html="rs_vid_desc"] .jhPtT{display:none;}
+.jhVidWrap{position:relative;container-type:inline-size;}.jhVidCap{position:absolute;left:0;right:0;top:28.44%;transform:translateY(-50%);text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.6);font-size:4.4cqw;font-weight:500;line-height:1.2;white-space:nowrap;pointer-events:none;}
+html[data-jhlang="hy"] .jhVidCap{font-size:3.7cqw;}
