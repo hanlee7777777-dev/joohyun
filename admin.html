@@ -19,7 +19,7 @@ header h1{font-size:18px;margin:0;flex:1;font-weight:800;letter-spacing:-.2px}
 header .sub{font-size:12px;opacity:.85;font-weight:500}
 main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11.5px;min-width:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button.on{color:var(--pk);font-weight:700}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(194,24,91,.06)}
@@ -94,6 +94,28 @@ textarea.i{min-height:80px;resize:vertical}
 .sum div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
 .sum b{display:block;font-size:18px;color:var(--pk)}
 .sum span{font-size:12px;color:var(--mu)}
+.low{color:#c62828!important}
+.inv{display:flex;align-items:center;gap:10px;cursor:pointer}
+.inv .q{font-size:22px;font-weight:800;color:var(--pk);text-align:right;min-width:64px}
+.inv .q small{font-size:12px;color:var(--mu);font-weight:600;margin-left:2px}
+.inv.isLow{border-color:#f5b5b5;background:#fff7f7}
+.urow{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.urow select{flex:1;min-width:0}
+.urow input{width:76px;flex:none}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;padding:6px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.bars .b{flex:1;min-width:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars .b i{display:block;width:100%;background:linear-gradient(180deg,#f48fb1,#c2185b);border-radius:4px 4px 0 0;min-height:2px}
+.bars .b span{font-size:10px;color:var(--mu);margin-top:3px;white-space:nowrap}
+.hbar{margin:8px 0}
+.hbar .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.hbar .track{height:9px;background:#f6e6ed;border-radius:6px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:linear-gradient(90deg,#f48fb1,#c2185b);border-radius:6px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:19px;color:var(--pk);margin-top:2px}
+.kpi span{font-size:12px;color:var(--mu)}
+.log{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f6e6ed;font-size:14px}
+.log:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -119,6 +141,8 @@ textarea.i{min-height:80px;resize:vertical}
     <button data-tab="resv" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>예약</button>
     <button data-tab="cust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>고객</button>
     <button data-tab="retouch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M4.2 7l3.5 2M16.3 15l3.5 2M4.2 17l3.5-2M16.3 9l3.5-2"/><circle cx="12" cy="12" r="3"/></svg>리터치</button>
+    <button data-tab="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>재고</button>
+    <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>매출</button>
     <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
   </nav>
 </div>
@@ -173,6 +197,8 @@ function go(tab){
   if(tab==='resv'){ $('#title').textContent='예약'; fab.textContent='＋ 예약'; fab.onclick=function(){ resvSheet(null); }; renderResv(); }
   else if(tab==='cust'){ $('#title').textContent='고객'; fab.textContent='＋ 고객'; fab.onclick=function(){ custSheet(null); }; renderCustList(); }
   else if(tab==='retouch'){ $('#title').textContent='리터치 알림'; fab.classList.add('hide'); renderRetouch(); }
+  else if(tab==='inv'){ $('#title').textContent='재고'; fab.textContent='＋ 품목'; fab.onclick=function(){ invSheet(null); }; renderInv(); }
+  else if(tab==='stats'){ $('#title').textContent='매출'; fab.classList.add('hide'); renderStats(); }
   else { $('#title').textContent='설정'; fab.classList.add('hide'); renderSet(); }
 }
 
@@ -220,6 +246,7 @@ function resvSheet(r, presetCustomer){
     '<div class="two"><label class="f"><span>날짜</span><input class="i" type="date" id="rDate" value="'+d+'"></label><label class="f"><span>시간</span><input class="i" type="time" id="rTime" step="600" value="'+t+'"></label></div>'+
     '<label class="f"><span>시술 종류</span><input class="i" id="rSvc" list="svcList" value="'+esc(r.service||'')+'" placeholder="선택하거나 직접 입력">'+serviceList()+'</label>'+
     '<div class="two"><label class="f"><span>담당자</span><select class="i" id="rStaff">'+staffOptions(r.staff_id)+'</select></label><label class="f"><span>예약금(원)</span><input class="i" id="rDep" inputmode="numeric" value="'+(r.deposit==null?'':r.deposit)+'" placeholder="0"></label></div>'+
+    '<label class="f"><span>시술 금액(원) <span style="font-weight:400">— 완료로 저장하면 매출에 들어가요</span></span><input class="i" id="rPrice" inputmode="numeric" value="'+(r.visit_price==null?'':r.visit_price)+'" placeholder="시술 후 입력"></label>'+
     '<label class="f"><span>상태</span><div class="seg" id="rSt">'+STATUSES.map(function(s){return '<button type="button" data-s="'+s+'" class="'+((r.status||'대기')===s?'on':'')+'">'+s+'</button>';}).join('')+'</div></label>'+
     '<label class="f"><span>메모</span><textarea class="i" id="rMemo" placeholder="요청사항, 길이·컬러 등">'+esc(r.memo||'')+'</textarea></label>'+
     '<p class="muted" style="margin:-4px 0 12px">상태를 <b>완료</b>로 저장하면 고객의 시술 기록에 자동으로 남아요.</p>'+
@@ -234,7 +261,7 @@ function resvSheet(r, presetCustomer){
     $('#rGoCust',bg).onclick=function(){ bg.close(); go('cust'); custDetail(r.customer_id); };
   }
   $('#rSave',bg).onclick=function(){
-    var data={id:r.id, start_at:$('#rDate',bg).value+'T'+($('#rTime',bg).value||'00:00')+':00+09:00', service:$('#rSvc',bg).value, staff_id:$('#rStaff',bg).value, deposit:$('#rDep',bg).value.replace(/[^0-9]/g,''), status:st, memo:$('#rMemo',bg).value};
+    var data={id:r.id, start_at:$('#rDate',bg).value+'T'+($('#rTime',bg).value||'00:00')+':00+09:00', service:$('#rSvc',bg).value, staff_id:$('#rStaff',bg).value, deposit:$('#rDep',bg).value.replace(/[^0-9]/g,''), price:$('#rPrice',bg).value.replace(/[^0-9]/g,''), status:st, memo:$('#rMemo',bg).value};
     if(!$('#rDate',bg).value){ toast('날짜를 선택해 주세요'); return; }
     if(cust&&cust.id) data.customer_id=cust.id; else if(cust&&cust.name){ data.customer_name=cust.name; data.customer_phone=cust.phone; } else { toast('고객을 선택하거나 입력해 주세요'); return; }
     this.disabled=true; var btn=this;
@@ -304,7 +331,7 @@ function custDetail(id){
       (c.memo?'<div style="margin-top:10px;white-space:pre-wrap;font-size:15px;background:#fff8fb;border-radius:10px;padding:10px">'+esc(c.memo)+'</div>':'')+
       '<div class="muted" style="margin-top:10px">시술 '+c.visits.length+'회'+(last?' · 최근 '+String(last.visit_date).slice(0,10)+' ('+daysSince(last.visit_date)+'일 전)':'')+'</div></div>'+
       '<div class="card"><div class="sec-h"><h3>예약</h3><button class="btn sm" id="addR">＋ 예약</button></div>'+(c.reservations.length?c.reservations.map(function(r){ return '<div class="list-item" data-rid="'+r.id+'"><div class="grow"><b>'+fmtDay(dateOf(r.start_at))+' '+timeOf(r.start_at)+'</b><div class="muted">'+esc(r.service||'')+(r.staff_name?' · '+esc(r.staff_name):'')+(r.deposit?' · '+won(r.deposit):'')+'</div></div><span class="chip st-'+r.status+'">'+r.status+'</span></div>'; }).join(''):'<div class="muted">예약 내역이 없어요</div>')+'</div>'+
-      '<div class="card"><div class="sec-h"><h3>시술 기록</h3><button class="btn sm" id="addV">＋ 기록</button></div>'+(c.visits.length?c.visits.map(function(x){ return '<div class="visit" data-vid="'+x.id+'"><div class="row"><b class="grow">'+String(x.visit_date).slice(0,10)+' · '+esc(x.service||'시술')+'</b><span class="muted">'+(x.price?won(x.price):'')+'</span></div><div class="muted">'+(x.staff_name?'담당 '+esc(x.staff_name):'')+'</div>'+(x.memo?'<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">'+esc(x.memo)+'</div>':'')+'</div>'; }).join(''):'<div class="muted">시술 기록이 없어요</div>')+'</div>'+
+      '<div class="card"><div class="sec-h"><h3>시술 기록</h3><button class="btn sm" id="addV">＋ 기록</button></div>'+(c.visits.length?c.visits.map(function(x){ return '<div class="visit" data-vid="'+x.id+'"><div class="row"><b class="grow">'+String(x.visit_date).slice(0,10)+' · '+esc(x.service||'시술')+'</b><span class="muted">'+(x.price?won(x.price):'')+'</span></div><div class="muted">'+(x.staff_name?'담당 '+esc(x.staff_name):'')+'</div>'+(x.items&&x.items.length?'<div class="muted" style="color:#7b4a63">🧶 '+x.items.map(function(u){return esc(u.label)+' '+u.qty+esc(u.unit||'');}).join(', ')+'</div>':'')+(x.memo?'<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">'+esc(x.memo)+'</div>':'')+'</div>'; }).join(''):'<div class="muted">시술 기록이 없어요</div>')+'</div>'+
       '<div class="card"><div class="sec-h"><h3>사진 <span class="muted">'+c.photos.length+'장</span></h3></div><div class="photos" id="phs"><div class="ph add" id="addP"><span style="font-size:26px">＋</span>사진 추가</div>'+c.photos.map(function(p){ return '<div class="ph" data-pid="'+p.id+'"><img loading="lazy" src="/api/photo?id='+p.id+'" alt=""></div>'; }).join('')+'</div></div>';
     $('#back').onclick=function(){ go('cust'); };
     $('#edit').onclick=function(){ custSheet(c); };
@@ -319,15 +346,104 @@ function custDetail(id){
 
 function visitSheet(x,c){
   var isNew=!x; x=x||{};
+  loadInv().catch(function(){}).then(function(){
   var bg=sheet('<h2>'+(isNew?'시술 기록 추가':'시술 기록 수정')+'</h2><p class="muted" style="margin:-8px 0 12px">'+esc(c.name)+' 고객</p>'+
     '<div class="two"><label class="f"><span>날짜</span><input class="i" type="date" id="vDate" value="'+(x.visit_date?String(x.visit_date).slice(0,10):todayStr())+'"></label><label class="f"><span>금액(원)</span><input class="i" id="vPrice" inputmode="numeric" value="'+(x.price==null?'':x.price)+'"></label></div>'+
     '<label class="f"><span>시술 종류</span><input class="i" id="vSvc" list="svcList" value="'+esc(x.service||'')+'">'+serviceList()+'</label>'+
     '<label class="f"><span>담당자</span><select class="i" id="vStaff">'+staffOptions(x.staff_id)+'</select></label>'+
-    '<label class="f"><span>메모</span><textarea class="i" id="vMemo" placeholder="사용 모발(브랜드·길이·컬러·가닥수), 특이사항">'+esc(x.memo||'')+'</textarea></label>'+
+    '<div class="f" style="margin:0 0 12px"><span style="display:block;font-size:13px;color:var(--mu);margin:0 0 5px;font-weight:600">사용 모발 <span style="font-weight:400">(저장하면 재고에서 자동 차감)</span></span><div id="uRows"></div><button type="button" class="btn sm line" id="uAdd" style="width:100%">＋ 사용 모발 추가</button></div>'+
+    '<label class="f"><span>메모</span><textarea class="i" id="vMemo" placeholder="특이사항">'+esc(x.memo||'')+'</textarea></label>'+
     '<div class="acts">'+(isNew?'':'<button class="btn red" id="vDel">삭제</button>')+'<button class="btn gray" id="vCancel">닫기</button><button class="btn" id="vSave">저장</button></div>');
+  function addRow(it){ var d=document.createElement('div'); d.className='urow'; d.innerHTML='<select class="i">'+invOptions(it&&it.item_id)+'</select><input class="i" inputmode="numeric" placeholder="수량" value="'+(it?it.qty:'')+'"><button type="button" class="iconbtn" aria-label="삭제">✕</button>'; d.querySelector('button').onclick=function(){ d.remove(); }; $('#uRows',bg).appendChild(d); }
+  (x.items||[]).forEach(addRow);
+  $('#uAdd',bg).onclick=function(){ if(!(S.inv||[]).filter(function(i){return i.active;}).length){ toast('재고 탭에서 모발 품목을 먼저 등록해 주세요'); return; } addRow(null); };
   $('#vCancel',bg).onclick=bg.close;
-  if(!isNew) $('#vDel',bg).onclick=function(){ if(!confirm('이 시술 기록을 삭제할까요?'))return; api('visit.delete',{id:x.id}).then(function(){ bg.close(); custDetail(c.id); }).catch(fail); };
-  $('#vSave',bg).onclick=function(){ api('visit.save',{id:x.id,customer_id:c.id,visit_date:$('#vDate',bg).value,price:$('#vPrice',bg).value.replace(/[^0-9]/g,''),service:$('#vSvc',bg).value,staff_id:$('#vStaff',bg).value,memo:$('#vMemo',bg).value}).then(function(){ bg.close(); toast('저장했어요'); custDetail(c.id); }).catch(fail); };
+  if(!isNew) $('#vDel',bg).onclick=function(){ if(!confirm('이 시술 기록을 삭제할까요? 차감했던 모발 수량은 재고로 되돌아가요.'))return; api('visit.delete',{id:x.id}).then(function(){ bg.close(); S.inv=null; custDetail(c.id); }).catch(fail); };
+  $('#vSave',bg).onclick=function(){
+    var items=[].map.call(bg.querySelectorAll('.urow'),function(r){ return {item_id:r.querySelector('select').value, qty:r.querySelector('input').value.replace(/[^0-9]/g,'')}; }).filter(function(u){return u.item_id&&u.qty;});
+    api('visit.save',{id:x.id,customer_id:c.id,visit_date:$('#vDate',bg).value,price:$('#vPrice',bg).value.replace(/[^0-9]/g,''),service:$('#vSvc',bg).value,staff_id:$('#vStaff',bg).value,memo:$('#vMemo',bg).value,items:items}).then(function(){ bg.close(); toast('저장했어요'); S.inv=null; custDetail(c.id); }).catch(fail); };
+  });
+}
+
+/* ---------- 재고 ---------- */
+function invLabel(i){ return [i.brand,i.color,i.length_cm?i.length_cm+'cm':''].filter(Boolean).join(' '); }
+function loadInv(force){ if(S.inv&&!force) return Promise.resolve(S.inv); return api('inv.list',{all:1}).then(function(r){ S.inv=r; return r; }); }
+function invOptions(sel){ var h='<option value="">모발 선택</option>'; (S.inv||[]).forEach(function(i){ if(i.active||String(i.id)===String(sel)) h+='<option value="'+i.id+'"'+(String(i.id)===String(sel)?' selected':'')+'>'+esc(invLabel(i))+' (남은 '+i.qty+esc(i.unit)+')</option>'; }); return h; }
+function renderInv(){
+  var v=$('#view');
+  v.innerHTML='<input class="i" id="iSearch" placeholder="브랜드·컬러·길이 검색" style="margin-bottom:10px"><div class="sum" id="iSum"></div><div class="seg" id="iSeg" style="margin-bottom:10px"><button class="on" data-f="all">전체</button><button data-f="low">부족만</button><button data-f="off">숨김</button></div><div id="iList"><div class="empty">불러오는 중…</div></div>';
+  var filter='all';
+  v.querySelectorAll('#iSeg button').forEach(function(b){ b.onclick=function(){ filter=b.dataset.f; v.querySelectorAll('#iSeg button').forEach(function(x){x.classList.toggle('on',x===b);}); draw(); }; });
+  $('#iSearch').oninput=draw;
+  function draw(){
+    if(!$('#iList')) return;
+    var q=$('#iSearch').value.trim().toLowerCase(), all=S.inv||[];
+    var act=all.filter(function(i){return i.active;}), low=act.filter(function(i){return i.qty<=i.low_qty;});
+    $('#hsub').textContent=low.length?'부족 '+low.length+'개':'';
+    $('#iSum').innerHTML='<div><b>'+act.length+'</b><span>품목</span></div><div><b class="'+(low.length?'low':'')+'">'+low.length+'</b><span>부족</span></div><div><b>'+act.reduce(function(a,i){return a+Math.max(0,i.qty);},0).toLocaleString()+'</b><span>총 수량</span></div>';
+    var rows=all.filter(function(i){ if(filter==='off') return !i.active; if(!i.active) return false; if(filter==='low'&&i.qty>i.low_qty) return false; return !q||invLabel(i).toLowerCase().indexOf(q)>=0||(i.memo||'').toLowerCase().indexOf(q)>=0; });
+    if(!rows.length){ $('#iList').innerHTML='<div class="card empty">'+(all.length?'해당하는 품목이 없어요':'아직 등록된 모발이 없어요<br><span class="muted">아래 ＋ 품목으로 브랜드·컬러·길이별로 등록하세요</span>')+'</div>'; return; }
+    $('#iList').innerHTML=rows.map(function(i){ var isLow=i.active&&i.qty<=i.low_qty; return '<div class="card inv'+(isLow?' isLow':'')+'" data-id="'+i.id+'"><div class="grow"><b>'+esc(invLabel(i))+'</b>'+(isLow?' <span class="chip" style="background:#ffebee;color:#c62828">부족</span>':'')+'<div class="muted">최근 30일 사용 '+(i.used30||0)+esc(i.unit)+(i.low_qty?' · 알림 '+i.low_qty+esc(i.unit)+' 이하':'')+(i.memo?' · '+esc(i.memo):'')+'</div></div><div class="q'+(i.qty<0?' low':'')+'">'+i.qty.toLocaleString()+'<small>'+esc(i.unit)+'</small></div></div>'; }).join('');
+    v.querySelectorAll('.inv').forEach(function(el){ el.onclick=function(){ invSheet(S.inv.find(function(x){return String(x.id)===el.dataset.id;})); }; });
+  }
+  loadInv(true).then(draw).catch(function(e){ if($('#iList')) $('#iList').innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
+}
+function invSheet(it){
+  var isNew=!it; it=it||{unit:'가닥'};
+  var bg=sheet('<h2>'+(isNew?'모발 품목 추가':esc(invLabel(it)))+'</h2>'+
+    (isNew?'':'<div class="card" style="text-align:center;margin-bottom:12px"><div class="muted">현재 재고</div><div style="font-size:30px;font-weight:800;color:var(--pk)">'+it.qty.toLocaleString()+' <span style="font-size:15px">'+esc(it.unit)+'</span></div>'+
+      '<input class="i" id="aQty" inputmode="numeric" placeholder="수량" style="margin-top:10px">'+
+      '<div class="row" style="margin-top:8px;gap:6px"><button class="btn sm grow" data-r="입고">＋ 입고</button><button class="btn sm gray grow" data-r="출고">－ 출고</button><button class="btn sm line grow" data-r="조정">수량 맞추기</button></div>'+
+      '<input class="i" id="aMemo" placeholder="메모 (거래처, 사유 등)" style="margin-top:8px"></div>')+
+    '<div class="two"><label class="f"><span>브랜드·제품명</span><input class="i" id="iBrand" value="'+esc(it.brand||'')+'" placeholder="예: 프리미엄 인모"></label><label class="f"><span>컬러</span><input class="i" id="iColor" value="'+esc(it.color||'')+'" placeholder="예: 내추럴 블랙"></label></div>'+
+    '<div class="two"><label class="f"><span>길이(cm)</span><input class="i" id="iLen" inputmode="numeric" value="'+(it.length_cm||'')+'" placeholder="60"></label><label class="f"><span>단위</span><input class="i" id="iUnit" list="unitList" value="'+esc(it.unit||'가닥')+'"><datalist id="unitList"><option value="가닥"><option value="팩"><option value="g"></datalist></label></div>'+
+    '<div class="two">'+(isNew?'<label class="f"><span>처음 수량</span><input class="i" id="iQty" inputmode="numeric" placeholder="0"></label>':'')+'<label class="f"><span>부족 알림 기준</span><input class="i" id="iLow" inputmode="numeric" value="'+(it.low_qty||'')+'" placeholder="이 수량 이하면 알림"></label></div>'+
+    '<label class="f"><span>메모</span><input class="i" id="iMemo" value="'+esc(it.memo||'')+'" placeholder="거래처, 보관 위치 등"></label>'+
+    '<div class="acts">'+(isNew?'':'<button class="btn gray" id="iToggle">'+(it.active?'숨기기':'다시 보이기')+'</button>')+'<button class="btn gray" id="iCancel">닫기</button><button class="btn" id="iSave">저장</button></div>'+
+    (isNew?'':'<div class="sec-h" style="margin-top:18px"><h3>입출고 기록</h3></div><div id="iLogs" class="muted">불러오는 중…</div>'));
+  $('#iCancel',bg).onclick=bg.close;
+  $('#iSave',bg).onclick=function(){ api('inv.save',{id:it.id,brand:$('#iBrand',bg).value,color:$('#iColor',bg).value,length_cm:$('#iLen',bg).value,unit:$('#iUnit',bg).value,low_qty:$('#iLow',bg).value,memo:$('#iMemo',bg).value,qty:isNew?$('#iQty',bg).value.replace(/[^0-9]/g,''):undefined}).then(function(){ bg.close(); toast('저장했어요'); renderInv(); }).catch(fail); };
+  if(isNew) return;
+  $('#iToggle',bg).onclick=function(){ api('inv.toggle',{id:it.id}).then(function(){ bg.close(); renderInv(); }).catch(fail); };
+  bg.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ var n=$('#aQty',bg).value.replace(/[^0-9]/g,''); if(!n){ toast('수량을 입력해 주세요'); return; } var r=b.dataset.r, d={item_id:it.id,reason:r,memo:$('#aMemo',bg).value}; if(r==='조정') d.set_to=n; else d.change=n;
+    api('inv.adjust',d).then(function(){ bg.close(); toast(r==='조정'?'수량을 맞췄어요':r+' 처리했어요'); renderInv(); }).catch(fail); }; });
+  api('inv.logs',{item_id:it.id}).then(function(rows){ var el=$('#iLogs',bg); if(!el) return; el.className=''; el.innerHTML=rows.length?rows.map(function(l){ return '<div class="log"><div><b style="color:'+(l.change>0?'var(--ok)':'#c62828')+'">'+(l.change>0?'+':'')+l.change+'</b> '+esc(l.reason)+(l.customer_name?' · '+esc(l.customer_name):'')+(l.memo?' · '+esc(l.memo):'')+'</div><div class="muted">'+(l.visit_date||dateOf(l.created_at))+'</div></div>'; }).join(''):'<div class="muted">기록이 없어요</div>'; }).catch(function(){});
+}
+
+/* ---------- 매출 ---------- */
+function renderStats(){
+  var v=$('#view'), t=todayStr(), y=t.slice(0,4), m=t.slice(5,7);
+  var mStart=y+'-'+m+'-01', next=new Date(Date.UTC(+y,+m,1)).toISOString().slice(0,10), pm=new Date(Date.UTC(+y,+m-2,1)).toISOString().slice(0,10);
+  var P={ today:[t,addDays(t,1),'오늘'], week:[weekStart(t),addDays(weekStart(t),7),'이번 주'], month:[mStart,next,'이번 달'], last:[pm,mStart,'지난 달'], year:[y+'-01-01',(+y+1)+'-01-01','올해'] };
+  if(!S.statP) S.statP='month';
+  v.innerHTML='<div class="seg" id="sp" style="margin-bottom:10px">'+Object.keys(P).map(function(k){return '<button data-k="'+k+'" class="'+(S.statP===k?'on':'')+'">'+P[k][2]+'</button>';}).join('')+'<button data-k="custom" class="'+(S.statP==='custom'?'on':'')+'">직접</button></div>'+
+    '<div class="two '+(S.statP==='custom'?'':'hide')+'" id="sc" style="margin-bottom:10px"><input type="date" class="i" id="sFrom" value="'+(S.sFrom||mStart)+'"><input type="date" class="i" id="sTo" value="'+(S.sTo||t)+'"></div>'+
+    '<div id="sBody"><div class="empty">불러오는 중…</div></div>';
+  v.querySelectorAll('#sp button').forEach(function(b){ b.onclick=function(){ S.statP=b.dataset.k; renderStats(); }; });
+  var from,to,label;
+  if(S.statP==='custom'){ from=$('#sFrom').value; to=addDays($('#sTo').value,1); label=from.slice(5)+' ~ '+$('#sTo').value.slice(5); $('#sFrom').onchange=$('#sTo').onchange=function(){ S.sFrom=$('#sFrom').value; S.sTo=$('#sTo').value; renderStats(); }; }
+  else { from=P[S.statP][0]; to=P[S.statP][1]; label=P[S.statP][2]; }
+  var days=Math.round((new Date(to)-new Date(from))/86400000), unit=days>62?'month':'day';
+  $('#hsub').textContent=label;
+  api('stats.summary',{from:from,to:to,unit:unit}).then(function(d){
+    if(!$('#sBody')) return;
+    var avg=d.priced?Math.round(d.total/d.priced):0;
+    var h='<div class="kpi"><div><span>매출 합계</span><b>'+won(d.total)+'</b></div><div><span>시술 건수</span><b>'+d.cnt+'건</b></div><div><span>객단가</span><b>'+(avg?won(avg):'-')+'</b></div><div><span>방문 / 신규 고객</span><b>'+d.customers+'명 / '+d.new_customers+'명</b></div></div>';
+    if(d.cnt&&d.priced<d.cnt) h+='<p class="muted" style="margin:-4px 2px 10px">금액이 비어 있는 시술 기록 '+(d.cnt-d.priced)+'건은 매출에 들어가지 않았어요.</p>';
+    var map={}; d.series.forEach(function(s){ map[s.p]=s; }); var pts=[];
+    if(unit==='day'){ var many=days>15; for(var x=from;x<to;x=addDays(x,1)){ var dd=+x.slice(8); pts.push({p:x,lab:(!many||dd===1||dd%5===0)?dd+'':'',s:map[x]}); } }
+    else { var cy=+from.slice(0,4), cm=+from.slice(5,7); for(var g=0;g<60;g++){ var k=cy+'-'+pad(cm)+'-01'; if(k>=to) break; pts.push({p:k,lab:cm+'월',s:map[k]}); cm++; if(cm>12){cm=1;cy++;} } }
+    var mx=Math.max.apply(null,pts.map(function(p){return p.s?Number(p.s.total):0;}).concat([1]));
+    if(pts.length>1) h+='<div class="card"><div class="sec-h"><h3>'+(unit==='day'?'일별':'월별')+' 매출</h3></div><div class="bars">'+pts.map(function(p){ var val=p.s?Number(p.s.total):0; return '<div class="b"><i style="height:'+Math.round(val/mx*100)+'%"></i><span>'+p.lab+'</span></div>'; }).join('')+'</div>'+
+      '<div style="margin-top:10px">'+pts.filter(function(p){return p.s;}).slice().reverse().map(function(p){ return '<div class="log"><div>'+(unit==='day'?fmtDay(p.p):p.lab)+'</div><div><b>'+won(p.s.total)+'</b> <span class="muted">'+p.s.cnt+'건</span></div></div>'; }).join('')+'</div></div>';
+    function hb(title,rows,valOf,fmt){ if(!rows.length) return ''; var m2=Math.max.apply(null,rows.map(valOf).concat([1])); return '<div class="card"><div class="sec-h"><h3>'+title+'</h3></div>'+rows.map(function(r){ return '<div class="hbar"><div class="top"><span>'+esc(r.name)+'</span><span style="white-space:nowrap">'+fmt(r)+'</span></div><div class="track"><i style="width:'+Math.max(2,Math.round(valOf(r)/m2*100))+'%"></i></div></div>'; }).join('')+'</div>'; }
+    h+=hb('시술 종류별',d.services,function(r){return Number(r.total)||0;},function(r){ return '<b>'+won(r.total)+'</b> <span class="muted">'+r.cnt+'건'+(d.total?' · '+Math.round(r.total/d.total*100)+'%':'')+'</span>'; });
+    h+=hb('담당자별',d.staff,function(r){return Number(r.total)||0;},function(r){ return '<b>'+won(r.total)+'</b> <span class="muted">'+r.cnt+'건</span>'; });
+    h+=hb('모발 사용량',d.hair,function(r){return Number(r.used)||0;},function(r){ return '<b>'+r.used+esc(r.unit)+'</b>'; });
+    h+='<div class="card"><div class="row"><span class="grow muted">같은 기간 예약금 합계 (취소 제외)</span><b>'+won(d.deposits)+'</b></div></div>';
+    if(!d.cnt) h+='<div class="card empty">이 기간에는 시술 기록이 없어요<br><span class="muted">예약을 완료로 바꾸거나 고객 화면에서 시술 기록을 추가하면 매출에 잡혀요</span></div>';
+    $('#sBody').innerHTML=h;
+  }).catch(function(e){ if($('#sBody')) $('#sBody').innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
 }
 
 /* 사진: 휴대폰에서 줄여서 올림 */
