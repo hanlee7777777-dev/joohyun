@@ -56,7 +56,7 @@ function videosIn(seg) {
     const label = (t.match(/aria-label="([^"]*)"/) || [])[1] || '';
     const title = tm ? txt(tm[1]) : dec(label);
     const after = seg.slice(re.lastIndex, re.lastIndex + 6000);
-    const dm = after.match(/^\s*<\/video>\s*<div class="jhPromoTr"[^>]*>([\s\S]*?)<\/div>/);
+    const dm = after.match(/^\s*<\/video>[\s\S]{0,600}?<div class="jhPromoTr"[^>]*>([\s\S]*?)<\/div>/);
     let desc = dm ? txt(dm[1].replace(/<strong class="jhPtT">[\s\S]*?<\/strong>/, '')) : title;
     if (desc.length > 2000) desc = desc.slice(0, 1997) + '...';
     out.push({ src, poster, date, title: title.slice(0, 100), desc });
