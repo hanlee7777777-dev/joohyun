@@ -200,12 +200,21 @@ module.exports = async (req, res) => {
   const b = typeof req.body === 'object' && req.body ? req.body : (() => { try { return JSON.parse(req.body || '{}'); } catch (e) { return {}; } })();
   try {
     if (b.action === 'login') {
-      if (!L.passwordOk(b.password)) { await new Promise(r => setTimeout(r, 800)); return res.status(401).json({ error: '비밀번호가 맞지 않아요' }); }
-      L.setLogin(res); return res.json({ ok: true });
+      if (!(await L.passwordOk(b.password))) { await new Promise(r => setTimeout(r, 800)); return res.status(401).json({ error: '비밀번호가 맞지 않아요' }); }
+      await L.setLogin(res); return res.json({ ok: true });
     }
     if (b.action === 'logout') { L.clearLogin(res); return res.json({ ok: true }); }
-    if (!L.isAuthed(req)) return res.status(401).json({ error: 'login' });
+    if (!(await L.isAuthed(req))) return res.status(401).json({ error: 'login' });
     if (b.action === 'me') return res.json({ ok: true });
+    if (b.action === 'pw.change') {
+      if (!(await L.passwordOk(b.current))) { await new Promise(r => setTimeout(r, 800)); return res.status(400).json({ error: '현재 비밀번호가 맞지 않아요' }); }
+      const next = String(b.next || '');
+      if (next.length < 8) return res.status(400).json({ error: '새 비밀번호는 8자 이상으로 정해 주세요' });
+      if (!/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) return res.status(400).json({ error: '영문과 숫자를 섞어 주세요' });
+      await L.ensureTables(); await L.changePassword(next);
+      await L.setLogin(res); // 이 기기는 로그인 유지, 다른 기기는 다시 로그인
+      return res.json({ ok: true });
+    }
     const fn = A[b.action];
     if (!fn) return res.status(400).json({ error: '알 수 없는 요청' });
     await L.ensureTables();

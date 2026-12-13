@@ -3,7 +3,7 @@ const L = require('./_lib');
 
 module.exports = async (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  if (!L.isAuthed(req)) return res.status(401).end('login');
+  if (!(await L.isAuthed(req))) return res.status(401).end('login');
   try {
     const id = parseInt(req.query.id, 10);
     if (!id) return res.status(400).end();

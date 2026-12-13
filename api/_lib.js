@@ -4,26 +4,47 @@ const crypto = require('crypto');
 const COOKIE = 'jh_admin';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30일
 
-function secret() { return process.env.ADMIN_PASSWORD || ''; }
-function sign(v) { return crypto.createHmac('sha256', 'jh:' + secret()).update(v).digest('base64url'); }
-function makeToken() { const exp = String(Date.now() + MAX_AGE * 1000); return exp + '.' + sign(exp); }
-function okToken(t) {
-  if (!t || !secret()) return false;
+// 비밀번호: 관리자 페이지에서 바꾼 비밀번호(데이터베이스)가 있으면 그것을, 없으면 Vercel의 ADMIN_PASSWORD를 사용
+let _pwCache = { at: 0, hash: null };
+async function storedHash() {
+  if (Date.now() - _pwCache.at < 5000) return _pwCache.hash;
+  let h = null;
+  try { await ensureTables(); const q = await module.exports.db(); const r = await q(`SELECT value FROM settings WHERE key='admin_pw'`); h = r[0] ? r[0].value : null; } catch (e) { h = null; }
+  _pwCache = { at: Date.now(), hash: h }; return h;
+}
+async function signKey() { const h = await storedHash(); return 'jh:' + (process.env.ADMIN_PASSWORD || '') + ':' + (h || ''); }
+function sign(key, v) { return crypto.createHmac('sha256', key).update(v).digest('base64url'); }
+async function makeToken() { const exp = String(Date.now() + MAX_AGE * 1000); return exp + '.' + sign(await signKey(), exp); }
+async function okToken(t) {
+  if (!t || !process.env.ADMIN_PASSWORD) return false;
   const [exp, sig] = String(t).split('.');
   if (!exp || !sig || Number(exp) < Date.now()) return false;
-  const good = sign(exp);
+  const good = sign(await signKey(), exp);
   return good.length === sig.length && crypto.timingSafeEqual(Buffer.from(good), Buffer.from(sig));
 }
 function readCookie(req, name) {
   const m = (req.headers.cookie || '').split(/;\s*/).find(c => c.startsWith(name + '='));
   return m ? decodeURIComponent(m.slice(name.length + 1)) : '';
 }
-function isAuthed(req) { return okToken(readCookie(req, COOKIE)); }
-function setLogin(res) { res.setHeader('Set-Cookie', `${COOKIE}=${makeToken()}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Strict`); }
+async function isAuthed(req) { return okToken(readCookie(req, COOKIE)); }
+async function setLogin(res) { res.setHeader('Set-Cookie', `${COOKIE}=${await makeToken()}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Strict`); }
 function clearLogin(res) { res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`); }
-function passwordOk(p) {
-  const a = Buffer.from(String(p || '')), b = Buffer.from(secret());
+function hashPw(p) { const salt = crypto.randomBytes(16).toString('base64url'); const h = crypto.scryptSync(String(p), salt, 32).toString('base64url'); return 'scrypt$' + salt + '$' + h; }
+function checkHash(p, stored) {
+  const [k, salt, h] = String(stored).split('$'); if (k !== 'scrypt' || !salt || !h) return false;
+  const a = crypto.scryptSync(String(p || ''), salt, 32), b = Buffer.from(h, 'base64url');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+async function passwordOk(p) {
+  const h = await storedHash();
+  if (h) return checkHash(p, h);
+  const a = Buffer.from(String(p || '')), b = Buffer.from(process.env.ADMIN_PASSWORD || '');
   return b.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+async function changePassword(next) {
+  const q = await module.exports.db();
+  await q(`INSERT INTO settings(key, value) VALUES('admin_pw', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [hashPw(next)]);
+  _pwCache = { at: 0, hash: null };
 }
 
 let _sql = null;
@@ -41,6 +62,7 @@ let _ready = false;
 async function ensureTables() {
   if (_ready) return;
   const q = await module.exports.db();
+  await q(`CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE TABLE IF NOT EXISTS staff (id SERIAL PRIMARY KEY, name TEXT NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE TABLE IF NOT EXISTS customers (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT, memo TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS customers_phone ON customers(phone)`);
@@ -81,4 +103,4 @@ async function pushAll(q, payload, onlyEndpoint) {
 
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, db, ensureTables, noStore, pushAll, VAPID_PUBLIC };
+module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, pushAll, VAPID_PUBLIC };
