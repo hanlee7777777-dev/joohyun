@@ -175,3 +175,4 @@ function build() {
   console.log('[build-i18n] 외국어 페이지 ' + count + '개 생성 완료 → dist/');
 }
 build();
+try { require("./build-sitemap.js")(); } catch (e) { console.log("[build-sitemap] 건너뜀: " + e.message); }
