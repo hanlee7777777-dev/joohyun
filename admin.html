@@ -206,9 +206,14 @@ function restoreScroll(){
   if(!p||p.h!==location.hash||!p.y) return;
   var n=0;(function t(){ if(document.documentElement.scrollHeight>=p.y+innerHeight-10||n++>40){ window.scrollTo(0,p.y); return; } setTimeout(t,100); })();
 }
-function showApp(){ $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var cid=readLoc(); loadStaff().then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); }); }
+function showApp(){ $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var cid=readLoc(); Promise.all([loadStaff(),loadGrades()]).then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); }); }
 $('#loginForm').addEventListener('submit', function(e){ e.preventDefault(); $('#loginErr').textContent=''; api('login',{password:$('#pw').value}).then(function(){ $('#pw').value=''; showApp(); }).catch(function(er){ $('#loginErr').textContent=er.message; }); });
 
+function loadGrades(){ return api('grades.get').then(function(g){ S.grades=g; }).catch(function(){ S.grades=S.grades||{basis:'year',levels:[]}; }); }
+var GSTY=[['#7b1fa2','#f3e5f5','👑'],['#b8860b','#fff8e1','🥇'],['#607d8b','#eceff1','🥈'],['#c2185b','#fce4ec','💗']];
+function gStyle(idx){ var n=(S.grades&&S.grades.levels.length)||4; if(idx===n-1&&n>1) return ['#8a7a86','#f5eef2','']; return GSTY[Math.min(idx,3)]; }
+function gradeBadge(name, idx){ if(!name) return ''; var st=gStyle(idx); return '<span class="chip" style="background:'+st[1]+';color:'+st[0]+';border:1px solid '+st[0]+'33">'+(st[2]?st[2]+' ':'')+esc(name)+'</span>'; }
+function gradeLevel(name){ return ((S.grades&&S.grades.levels)||[]).find(function(l){return l.name===name;}); }
 function loadStaff(){ return api('staff.list').then(function(s){ S.staff=s; }).catch(function(){}); }
 function staffOptions(sel){ var h='<option value="">담당자 선택</option>'; S.staff.forEach(function(s){ if(s.active||String(s.id)===String(sel)) h+='<option value="'+s.id+'"'+(String(s.id)===String(sel)?' selected':'')+'>'+esc(s.name)+'</option>'; }); return h; }
 
@@ -253,7 +258,7 @@ function renderResv(){
     $('#sum').innerHTML='<div><b>'+act.length+'</b><span>예약</span></div><div><b>'+act.filter(function(r){return r.status==='확정';}).length+'</b><span>확정</span></div><div><b>'+act.filter(function(r){return r.status==='대기';}).length+'</b><span>대기</span></div><div><b style="font-size:15px;line-height:21px">'+(dep?won(dep):'-')+'</b><span>예약금</span></div>';
     if(!day.length){ $('#dayList').innerHTML='<div class="card empty">이 날은 예약이 없어요<br><span class="muted">아래 ＋ 예약 버튼으로 추가하세요</span></div>'; return; }
     $('#dayList').innerHTML=day.map(function(r){
-      return '<div class="card resv'+(r.status==='취소'?' cancel':'')+'" data-id="'+r.id+'"><div class="tm">'+timeOf(r.start_at)+'</div><div class="grow"><div class="row"><span class="nm grow">'+esc(r.customer_name)+'</span><span class="chip st-'+r.status+'">'+r.status+'</span></div>'+
+      return '<div class="card resv'+(r.status==='취소'?' cancel':'')+'" data-id="'+r.id+'"><div class="tm">'+timeOf(r.start_at)+'</div><div class="grow"><div class="row"><span class="nm grow">'+esc(r.customer_name)+' '+(r.grade_idx===0?gradeBadge(r.grade,r.grade_idx):'')+'</span><span class="chip st-'+r.status+'">'+r.status+'</span></div>'+
         '<div class="meta">'+esc(r.service||'시술 미정')+(r.staff_name?' · '+esc(r.staff_name):'')+(r.deposit?' · 예약금 '+won(r.deposit):'')+(r.customer_phone?'<br>'+phoneFmt(r.customer_phone):'')+(r.memo?'<br>📝 '+esc(r.memo):'')+'</div></div></div>';
     }).join('');
     document.querySelectorAll('.resv').forEach(function(el){ el.onclick=function(){ var r=S.weekData.find(function(x){return String(x.id)===el.dataset.id;}); resvSheet(r); }; });
@@ -319,13 +324,15 @@ function custPicker(box, cust, onChange){
 function renderCustList(){
   S.custId=null; saveLoc();
   var v=$('#view');
-  v.innerHTML='<input class="i" id="cSearch" placeholder="이름 또는 전화번호 검색" value="'+esc(S.custQ)+'" style="margin-bottom:12px"><div class="card" id="cList"><div class="empty">불러오는 중…</div></div>';
+  var lv=(S.grades&&S.grades.levels)||[];
+  v.innerHTML='<input class="i" id="cSearch" placeholder="이름 또는 전화번호 검색" value="'+esc(S.custQ)+'" style="margin-bottom:10px"><div class="seg" id="gSeg" style="margin-bottom:10px"><button data-g="" class="'+(S.custG?'':'on')+'">전체</button>'+lv.map(function(l,i){ var st=gStyle(i); return '<button data-g="'+esc(l.name)+'" class="'+(S.custG===l.name?'on':'')+'">'+(st[2]?st[2]+' ':'')+esc(l.name)+'</button>'; }).join('')+'</div><div class="card" id="cList"><div class="empty">불러오는 중…</div></div>';
+  v.querySelectorAll('#gSeg button').forEach(function(b){ b.onclick=function(){ S.custG=b.dataset.g; v.querySelectorAll('#gSeg button').forEach(function(x){x.classList.toggle('on',x===b);}); load(); }; });
   var timer; $('#cSearch').oninput=function(e){ clearTimeout(timer); S.custQ=e.target.value; timer=setTimeout(load,250); };
-  function load(){ api('cust.search',{q:S.custQ}).then(function(rows){
+  function load(){ api('cust.search',{q:S.custQ,grade:S.custG||''}).then(function(rows){
     if(!$('#cList')) return;
-    if(!rows.length){ $('#cList').innerHTML='<div class="empty">'+(S.custQ?'검색 결과가 없어요':'아직 등록된 고객이 없어요')+'</div>'; return; }
+    if(!rows.length){ $('#cList').innerHTML='<div class="empty">'+(S.custQ||S.custG?'해당하는 고객이 없어요':'아직 등록된 고객이 없어요')+'</div>'; return; }
     $('#hsub').textContent=rows.length+'명';
-    $('#cList').innerHTML=rows.map(function(c){ return '<div class="list-item" data-id="'+c.id+'"><div class="av">'+esc(c.name.slice(0,1))+'</div><div class="grow"><b>'+esc(c.name)+'</b><div class="muted">'+(phoneFmt(c.phone)||'연락처 없음')+'</div></div><div style="text-align:right" class="muted">'+(c.next_resv?'<span class="chip st-확정">예약 '+fmtDay(dateOf(c.next_resv)).replace(/ \(.\)/,'')+'</span>':(c.last_visit?'최근 '+String(c.last_visit).slice(0,10):''))+'</div></div>'; }).join('');
+    $('#cList').innerHTML=rows.map(function(c){ return '<div class="list-item" data-id="'+c.id+'"><div class="av">'+esc(c.name.slice(0,1))+'</div><div class="grow"><b>'+esc(c.name)+'</b> '+gradeBadge(c.grade,c.grade_idx)+'<div class="muted">'+(phoneFmt(c.phone)||'연락처 없음')+(c.visit_cnt?' · 누적 '+won(c.spent_all)+' · '+c.visit_cnt+'회':'')+'</div></div><div style="text-align:right" class="muted">'+(c.next_resv?'<span class="chip st-확정">예약 '+fmtDay(dateOf(c.next_resv)).replace(/ \(.\)/,'')+'</span>':(c.last_visit?'최근 '+String(c.last_visit).slice(0,10):''))+'</div></div>'; }).join('');
     document.querySelectorAll('#cList .list-item').forEach(function(el){ el.onclick=function(){ custDetail(el.dataset.id); }; });
   }).catch(function(e){ $('#cList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; }); }
   load();
@@ -337,12 +344,23 @@ function custSheet(c, after){
     '<label class="f"><span>이름</span><input class="i" id="cName" value="'+esc(c.name||'')+'"></label>'+
     '<label class="f"><span>연락처</span><input class="i" id="cPhone" inputmode="tel" value="'+esc(phoneFmt(c.phone)||'')+'" placeholder="010-0000-0000"></label>'+
     '<label class="f"><span>메모</span><textarea class="i" id="cMemo" placeholder="모발 상태, 선호 길이·컬러, 주의사항 등">'+esc(c.memo||'')+'</textarea></label>'+
+    '<label class="f"><span>등급</span><select class="i" id="cGrade"><option value="">자동 (결제 금액 기준)</option>'+((S.grades&&S.grades.levels)||[]).map(function(l){ return '<option value="'+esc(l.name)+'"'+(c.grade_manual===l.name?' selected':'')+'>'+esc(l.name)+' (직접 지정)</option>'; }).join('')+'</select></label>'+
     '<div class="acts">'+(isNew?'':'<button class="btn red" id="cDel">삭제</button>')+'<button class="btn gray" id="cCancel">닫기</button><button class="btn" id="cSave">저장</button></div>');
   $('#cCancel',bg).onclick=bg.close;
   if(!isNew) $('#cDel',bg).onclick=function(){ if(!confirm(c.name+' 고객과 모든 예약·시술 기록·사진을 삭제할까요? 되돌릴 수 없어요.'))return; api('cust.delete',{id:c.id}).then(function(){ bg.close(); toast('삭제했어요'); renderCustList(); }).catch(fail); };
-  $('#cSave',bg).onclick=function(){ api('cust.save',{id:c.id,name:$('#cName',bg).value,phone:$('#cPhone',bg).value,memo:$('#cMemo',bg).value}).then(function(x){ bg.close(); toast('저장했어요'); custDetail(x.id); }).catch(fail); };
+  $('#cSave',bg).onclick=function(){ api('cust.save',{id:c.id,name:$('#cName',bg).value,phone:$('#cPhone',bg).value,memo:$('#cMemo',bg).value,grade_manual:$('#cGrade',bg).value}).then(function(x){ bg.close(); toast('저장했어요'); custDetail(x.id); }).catch(fail); };
 }
 
+function gradeCard(c){
+  if(!c.grade) return '';
+  var st=gStyle(c.grade_idx), lv=gradeLevel(c.grade)||{}, levels=(S.grades&&S.grades.levels)||[], basisTxt=(S.grades&&S.grades.basis==='all')?'전체 기간':'최근 1년';
+  var nextL=c.grade_idx>0&&!c.grade_manual_on?levels[c.grade_idx-1]:null;
+  return '<div style="margin-top:12px;background:linear-gradient(135deg,'+st[1]+',#fff5f9);border-radius:14px;padding:14px">'+
+    '<div class="row"><div class="grow"><div class="muted">등급'+(c.grade_manual_on?' (직접 지정)':'')+'</div><b style="font-size:20px;color:'+st[0]+'">'+(st[2]?st[2]+' ':'')+esc(c.grade)+'</b></div><div style="text-align:right"><div class="muted">'+basisTxt+' 결제</div><b style="font-size:18px">'+(won(c.spent||0)||'0원')+'</b></div></div>'+
+    (c.spent_all!==c.spent?'<div class="muted" style="margin-top:4px">전체 누적 '+won(c.spent_all||0)+'</div>':'')+
+    (lv.benefit?'<div style="margin-top:8px;font-size:14px;color:'+st[0]+';font-weight:700">'+esc(c.grade)+' 혜택: '+esc(lv.benefit)+'</div>':'')+
+    (nextL?'<div class="muted" style="margin-top:6px">'+esc(nextL.name)+'까지 '+won(Math.max(0,nextL.min-(c.spent||0)))+' 남았어요</div>':'')+'</div>';
+}
 function custDetail(id){
   S.custId=id; saveLoc(); var v=$('#view'); window.scrollTo(0,0);
   $('#fab').classList.add('hide');
@@ -352,10 +370,10 @@ function custDetail(id){
     S.cust=c; $('#title').textContent=c.name; $('#hsub').textContent='';
     var last=c.visits[0];
     v.innerHTML='<button class="btn sm gray" id="back" style="margin-bottom:10px">‹ 고객 목록</button>'+
-      '<div class="card"><div class="row"><div class="av">'+esc(c.name.slice(0,1))+'</div><div class="grow"><b style="font-size:18px">'+esc(c.name)+'</b><div class="muted">'+(phoneFmt(c.phone)||'연락처 없음')+'</div></div><button class="btn sm line" id="edit">수정</button></div>'+
+      '<div class="card"><div class="row"><div class="av">'+esc(c.name.slice(0,1))+'</div><div class="grow"><b style="font-size:18px">'+esc(c.name)+'</b> '+gradeBadge(c.grade,c.grade_idx)+'<div class="muted">'+(phoneFmt(c.phone)||'연락처 없음')+'</div></div><button class="btn sm line" id="edit">수정</button></div>'+
       (c.phone?'<div class="call" style="margin-top:10px"><a class="btn sm gray grow" style="text-align:center" href="tel:'+esc(c.phone)+'">📞 전화</a><a class="btn sm gray grow" style="text-align:center" href="sms:'+esc(c.phone)+'">💬 문자</a></div>':'')+
       (c.memo?'<div style="margin-top:10px;white-space:pre-wrap;font-size:15px;background:#fff8fb;border-radius:10px;padding:10px">'+esc(c.memo)+'</div>':'')+
-      '<div class="muted" style="margin-top:10px">시술 '+c.visits.length+'회'+(last?' · 최근 '+String(last.visit_date).slice(0,10)+' ('+daysSince(last.visit_date)+'일 전)':'')+'</div></div>'+
+      gradeCard(c)+'<div class="muted" style="margin-top:10px">시술 '+c.visits.length+'회'+(c.first_visit?' · 첫 방문 '+c.first_visit:'')+(last?' · 최근 '+String(last.visit_date).slice(0,10)+' ('+daysSince(last.visit_date)+'일 전)':'')+'</div></div>'+
       '<div class="card"><div class="sec-h"><h3>예약</h3><button class="btn sm" id="addR">＋ 예약</button></div>'+(c.reservations.length?c.reservations.map(function(r){ return '<div class="list-item" data-rid="'+r.id+'"><div class="grow"><b>'+fmtDay(dateOf(r.start_at))+' '+timeOf(r.start_at)+'</b><div class="muted">'+esc(r.service||'')+(r.staff_name?' · '+esc(r.staff_name):'')+(r.deposit?' · '+won(r.deposit):'')+'</div></div><span class="chip st-'+r.status+'">'+r.status+'</span></div>'; }).join(''):'<div class="muted">예약 내역이 없어요</div>')+'</div>'+
       '<div class="card"><div class="sec-h"><h3>시술 기록</h3><button class="btn sm" id="addV">＋ 기록</button></div>'+(c.visits.length?c.visits.map(function(x){ return '<div class="visit" data-vid="'+x.id+'"><div class="row"><b class="grow">'+String(x.visit_date).slice(0,10)+' · '+esc(x.service||'시술')+'</b><span class="muted">'+(x.price?won(x.price):'')+'</span></div><div class="muted">'+(x.staff_name?'담당 '+esc(x.staff_name):'')+'</div>'+(x.items&&x.items.length?'<div class="muted" style="color:#7b4a63">🧶 '+x.items.map(function(u){return esc(u.label)+' '+u.qty+esc(u.unit||'');}).join(', ')+'</div>':'')+(x.memo?'<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">'+esc(x.memo)+'</div>':'')+'</div>'; }).join(''):'<div class="muted">시술 기록이 없어요</div>')+'</div>'+
       '<div class="card"><div class="sec-h"><h3>사진 <span class="muted">'+c.photos.length+'장</span></h3></div><div class="photos" id="phs"><div class="ph add" id="addP"><span style="font-size:26px">＋</span>사진 추가</div>'+c.photos.map(function(p){ return '<div class="ph" data-pid="'+p.id+'"><img loading="lazy" src="/api/photo?id='+p.id+'" alt=""></div>'; }).join('')+'</div></div>';
@@ -504,7 +522,7 @@ function renderRetouch(){
 /* ---------- 설정 ---------- */
 function renderSet(){
   var v=$('#view');
-  v.innerHTML='<div class="card"><div class="sec-h"><h3>예약 알림</h3></div><div id="pushBox" class="muted">확인 중…</div></div><div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
+  v.innerHTML='<div class="card"><div class="sec-h"><h3>고객 등급 기준</h3></div><div id="gEdit"></div></div><div class="card"><div class="sec-h"><h3>예약 알림</h3></div><div id="pushBox" class="muted">확인 중…</div></div><div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
     '<div class="card"><div class="sec-h"><h3>비밀번호 변경</h3></div><input class="i" type="password" id="pwCode" inputmode="numeric" autocomplete="off" placeholder="변경 확인 코드" style="margin-bottom:8px"><input class="i" type="password" id="pwCur" autocomplete="current-password" placeholder="현재 비밀번호" style="margin-bottom:8px"><input class="i" type="password" id="pwNew" autocomplete="new-password" placeholder="새 비밀번호 (영문+숫자 8자 이상)" style="margin-bottom:8px"><input class="i" type="password" id="pwNew2" autocomplete="new-password" placeholder="새 비밀번호 한 번 더" style="margin-bottom:10px"><button class="btn" id="pwSave" style="width:100%">비밀번호 바꾸기</button><p class="muted" style="margin:10px 0 0">바꾸면 이 기기는 로그인이 유지되고, 다른 기기는 새 비밀번호로 다시 로그인해야 해요.</p></div>'+
     '<div class="card"><div class="sec-h"><h3>계정</h3></div><button class="btn line" id="logout" style="width:100%">로그아웃</button></div>'+
     '<div class="card"><div class="muted">휴대폰 홈 화면에 추가하면 앱처럼 바로 열 수 있어요.<br>안드로이드: 크롬 ⋮ → 홈 화면에 추가 · 아이폰: 사파리 공유 → 홈 화면에 추가</div></div>';
@@ -514,7 +532,28 @@ function renderSet(){
   $('#stAdd').onclick=function(){ var n=$('#stName').value.trim(); if(!n) return; api('staff.save',{name:n}).then(function(){ $('#stName').value=''; return loadStaff(); }).then(list).catch(fail); };
   $('#logout').onclick=function(){ api('logout').then(showLogin); };
   $('#pwSave').onclick=function(){ var code=$('#pwCode').value.trim(), c=$('#pwCur').value, n=$('#pwNew').value, n2=$('#pwNew2').value; if(!code){ toast('변경 확인 코드를 입력해 주세요'); return; } if(!c||!n){ toast('비밀번호를 입력해 주세요'); return; } if(n!==n2){ toast('새 비밀번호가 서로 달라요'); return; } var btn=this; btn.disabled=true; api('pw.change',{code:code,current:c,next:n}).then(function(){ $('#pwCode').value=$('#pwCur').value=$('#pwNew').value=$('#pwNew2').value=''; btn.disabled=false; toast('비밀번호를 바꿨어요'); }).catch(function(e){ btn.disabled=false; fail(e); }); };
-  renderPush();
+  renderPush(); renderGradeEdit();
+}
+
+/* ---------- 고객 등급 설정 ---------- */
+function renderGradeEdit(){
+  var box=$('#gEdit'); if(!box) return;
+  var G=JSON.parse(JSON.stringify(S.grades||{basis:'year',levels:[]}));
+  function draw(){
+    box.innerHTML='<p class="muted" style="margin:0 0 10px">시술 기록의 결제 금액을 더해서 자동으로 정해져요. 위에서부터 높은 등급이에요.</p>'+
+      G.levels.map(function(l,i){ var last=i===G.levels.length-1; return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div class="row" style="gap:6px">'+gradeBadge(l.name||'등급',i)+'<span class="grow"></span>'+(G.levels.length>1?'<button class="btn sm gray" data-rm="'+i+'">삭제</button>':'')+'</div>'+
+        '<div class="two" style="margin-top:8px"><input class="i" data-k="name" data-i="'+i+'" value="'+esc(l.name)+'" placeholder="등급 이름"><input class="i" data-k="min" data-i="'+i+'" inputmode="numeric" value="'+(last?'0':Math.round((l.min||0)/10000))+'" placeholder="만원" '+(last?'disabled':'')+'></div>'+
+        '<div class="muted" style="margin:4px 2px 6px">'+(last?'나머지 모든 고객':'만원 이상 결제')+'</div><input class="i" data-k="benefit" data-i="'+i+'" value="'+esc(l.benefit||'')+'" placeholder="혜택 (필요할 때만 직접 입력)"></div>'; }).join('')+
+      (G.levels.length<6?'<button class="btn sm line" id="gAdd" style="width:100%;margin-bottom:10px">＋ 등급 추가</button>':'')+
+      '<div class="seg" id="gBasis" style="margin-bottom:12px"><button data-b="year" class="'+(G.basis!=='all'?'on':'')+'">최근 1년 결제 기준</button><button data-b="all" class="'+(G.basis==='all'?'on':'')+'">전체 기간 기준</button></div>'+
+      '<button class="btn" id="gSave" style="width:100%">등급 기준 저장</button><p class="muted" style="margin:8px 0 0">특정 고객은 고객 정보 수정에서 등급을 직접 지정할 수 있어요.</p>';
+    box.querySelectorAll('input[data-k]').forEach(function(inp){ inp.oninput=function(){ var l=G.levels[+inp.dataset.i]; if(inp.dataset.k==='min') l.min=(+inp.value.replace(/[^0-9]/g,'')||0)*10000; else l[inp.dataset.k]=inp.value; }; });
+    box.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ G.levels.splice(+b.dataset.rm,1); draw(); }; });
+    if($('#gAdd')) $('#gAdd').onclick=function(){ G.levels.splice(G.levels.length-1,0,{name:'',min:500000,benefit:''}); draw(); };
+    box.querySelectorAll('#gBasis button').forEach(function(b){ b.onclick=function(){ G.basis=b.dataset.b; draw(); }; });
+    $('#gSave').onclick=function(){ api('grades.save',G).then(function(g){ S.grades=g; toast('등급 기준을 저장했어요'); renderGradeEdit(); }).catch(fail); };
+  }
+  draw();
 }
 
 /* ---------- 예약 알림 (이 기기만) ---------- */
