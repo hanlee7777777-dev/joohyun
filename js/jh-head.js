@@ -57,3 +57,13 @@ window.addEventListener('load',function(){go();setTimeout(go,300);setTimeout(go,
 var c=0;(function tick(){go();if(++c<120)requestAnimationFrame(tick);})();
 setTimeout(show,1500);
 }catch(e){}})();
+/* 영상: 화면 근처에 오면 불러와서 자동 재생, 벗어나면 일시정지 */
+(function(){try{
+function init(){var vs=document.querySelectorAll('video.jhVid[data-src]');if(!vs.length)return;
+ if(!('IntersectionObserver' in window)){vs.forEach(function(v){v.src=v.getAttribute('data-src');v.removeAttribute('data-src');v.play&&v.play().catch(function(){});});return;}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
+  if(e.isIntersecting){if(v.getAttribute('data-src')){v.src=v.getAttribute('data-src');v.removeAttribute('data-src');}var pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(function(){});}
+  else if(!v.paused){v.pause();}});},{rootMargin:'200px 0px'});
+ vs.forEach(function(v){v.muted=true;io.observe(v);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}catch(e){}})();
