@@ -481,13 +481,15 @@ function renderRetouch(){
 function renderSet(){
   var v=$('#view');
   v.innerHTML='<div class="card"><div class="sec-h"><h3>예약 알림</h3></div><div id="pushBox" class="muted">확인 중…</div></div><div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
-    '<div class="card"><div class="sec-h"><h3>계정</h3></div><button class="btn line" id="logout" style="width:100%">로그아웃</button><p class="muted" style="margin:10px 0 0">비밀번호는 Vercel → joohyun → Settings → Environment Variables의 ADMIN_PASSWORD에서 바꿀 수 있어요. 바꾸면 모든 기기에서 다시 로그인해야 해요.</p></div>'+
+    '<div class="card"><div class="sec-h"><h3>비밀번호 변경</h3></div><input class="i" type="password" id="pwCur" autocomplete="current-password" placeholder="현재 비밀번호" style="margin-bottom:8px"><input class="i" type="password" id="pwNew" autocomplete="new-password" placeholder="새 비밀번호 (영문+숫자 8자 이상)" style="margin-bottom:8px"><input class="i" type="password" id="pwNew2" autocomplete="new-password" placeholder="새 비밀번호 한 번 더" style="margin-bottom:10px"><button class="btn" id="pwSave" style="width:100%">비밀번호 바꾸기</button><p class="muted" style="margin:10px 0 0">바꾸면 이 기기는 로그인이 유지되고, 다른 기기는 새 비밀번호로 다시 로그인해야 해요.</p></div>'+
+    '<div class="card"><div class="sec-h"><h3>계정</h3></div><button class="btn line" id="logout" style="width:100%">로그아웃</button></div>'+
     '<div class="card"><div class="muted">휴대폰 홈 화면에 추가하면 앱처럼 바로 열 수 있어요.<br>안드로이드: 크롬 ⋮ → 홈 화면에 추가 · 아이폰: 사파리 공유 → 홈 화면에 추가</div></div>';
   function list(){ $('#stList').innerHTML=S.staff.length?S.staff.map(function(s){ return '<div class="list-item"><div class="av" style="'+(s.active?'':'opacity:.4')+'">'+esc(s.name.slice(0,1))+'</div><div class="grow"><b style="'+(s.active?'':'color:#aaa')+'">'+esc(s.name)+'</b>'+(s.active?'':' <span class="muted">(숨김)</span>')+'</div><button class="btn sm gray" data-t="'+s.id+'">'+(s.active?'숨김':'다시 보이기')+'</button></div>'; }).join(''):'<div class="muted">아직 등록된 담당자가 없어요</div>';
     v.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ api('staff.toggle',{id:b.dataset.t}).then(loadStaff).then(list).catch(fail); }; }); }
   list();
   $('#stAdd').onclick=function(){ var n=$('#stName').value.trim(); if(!n) return; api('staff.save',{name:n}).then(function(){ $('#stName').value=''; return loadStaff(); }).then(list).catch(fail); };
   $('#logout').onclick=function(){ api('logout').then(showLogin); };
+  $('#pwSave').onclick=function(){ var c=$('#pwCur').value, n=$('#pwNew').value, n2=$('#pwNew2').value; if(!c||!n){ toast('비밀번호를 입력해 주세요'); return; } if(n!==n2){ toast('새 비밀번호가 서로 달라요'); return; } var btn=this; btn.disabled=true; api('pw.change',{current:c,next:n}).then(function(){ $('#pwCur').value=$('#pwNew').value=$('#pwNew2').value=''; btn.disabled=false; toast('비밀번호를 바꿨어요'); }).catch(function(e){ btn.disabled=false; fail(e); }); };
   renderPush();
 }
 
