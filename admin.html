@@ -344,11 +344,12 @@ function custSheet(c, after){
     '<label class="f"><span>이름</span><input class="i" id="cName" value="'+esc(c.name||'')+'"></label>'+
     '<label class="f"><span>연락처</span><input class="i" id="cPhone" inputmode="tel" value="'+esc(phoneFmt(c.phone)||'')+'" placeholder="010-0000-0000"></label>'+
     '<label class="f"><span>메모</span><textarea class="i" id="cMemo" placeholder="모발 상태, 선호 길이·컬러, 주의사항 등">'+esc(c.memo||'')+'</textarea></label>'+
-    '<label class="f"><span>등급</span><select class="i" id="cGrade"><option value="">자동 (결제 금액 기준)</option>'+((S.grades&&S.grades.levels)||[]).map(function(l){ return '<option value="'+esc(l.name)+'"'+(c.grade_manual===l.name?' selected':'')+'>'+esc(l.name)+' (직접 지정)</option>'; }).join('')+'</select></label>'+
+    '<label class="f"><span>등급 <span style="font-weight:400">— 자동은 결제 금액으로 정해지고, 등급을 누르면 그 등급으로 고정돼요</span></span><div class="seg" id="cGradeSeg"><button type="button" data-g="" class="'+(c.grade_manual?'':'on')+'">자동'+(!isNew&&!c.grade_manual&&c.grade?' ('+esc(c.grade)+')':'')+'</button>'+((S.grades&&S.grades.levels)||[]).map(function(l,i){ var st=gStyle(i); return '<button type="button" data-g="'+esc(l.name)+'" class="'+(c.grade_manual===l.name?'on':'')+'">'+(st[2]?st[2]+' ':'')+esc(l.name)+'</button>'; }).join('')+'</div></label>'+
     '<div class="acts">'+(isNew?'':'<button class="btn red" id="cDel">삭제</button>')+'<button class="btn gray" id="cCancel">닫기</button><button class="btn" id="cSave">저장</button></div>');
+  bg.querySelectorAll('#cGradeSeg button').forEach(function(b){ b.onclick=function(){ bg.querySelectorAll('#cGradeSeg button').forEach(function(x){x.classList.toggle('on',x===b);}); }; });
   $('#cCancel',bg).onclick=bg.close;
   if(!isNew) $('#cDel',bg).onclick=function(){ if(!confirm(c.name+' 고객과 모든 예약·시술 기록·사진을 삭제할까요? 되돌릴 수 없어요.'))return; api('cust.delete',{id:c.id}).then(function(){ bg.close(); toast('삭제했어요'); renderCustList(); }).catch(fail); };
-  $('#cSave',bg).onclick=function(){ api('cust.save',{id:c.id,name:$('#cName',bg).value,phone:$('#cPhone',bg).value,memo:$('#cMemo',bg).value,grade_manual:$('#cGrade',bg).value}).then(function(x){ bg.close(); toast('저장했어요'); custDetail(x.id); }).catch(fail); };
+  $('#cSave',bg).onclick=function(){ api('cust.save',{id:c.id,name:$('#cName',bg).value,phone:$('#cPhone',bg).value,memo:$('#cMemo',bg).value,grade_manual:(bg.querySelector('#cGradeSeg button.on')||{dataset:{g:''}}).dataset.g}).then(function(x){ bg.close(); toast('저장했어요'); custDetail(x.id); }).catch(fail); };
 }
 
 function gradeCard(c){
@@ -540,7 +541,7 @@ function renderGradeEdit(){
   var box=$('#gEdit'); if(!box) return;
   var G=JSON.parse(JSON.stringify(S.grades||{basis:'year',levels:[]}));
   function draw(){
-    box.innerHTML='<p class="muted" style="margin:0 0 10px">시술 기록의 결제 금액을 더해서 자동으로 정해져요. 위에서부터 높은 등급이에요.</p>'+
+    box.innerHTML='<p class="muted" style="margin:0 0 10px">시술 기록의 결제 금액을 더해서 자동으로 정해져요. 위에서부터 높은 등급이에요. 특정 고객은 고객 정보 수정에서 등급을 직접 골라 고정할 수 있어요.</p>'+
       G.levels.map(function(l,i){ var last=i===G.levels.length-1; return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div class="row" style="gap:6px">'+gradeBadge(l.name||'등급',i)+'<span class="grow"></span>'+(G.levels.length>1?'<button class="btn sm gray" data-rm="'+i+'">삭제</button>':'')+'</div>'+
         '<div class="two" style="margin-top:8px"><input class="i" data-k="name" data-i="'+i+'" value="'+esc(l.name)+'" placeholder="등급 이름"><input class="i" data-k="min" data-i="'+i+'" inputmode="numeric" value="'+(last?'0':Math.round((l.min||0)/10000))+'" placeholder="만원" '+(last?'disabled':'')+'></div>'+
         '<div class="muted" style="margin:4px 2px 6px">'+(last?'나머지 모든 고객':'만원 이상 결제')+'</div><input class="i" data-k="benefit" data-i="'+i+'" value="'+esc(l.benefit||'')+'" placeholder="혜택 (필요할 때만 직접 입력)"></div>'; }).join('')+
