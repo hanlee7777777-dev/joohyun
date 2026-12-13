@@ -76,6 +76,7 @@ async function ensureTables() {
   await q(`CREATE INDEX IF NOT EXISTS visits_date ON visits(visit_date)`);
   await q(`CREATE TABLE IF NOT EXISTS push_subs (id SERIAL PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ`);
+  await q(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS grade_manual TEXT`);
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded1_at TIMESTAMPTZ`);
   _ready = true;
 }

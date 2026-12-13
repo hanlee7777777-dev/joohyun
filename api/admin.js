@@ -32,6 +32,40 @@ async function setUsage(q, visitId, items) {
   }
 }
 
+// ---------- 고객 등급 ----------
+const DEFAULT_GRADES = { basis: 'year', levels: [
+  { name: 'VIP', min: 3000000, benefit: '' },
+  { name: '골드', min: 2000000, benefit: '' },
+  { name: '실버', min: 1000000, benefit: '' },
+  { name: '일반', min: 0, benefit: '' },
+] };
+async function getGrades(q) {
+  const r = await q(`SELECT value FROM settings WHERE key='grades'`);
+  try { if (r[0]) { const g = JSON.parse(r[0].value); if (g && Array.isArray(g.levels) && g.levels.length) return g; } } catch (e) {}
+  return DEFAULT_GRADES;
+}
+function gradeOf(G, spent, manual) {
+  const lv = G.levels;
+  if (manual) { const m = lv.find(l => l.name === manual); if (m) return { name: m.name, idx: lv.indexOf(m), manual: true }; }
+  for (let i = 0; i < lv.length; i++) if ((spent || 0) >= (lv[i].min || 0)) return { name: lv[i].name, idx: i, manual: false };
+  return { name: lv[lv.length - 1].name, idx: lv.length - 1, manual: false };
+}
+// 고객별 누적 결제(등급 기준 기간)와 시술 횟수
+async function custStats(q, G, ids) {
+  if (!ids.length) return {};
+  const since = G.basis === 'all' ? '1900-01-01' : null;
+  const rows = await q(`SELECT customer_id AS id, COALESCE(SUM(price) FILTER (WHERE visit_date >= COALESCE($2::date, (now() AT TIME ZONE 'Asia/Seoul')::date - 365)),0)::bigint AS spent, COALESCE(SUM(price),0)::bigint AS spent_all, COUNT(*)::int AS cnt, MIN(visit_date)::text AS first_visit, MAX(visit_date)::text AS last_visit FROM visits WHERE customer_id = ANY($1::int[]) GROUP BY customer_id`, [ids, since]);
+  const m = {}; rows.forEach(r => { m[r.id] = { spent: Number(r.spent), spent_all: Number(r.spent_all), cnt: r.cnt, first_visit: r.first_visit, last_visit: r.last_visit }; });
+  return m;
+}
+async function withGrades(q, list, idKey = 'id', manualKey = 'grade_manual') {
+  const G = await getGrades(q);
+  const ids = [...new Set(list.map(x => x[idKey]).filter(Boolean))];
+  const st = await custStats(q, G, ids);
+  list.forEach(x => { const t = st[x[idKey]] || { spent: 0, spent_all: 0, cnt: 0 }; const g = gradeOf(G, t.spent, x[manualKey]); x.grade = g.name; x.grade_idx = g.idx; x.grade_manual_on = g.manual; x.spent = t.spent; x.spent_all = t.spent_all; x.visit_cnt = t.cnt; if (t.first_visit) x.first_visit = t.first_visit; });
+  return list;
+}
+
 const A = {
   async 'staff.list'(q) { return q(`SELECT id, name, active FROM staff ORDER BY active DESC, id`); },
   async 'staff.save'(q, b) {
@@ -45,17 +79,20 @@ const A = {
     const s = str(b.q, 50);
     const like = s ? '%' + s.replace(/[%_]/g, '') + '%' : '%';
     const digits = s ? s.replace(/[^0-9]/g, '') : '';
-    return q(`SELECT c.id, c.name, c.phone,
+    const rows = await q(`SELECT c.id, c.name, c.phone, c.grade_manual,
         (SELECT max(visit_date)::text FROM visits v WHERE v.customer_id=c.id) AS last_visit,
         (SELECT min(start_at) FROM reservations r WHERE r.customer_id=c.id AND r.start_at>now() AND r.status<>'취소') AS next_resv
       FROM customers c
       WHERE c.name ILIKE $1 OR ($2<>'' AND c.phone LIKE '%'||$2||'%')
-      ORDER BY c.id DESC LIMIT 100`, [like, digits]);
+      ORDER BY c.id DESC LIMIT 500`, [like, digits]);
+    await withGrades(q, rows);
+    return b.grade ? rows.filter(r => r.grade === b.grade) : rows;
   },
   async 'cust.get'(q, b) {
     const id = int(b.id);
     const c = (await q(`SELECT * FROM customers WHERE id=$1`, [id]))[0];
     if (!c) throw new Error('고객을 찾을 수 없어요');
+    await withGrades(q, [c]);
     c.visits = await q(`SELECT v.*, v.visit_date::text AS visit_date, s.name AS staff_name, (SELECT json_agg(json_build_object('item_id', l.item_id, 'qty', -l.change, 'label', concat_ws(' ', i.brand, i.color, CASE WHEN i.length_cm IS NULL THEN NULL ELSE i.length_cm || 'cm' END), 'unit', i.unit) ORDER BY l.id) FROM inventory_logs l JOIN inventory_items i ON i.id=l.item_id WHERE l.visit_id=v.id AND l.reason='사용') AS items FROM visits v LEFT JOIN staff s ON s.id=v.staff_id WHERE v.customer_id=$1 ORDER BY v.visit_date DESC, v.id DESC`, [id]);
     c.reservations = await q(`SELECT r.*, s.name AS staff_name, vv.price AS visit_price FROM reservations r LEFT JOIN staff s ON s.id=r.staff_id LEFT JOIN visits vv ON vv.id=r.visit_id WHERE r.customer_id=$1 ORDER BY r.start_at DESC LIMIT 50`, [id]);
     c.photos = await q(`SELECT id, visit_id, created_at FROM photos WHERE customer_id=$1 ORDER BY id DESC`, [id]);
@@ -63,9 +100,21 @@ const A = {
   },
   async 'cust.save'(q, b) {
     const name = str(b.name, 50); if (!name) throw new Error('이름을 입력해 주세요');
-    const vals = [name, phoneNorm(b.phone), str(b.memo, 5000)];
-    if (b.id) return (await q(`UPDATE customers SET name=$2, phone=$3, memo=$4 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
-    return (await q(`INSERT INTO customers(name, phone, memo) VALUES($1,$2,$3) RETURNING *`, vals))[0];
+    const vals = [name, phoneNorm(b.phone), str(b.memo, 5000), str(b.grade_manual, 20)];
+    if (b.id) return (await q(`UPDATE customers SET name=$2, phone=$3, memo=$4, grade_manual=$5 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
+    return (await q(`INSERT INTO customers(name, phone, memo, grade_manual) VALUES($1,$2,$3,$4) RETURNING *`, vals))[0];
+  },
+  async 'grades.get'(q) { return getGrades(q); },
+  async 'grades.save'(q, b) {
+    const basis = b.basis === 'all' ? 'all' : 'year';
+    const seen = new Set();
+    const levels = (Array.isArray(b.levels) ? b.levels : []).map(l => ({ name: str(l.name, 12), min: Math.max(0, int(l.min) || 0), benefit: str(l.benefit, 100) || '' }))
+      .filter(l => l.name && !seen.has(l.name) && seen.add(l.name)).sort((x, y) => y.min - x.min).slice(0, 6);
+    if (!levels.length) throw new Error('등급을 하나 이상 넣어 주세요');
+    levels[levels.length - 1].min = 0;
+    const G = { basis, levels };
+    await q(`INSERT INTO settings(key, value) VALUES('grades', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(G)]);
+    return G;
   },
   async 'cust.delete'(q, b) {
     const id = int(b.id);
@@ -75,9 +124,10 @@ const A = {
   },
 
   async 'resv.range'(q, b) {
-    return q(`SELECT r.*, c.name AS customer_name, c.phone AS customer_phone, s.name AS staff_name, vv.price AS visit_price
+    const rows = await q(`SELECT r.*, c.name AS customer_name, c.phone AS customer_phone, c.grade_manual, s.name AS staff_name, vv.price AS visit_price
       FROM reservations r JOIN customers c ON c.id=r.customer_id LEFT JOIN staff s ON s.id=r.staff_id LEFT JOIN visits vv ON vv.id=r.visit_id
       WHERE r.start_at >= $1::timestamptz AND r.start_at < $2::timestamptz ORDER BY r.start_at`, [b.from, b.to]);
+    return withGrades(q, rows, 'customer_id');
   },
   async 'resv.save'(q, b) {
     if (!b.start_at) throw new Error('날짜와 시간을 입력해 주세요');
