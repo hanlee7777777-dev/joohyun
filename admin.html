@@ -159,7 +159,7 @@ var SERVICES = ['붙임머리 신규','붙임머리 리터치','붙임머리 제
 var STATUSES = ['대기','확정','완료','취소'];
 var $ = function(s, r){ return (r||document).querySelector(s); };
 var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
-var S = { tab:'resv', day: (/^\d{4}-\d{2}-\d{2}$/.test(new URLSearchParams(location.search).get('day')||'')?new URLSearchParams(location.search).get('day'):todayStr()), staff: [], weekData: [], retouchWeeks: 6, custQ: '' };
+var S = { tab:'resv', day: todayStr(), staff: [], weekData: [], retouchWeeks: 6, custQ: '' };
 
 function pad(n){ return (n<10?'0':'')+n; }
 function kstParts(d){ var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}); var o={}; f.formatToParts(d).forEach(function(p){o[p.type]=p.value;}); if(o.hour==='24')o.hour='00'; return o; }
@@ -184,7 +184,29 @@ function fail(e){ toast(e.message||'오류가 발생했어요'); }
 
 /* ---------- 로그인 ---------- */
 function showLogin(){ $('#app').classList.add('hide'); $('#login').classList.remove('hide'); setTimeout(function(){ $('#pw').focus(); },50); }
-function showApp(){ $('#login').classList.add('hide'); $('#app').classList.remove('hide'); loadStaff().then(function(){ go(S.tab); }); }
+/* 새로고침해도 보던 화면·위치 유지 */
+function saveLoc(){
+  var h = S.tab==='resv' ? '#resv/'+S.day : (S.tab==='cust'&&S.custId ? '#cust/'+S.custId : '#'+S.tab);
+  if(location.hash!==h || location.search) history.replaceState(null,'',location.pathname+h);
+}
+function readLoc(){
+  var qd=new URLSearchParams(location.search).get('day');
+  if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd)){ S.tab='resv'; S.day=qd; return null; }
+  var m=(location.hash||'').replace('#','').split('/');
+  if(['resv','cust','retouch','inv','stats','set'].indexOf(m[0])<0) return null;
+  S.tab=m[0];
+  if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')) S.day=m[1];
+  if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
+  return null;
+}
+var scrollT;
+window.addEventListener('scroll',function(){ clearTimeout(scrollT); scrollT=setTimeout(function(){ try{ sessionStorage.setItem('jhAdmPos',JSON.stringify({h:location.hash,y:window.scrollY})); }catch(e){} },150); },{passive:true});
+function restoreScroll(){
+  var p=null; try{ p=JSON.parse(sessionStorage.getItem('jhAdmPos')||'null'); }catch(e){}
+  if(!p||p.h!==location.hash||!p.y) return;
+  var n=0;(function t(){ if(document.documentElement.scrollHeight>=p.y+innerHeight-10||n++>40){ window.scrollTo(0,p.y); return; } setTimeout(t,100); })();
+}
+function showApp(){ $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var cid=readLoc(); loadStaff().then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); }); }
 $('#loginForm').addEventListener('submit', function(e){ e.preventDefault(); $('#loginErr').textContent=''; api('login',{password:$('#pw').value}).then(function(){ $('#pw').value=''; showApp(); }).catch(function(er){ $('#loginErr').textContent=er.message; }); });
 
 function loadStaff(){ return api('staff.list').then(function(s){ S.staff=s; }).catch(function(){}); }
@@ -193,7 +215,7 @@ function staffOptions(sel){ var h='<option value="">담당자 선택</option>'; 
 /* ---------- 탭 ---------- */
 document.querySelectorAll('nav.tabs button').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.tab); }); });
 function go(tab){
-  S.tab=tab; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===tab); });
+  S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===tab); });
   var fab=$('#fab'); fab.classList.remove('hide'); $('#hsub').textContent='';
   window.scrollTo(0,0);
   if(tab==='resv'){ $('#title').textContent='예약'; fab.textContent='＋ 예약'; fab.onclick=function(){ resvSheet(null); }; renderResv(); }
@@ -202,11 +224,13 @@ function go(tab){
   else if(tab==='inv'){ $('#title').textContent='재고'; fab.textContent='＋ 품목'; fab.onclick=function(){ invSheet(null); }; renderInv(); }
   else if(tab==='stats'){ $('#title').textContent='매출'; fab.classList.add('hide'); renderStats(); }
   else { $('#title').textContent='설정'; fab.classList.add('hide'); renderSet(); }
+  saveLoc();
 }
 
 /* ---------- 예약 ---------- */
 function weekStart(ds){ var w=dow(ds); return addDays(ds, w===0?-6:1-w); }
 function renderResv(){
+  saveLoc();
   var ws=weekStart(S.day), we=addDays(ws,7), v=$('#view');
   v.innerHTML='<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+fmtDay(S.day)+'</div><button class="iconbtn" id="nw1">›</button></div>'+
     '<div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'" style="width:auto;padding:6px 10px"></div>'+
@@ -293,7 +317,7 @@ function custPicker(box, cust, onChange){
 
 /* ---------- 고객 ---------- */
 function renderCustList(){
-  S.custId=null;
+  S.custId=null; saveLoc();
   var v=$('#view');
   v.innerHTML='<input class="i" id="cSearch" placeholder="이름 또는 전화번호 검색" value="'+esc(S.custQ)+'" style="margin-bottom:12px"><div class="card" id="cList"><div class="empty">불러오는 중…</div></div>';
   var timer; $('#cSearch').oninput=function(e){ clearTimeout(timer); S.custQ=e.target.value; timer=setTimeout(load,250); };
@@ -320,7 +344,7 @@ function custSheet(c, after){
 }
 
 function custDetail(id){
-  S.custId=id; var v=$('#view'); window.scrollTo(0,0);
+  S.custId=id; saveLoc(); var v=$('#view'); window.scrollTo(0,0);
   $('#fab').classList.add('hide');
   v.innerHTML='<div class="empty">불러오는 중…</div>';
   api('cust.get',{id:id}).then(function(c){
@@ -481,7 +505,7 @@ function renderRetouch(){
 function renderSet(){
   var v=$('#view');
   v.innerHTML='<div class="card"><div class="sec-h"><h3>예약 알림</h3></div><div id="pushBox" class="muted">확인 중…</div></div><div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
-    '<div class="card"><div class="sec-h"><h3>비밀번호 변경</h3></div><input class="i" type="password" id="pwCur" autocomplete="current-password" placeholder="현재 비밀번호" style="margin-bottom:8px"><input class="i" type="password" id="pwNew" autocomplete="new-password" placeholder="새 비밀번호 (영문+숫자 8자 이상)" style="margin-bottom:8px"><input class="i" type="password" id="pwNew2" autocomplete="new-password" placeholder="새 비밀번호 한 번 더" style="margin-bottom:10px"><button class="btn" id="pwSave" style="width:100%">비밀번호 바꾸기</button><p class="muted" style="margin:10px 0 0">바꾸면 이 기기는 로그인이 유지되고, 다른 기기는 새 비밀번호로 다시 로그인해야 해요.</p></div>'+
+    '<div class="card"><div class="sec-h"><h3>비밀번호 변경</h3></div><input class="i" type="password" id="pwCode" inputmode="numeric" autocomplete="off" placeholder="변경 확인 코드" style="margin-bottom:8px"><input class="i" type="password" id="pwCur" autocomplete="current-password" placeholder="현재 비밀번호" style="margin-bottom:8px"><input class="i" type="password" id="pwNew" autocomplete="new-password" placeholder="새 비밀번호 (영문+숫자 8자 이상)" style="margin-bottom:8px"><input class="i" type="password" id="pwNew2" autocomplete="new-password" placeholder="새 비밀번호 한 번 더" style="margin-bottom:10px"><button class="btn" id="pwSave" style="width:100%">비밀번호 바꾸기</button><p class="muted" style="margin:10px 0 0">바꾸면 이 기기는 로그인이 유지되고, 다른 기기는 새 비밀번호로 다시 로그인해야 해요.</p></div>'+
     '<div class="card"><div class="sec-h"><h3>계정</h3></div><button class="btn line" id="logout" style="width:100%">로그아웃</button></div>'+
     '<div class="card"><div class="muted">휴대폰 홈 화면에 추가하면 앱처럼 바로 열 수 있어요.<br>안드로이드: 크롬 ⋮ → 홈 화면에 추가 · 아이폰: 사파리 공유 → 홈 화면에 추가</div></div>';
   function list(){ $('#stList').innerHTML=S.staff.length?S.staff.map(function(s){ return '<div class="list-item"><div class="av" style="'+(s.active?'':'opacity:.4')+'">'+esc(s.name.slice(0,1))+'</div><div class="grow"><b style="'+(s.active?'':'color:#aaa')+'">'+esc(s.name)+'</b>'+(s.active?'':' <span class="muted">(숨김)</span>')+'</div><button class="btn sm gray" data-t="'+s.id+'">'+(s.active?'숨김':'다시 보이기')+'</button></div>'; }).join(''):'<div class="muted">아직 등록된 담당자가 없어요</div>';
@@ -489,7 +513,7 @@ function renderSet(){
   list();
   $('#stAdd').onclick=function(){ var n=$('#stName').value.trim(); if(!n) return; api('staff.save',{name:n}).then(function(){ $('#stName').value=''; return loadStaff(); }).then(list).catch(fail); };
   $('#logout').onclick=function(){ api('logout').then(showLogin); };
-  $('#pwSave').onclick=function(){ var c=$('#pwCur').value, n=$('#pwNew').value, n2=$('#pwNew2').value; if(!c||!n){ toast('비밀번호를 입력해 주세요'); return; } if(n!==n2){ toast('새 비밀번호가 서로 달라요'); return; } var btn=this; btn.disabled=true; api('pw.change',{current:c,next:n}).then(function(){ $('#pwCur').value=$('#pwNew').value=$('#pwNew2').value=''; btn.disabled=false; toast('비밀번호를 바꿨어요'); }).catch(function(e){ btn.disabled=false; fail(e); }); };
+  $('#pwSave').onclick=function(){ var code=$('#pwCode').value.trim(), c=$('#pwCur').value, n=$('#pwNew').value, n2=$('#pwNew2').value; if(!code){ toast('변경 확인 코드를 입력해 주세요'); return; } if(!c||!n){ toast('비밀번호를 입력해 주세요'); return; } if(n!==n2){ toast('새 비밀번호가 서로 달라요'); return; } var btn=this; btn.disabled=true; api('pw.change',{code:code,current:c,next:n}).then(function(){ $('#pwCode').value=$('#pwCur').value=$('#pwNew').value=$('#pwNew2').value=''; btn.disabled=false; toast('비밀번호를 바꿨어요'); }).catch(function(e){ btn.disabled=false; fail(e); }); };
   renderPush();
 }
 
