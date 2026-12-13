@@ -118,6 +118,18 @@ textarea.i{min-height:80px;resize:vertical}
 .kpi span{font-size:12px;color:var(--mu)}
 .log{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f6e6ed;font-size:14px}
 .log:last-child{border-bottom:0}
+.mcal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 6px 6px;margin-top:10px}
+.mhead{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--mu);font-weight:700;padding:2px 0 6px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mgrid button{border:0;background:#fff;border-radius:10px;min-height:48px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mgrid button b{font-size:15px}
+.mgrid button .dot{font-size:10.5px;color:#fff;background:var(--pk);border-radius:999px;padding:0 5px;line-height:16px;min-height:0}
+.mgrid button .dot:empty{display:none}
+.mgrid button.other{opacity:.35}
+.mgrid button.today{box-shadow:inset 0 0 0 1.5px var(--pk2)}
+.mgrid button.on{background:var(--pk)}
+.mgrid button.on b{color:#fff!important}
+.mgrid button.on .dot{background:#fff;color:var(--pk)}
 </style>
 </head>
 <body>
@@ -186,7 +198,7 @@ function fail(e){ toast(e.message||'오류가 발생했어요'); }
 function showLogin(){ $('#app').classList.add('hide'); $('#login').classList.remove('hide'); setTimeout(function(){ $('#pw').focus(); },50); }
 /* 새로고침해도 보던 화면·위치 유지 */
 function saveLoc(){
-  var h = S.tab==='resv' ? '#resv/'+S.day : (S.tab==='cust'&&S.custId ? '#cust/'+S.custId : '#'+S.tab);
+  var h = S.tab==='resv' ? '#resv/'+S.day+(S.resvView==='month'?'/m':'') : (S.tab==='cust'&&S.custId ? '#cust/'+S.custId : '#'+S.tab);
   if(location.hash!==h || location.search) history.replaceState(null,'',location.pathname+h);
 }
 function readLoc(){
@@ -195,7 +207,7 @@ function readLoc(){
   var m=(location.hash||'').replace('#','').split('/');
   if(['resv','cust','retouch','inv','stats','set'].indexOf(m[0])<0) return null;
   S.tab=m[0];
-  if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')) S.day=m[1];
+  if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
   return null;
 }
@@ -236,12 +248,17 @@ function go(tab){
 function weekStart(ds){ var w=dow(ds); return addDays(ds, w===0?-6:1-w); }
 function renderResv(){
   saveLoc();
-  var ws=weekStart(S.day), we=addDays(ws,7), v=$('#view');
-  v.innerHTML='<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+fmtDay(S.day)+'</div><button class="iconbtn" id="nw1">›</button></div>'+
+  var month=S.resvView==='month', v=$('#view'), ws, we, mFirst;
+  if(month){ mFirst=S.day.slice(0,8)+'01'; var nm=new Date(Date.UTC(+S.day.slice(0,4),+S.day.slice(5,7),1)).toISOString().slice(0,10); ws=weekStart(mFirst); we=addDays(weekStart(addDays(nm,-1)),7); }
+  else { ws=weekStart(S.day); we=addDays(ws,7); }
+  v.innerHTML='<div class="seg" id="rView" style="justify-content:center;margin-bottom:10px"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div>'+
+    '<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+(month?(+S.day.slice(0,4))+'년 '+(+S.day.slice(5,7))+'월':fmtDay(S.day))+'</div><button class="iconbtn" id="nw1">›</button></div>'+
     '<div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'" style="width:auto;padding:6px 10px"></div>'+
-    '<div class="week" id="week"></div><div class="sum" id="sum"></div><div id="dayList"><div class="empty">불러오는 중…</div></div>';
-  $('#pw1').onclick=function(){ S.day=addDays(S.day,-1); renderResv(); };
-  $('#nw1').onclick=function(){ S.day=addDays(S.day,1); renderResv(); };
+    (month?'<div class="mcal" id="week"></div><div class="sec-h" style="margin:12px 2px 8px"><h3>'+fmtDay(S.day)+'</h3></div>':'<div class="week" id="week"></div>')+'<div class="sum" id="sum"></div><div id="dayList"><div class="empty">불러오는 중…</div></div>';
+  v.querySelectorAll('#rView button').forEach(function(b){ b.onclick=function(){ S.resvView=b.dataset.v; renderResv(); }; });
+  function shiftMonth(n){ var y=+S.day.slice(0,4), m=+S.day.slice(5,7)-1+n, d=+S.day.slice(8); var last=new Date(Date.UTC(y,m+1,0)).getUTCDate(); S.day=new Date(Date.UTC(y,m,Math.min(d,last))).toISOString().slice(0,10); }
+  $('#pw1').onclick=function(){ if(month) shiftMonth(-1); else S.day=addDays(S.day,-1); renderResv(); };
+  $('#nw1').onclick=function(){ if(month) shiftMonth(1); else S.day=addDays(S.day,1); renderResv(); };
   $('#todayBtn').onclick=function(){ S.day=todayStr(); renderResv(); };
   $('#pickDay').onchange=function(e){ if(e.target.value){ S.day=e.target.value; renderResv(); } };
   api('resv.range',{from:ws+'T00:00:00+09:00', to:we+'T00:00:00+09:00'}).then(function(rows){
@@ -249,9 +266,14 @@ function renderResv(){
     S.weekData=rows; var cnt={};
     rows.forEach(function(r){ if(r.status!=='취소'){ var d=dateOf(r.start_at); cnt[d]=(cnt[d]||0)+1; } });
     var h='', t=todayStr();
+    if(month){
+      h='<div class="mhead">'+['월','화','수','목','금','토','일'].map(function(x,i){return '<span'+(i===6?' style="color:#c62828"':i===5?' style="color:#1565c0"':'')+'>'+x+'</span>';}).join('')+'</div><div class="mgrid">';
+      for(var d=ws; d<we; d=addDays(d,1)){ var other=d.slice(0,7)!==S.day.slice(0,7), w=dow(d); h+='<button data-d="'+d+'" class="'+(d===S.day?'on ':'')+(d===t?'today ':'')+(other?'other':'')+'"><b'+(w===0?' style="color:#c62828"':w===6?' style="color:#1565c0"':'')+'>'+(+d.slice(8))+'</b><span class="dot">'+(cnt[d]?cnt[d]+'건':'')+'</span></button>'; }
+      h+='</div>';
+    } else
     for(var i=0;i<7;i++){ var d=addDays(ws,i); h+='<button data-d="'+d+'" class="'+(d===S.day?'on ':'')+(d===t?'today':'')+'"><small>'+DOW[dow(d)]+'</small><b>'+(+d.slice(8))+'</b><span class="dot">'+(cnt[d]?cnt[d]+'건':'')+'</span></button>'; }
     $('#week').innerHTML=h;
-    document.querySelectorAll('#week button').forEach(function(b){ b.onclick=function(){ S.day=b.dataset.d; renderResv(); }; });
+    document.querySelectorAll('#week button[data-d]').forEach(function(b){ b.onclick=function(){ var y=window.scrollY; S.day=b.dataset.d; renderResv(); if(month) setTimeout(function(){ window.scrollTo(0,y); },0); }; });
     var day=rows.filter(function(r){ return dateOf(r.start_at)===S.day; });
     var act=day.filter(function(r){return r.status!=='취소';});
     var dep=act.reduce(function(a,r){return a+(r.deposit||0);},0);
