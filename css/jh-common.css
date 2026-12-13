@@ -90,3 +90,7 @@ html[data-jhlang="hy"] .jhVidCap{font-size:3.7cqw;}
 .jhVidCap2{top:69.9%;font-size:6.2cqw;font-weight:700;line-height:1.38;transition:opacity .2s;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 2px 6px rgba(0,0,0,.5);}html[data-jhlang="en"] .jhVidCap2,html[data-jhlang="es"] .jhVidCap2,html[data-jhlang="vi"] .jhVidCap2,html[data-jhlang="th"] .jhVidCap2{font-size:4.9cqw;}html[data-jhlang="hy"] .jhVidCap2{font-size:4.3cqw;}
 .jhPhTtl[data-i18n-html="gg_ttl"] ~ .jhPromoTr[data-i18n-html="gg_desc"] .jhPtT{display:none;}.jhNpBadge{position:absolute;left:6%;top:5%;padding:1.5cqw 4cqw;border-radius:999px;background:rgba(194,24,91,.92);color:#fff;font-size:8cqw;font-weight:700;line-height:1.25;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none;}.jhGgOv{position:absolute;left:3%;right:3%;top:31%;transform:translateY(-50%);text-align:center;color:#fff;font-size:4.3cqw;font-weight:600;line-height:1.55;word-break:keep-all;text-shadow:0 1px 4px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);pointer-events:none;}
 html[data-jhlang="hy"] .jhGgOv,html[data-jhlang="vi"] .jhGgOv,html[data-jhlang="es"] .jhGgOv{font-size:3.7cqw;}
+
+/* ja/zh: 띄어쓰기 없는 언어는 keep-all 해제 (가로 넘침 방지) */
+html:lang(ja) body *,html:lang(zh) body *{word-break:normal !important;line-break:strict}
+main.wrap{overflow-wrap:anywhere}
