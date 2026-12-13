@@ -159,7 +159,7 @@ var SERVICES = ['붙임머리 신규','붙임머리 리터치','붙임머리 제
 var STATUSES = ['대기','확정','완료','취소'];
 var $ = function(s, r){ return (r||document).querySelector(s); };
 var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
-var S = { tab:'resv', day: todayStr(), staff: [], weekData: [], retouchWeeks: 6, custQ: '' };
+var S = { tab:'resv', day: (/^\d{4}-\d{2}-\d{2}$/.test(new URLSearchParams(location.search).get('day')||'')?new URLSearchParams(location.search).get('day'):todayStr()), staff: [], weekData: [], retouchWeeks: 6, custQ: '' };
 
 function pad(n){ return (n<10?'0':'')+n; }
 function kstParts(d){ var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}); var o={}; f.formatToParts(d).forEach(function(p){o[p.type]=p.value;}); if(o.hour==='24')o.hour='00'; return o; }
@@ -503,7 +503,7 @@ function renderPush(){
   swReg().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
     var on=!!sub&&Notification.permission==='granted';
     box.className='';
-    box.innerHTML='<p class="muted" style="margin:0 0 10px">예약 시간 <b>12시간 전</b>에 이 휴대폰으로 알림이 와요. 알림을 켠 기기에서만 받고, 손님이나 다른 사람에게는 가지 않아요.</p>'+
+    box.innerHTML='<p class="muted" style="margin:0 0 10px">예약 시간 <b>12시간 전</b>과 <b>1시간 전</b>에 이 휴대폰으로 알림이 와요. 알림을 누르면 그 날짜 예약 화면이 열려요. 알림을 켠 기기에서만 받고, 손님이나 다른 사람에게는 가지 않아요.</p>'+
       '<div class="row" style="gap:8px"><span class="chip '+(on?'st-완료':'st-취소')+'" style="text-decoration:none">'+(on?'이 기기 알림 켜짐':'이 기기 알림 꺼짐')+'</span></div>'+
       '<div class="row" style="gap:8px;margin-top:10px">'+(on?'<button class="btn sm gray grow" id="pOff">이 기기 알림 끄기</button><button class="btn sm line grow" id="pTest">테스트 알림</button>':'<button class="btn grow" id="pOn">이 기기에서 알림 받기</button>')+'</div>'+
       (Notification.permission==='denied'?'<p class="muted" style="color:#c62828;margin:10px 0 0">알림이 차단돼 있어요. 휴대폰 설정 → 앱 → 브라우저 → 알림에서 joo92.com 알림을 허용해 주세요.</p>':'')+
