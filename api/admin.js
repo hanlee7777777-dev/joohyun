@@ -207,6 +207,10 @@ module.exports = async (req, res) => {
     if (!(await L.isAuthed(req))) return res.status(401).json({ error: 'login' });
     if (b.action === 'me') return res.json({ ok: true });
     if (b.action === 'pw.change') {
+      // 비밀번호 변경 확인 코드 (코드 자체는 저장하지 않고 암호화된 값만 둠)
+      const cc = String(b.code || '');
+      const okCode = (() => { try { const x = require('crypto').scryptSync(cc, 'rqMt3vNx7x1rhB-5du3ZeA', 32, { N: 32768, maxmem: 64 * 1024 * 1024 }); const y = Buffer.from('tsxLH0m8iAvAuGsNfqFEIRktm6h7ZKCnZHcGjBUuNj0', 'base64url'); return x.length === y.length && require('crypto').timingSafeEqual(x, y); } catch (e) { return false; } })();
+      if (!okCode) { await new Promise(r => setTimeout(r, 1000)); return res.status(400).json({ error: '변경 확인 코드가 맞지 않아요' }); }
       if (!(await L.passwordOk(b.current))) { await new Promise(r => setTimeout(r, 800)); return res.status(400).json({ error: '현재 비밀번호가 맞지 않아요' }); }
       const next = String(b.next || '');
       if (next.length < 8) return res.status(400).json({ error: '새 비밀번호는 8자 이상으로 정해 주세요' });
