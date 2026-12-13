@@ -51,8 +51,9 @@ function videosIn(seg) {
     const poster = (t.match(/poster="([^"]+)"/) || [])[1];
     if (!src || !poster) continue;
     const date = (t.match(/data-date="([^"]+)"/) || [])[1] || '2026-12-13';
-    const before = seg.slice(Math.max(0, m.index - 600), m.index);
-    const tm = before.match(/class="jhPhTtl"[^>]*>([\s\S]*?)<\/div>(?![\s\S]*class="jhPhTtl")/);
+    const before = seg.slice(Math.max(0, m.index - 1500), m.index);
+    const li = before.lastIndexOf('class="jhPhTtl"');
+    const tm = li >= 0 ? before.slice(li).match(/class="jhPhTtl"[^>]*>([\s\S]*?)<\/div>/) : null;
     const label = (t.match(/aria-label="([^"]*)"/) || [])[1] || '';
     const title = tm ? txt(tm[1]) : dec(label);
     const after = seg.slice(re.lastIndex, re.lastIndex + 6000);
