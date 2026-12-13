@@ -1,0 +1,142 @@
+// 제이주현 관리자 API (예약 · 고객 · 시술기록 · 사진 · 직원)
+const L = require('./_lib');
+
+const STATUS = ['대기', '확정', '취소', '완료'];
+const int = v => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Math.round(Number(v)));
+const str = (v, n = 2000) => (v === null || v === undefined ? null : String(v).trim().slice(0, n) || null);
+const phoneNorm = p => (p ? String(p).replace(/[^0-9+]/g, '') : null);
+
+async function findOrCreateCustomer(q, b) {
+  if (b.customer_id) return int(b.customer_id);
+  const name = str(b.customer_name, 50);
+  if (!name) throw new Error('고객 이름을 입력해 주세요');
+  const phone = phoneNorm(b.customer_phone);
+  if (phone) {
+    const ex = await q(`SELECT id FROM customers WHERE phone=$1 ORDER BY id LIMIT 1`, [phone]);
+    if (ex.length) return ex[0].id;
+  }
+  const r = await q(`INSERT INTO customers(name, phone) VALUES($1,$2) RETURNING id`, [name, phone]);
+  return r[0].id;
+}
+
+const A = {
+  async 'staff.list'(q) { return q(`SELECT id, name, active FROM staff ORDER BY active DESC, id`); },
+  async 'staff.save'(q, b) {
+    const name = str(b.name, 30); if (!name) throw new Error('이름을 입력해 주세요');
+    if (b.id) return (await q(`UPDATE staff SET name=$2, active=COALESCE($3, active) WHERE id=$1 RETURNING *`, [int(b.id), name, b.active === undefined ? null : !!b.active]))[0];
+    return (await q(`INSERT INTO staff(name) VALUES($1) RETURNING *`, [name]))[0];
+  },
+  async 'staff.toggle'(q, b) { return (await q(`UPDATE staff SET active=NOT active WHERE id=$1 RETURNING *`, [int(b.id)]))[0]; },
+
+  async 'cust.search'(q, b) {
+    const s = str(b.q, 50);
+    const like = s ? '%' + s.replace(/[%_]/g, '') + '%' : '%';
+    const digits = s ? s.replace(/[^0-9]/g, '') : '';
+    return q(`SELECT c.id, c.name, c.phone,
+        (SELECT max(visit_date)::text FROM visits v WHERE v.customer_id=c.id) AS last_visit,
+        (SELECT min(start_at) FROM reservations r WHERE r.customer_id=c.id AND r.start_at>now() AND r.status<>'취소') AS next_resv
+      FROM customers c
+      WHERE c.name ILIKE $1 OR ($2<>'' AND c.phone LIKE '%'||$2||'%')
+      ORDER BY c.id DESC LIMIT 100`, [like, digits]);
+  },
+  async 'cust.get'(q, b) {
+    const id = int(b.id);
+    const c = (await q(`SELECT * FROM customers WHERE id=$1`, [id]))[0];
+    if (!c) throw new Error('고객을 찾을 수 없어요');
+    c.visits = await q(`SELECT v.*, v.visit_date::text AS visit_date, s.name AS staff_name FROM visits v LEFT JOIN staff s ON s.id=v.staff_id WHERE v.customer_id=$1 ORDER BY v.visit_date DESC, v.id DESC`, [id]);
+    c.reservations = await q(`SELECT r.*, s.name AS staff_name FROM reservations r LEFT JOIN staff s ON s.id=r.staff_id WHERE r.customer_id=$1 ORDER BY r.start_at DESC LIMIT 50`, [id]);
+    c.photos = await q(`SELECT id, visit_id, created_at FROM photos WHERE customer_id=$1 ORDER BY id DESC`, [id]);
+    return c;
+  },
+  async 'cust.save'(q, b) {
+    const name = str(b.name, 50); if (!name) throw new Error('이름을 입력해 주세요');
+    const vals = [name, phoneNorm(b.phone), str(b.memo, 5000)];
+    if (b.id) return (await q(`UPDATE customers SET name=$2, phone=$3, memo=$4 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
+    return (await q(`INSERT INTO customers(name, phone, memo) VALUES($1,$2,$3) RETURNING *`, vals))[0];
+  },
+  async 'cust.delete'(q, b) {
+    const id = int(b.id);
+    const ph = await q(`SELECT path FROM photos WHERE customer_id=$1`, [id]);
+    if (ph.length) { try { const { del } = await import('@vercel/blob'); await del(ph.map(p => p.path)); } catch (e) {} }
+    await q(`DELETE FROM customers WHERE id=$1`, [id]); return { ok: true };
+  },
+
+  async 'resv.range'(q, b) {
+    return q(`SELECT r.*, c.name AS customer_name, c.phone AS customer_phone, s.name AS staff_name
+      FROM reservations r JOIN customers c ON c.id=r.customer_id LEFT JOIN staff s ON s.id=r.staff_id
+      WHERE r.start_at >= $1::timestamptz AND r.start_at < $2::timestamptz ORDER BY r.start_at`, [b.from, b.to]);
+  },
+  async 'resv.save'(q, b) {
+    if (!b.start_at) throw new Error('날짜와 시간을 입력해 주세요');
+    const status = STATUS.includes(b.status) ? b.status : '대기';
+    const cid = await findOrCreateCustomer(q, b);
+    const vals = [cid, b.start_at, str(b.service, 100), int(b.staff_id), int(b.deposit), status, str(b.memo, 2000)];
+    let r;
+    if (b.id) r = (await q(`UPDATE reservations SET customer_id=$2, start_at=$3::timestamptz, service=$4, staff_id=$5, deposit=$6, status=$7, memo=$8 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
+    else r = (await q(`INSERT INTO reservations(customer_id, start_at, service, staff_id, deposit, status, memo) VALUES($1,$2::timestamptz,$3,$4,$5,$6,$7) RETURNING *`, vals))[0];
+    // 완료로 바꾸면 시술 기록을 자동으로 남김
+    if (r && status === '완료' && !r.visit_id) {
+      const v = (await q(`INSERT INTO visits(customer_id, visit_date, service, staff_id, memo) VALUES($1, ($2::timestamptz AT TIME ZONE 'Asia/Seoul')::date, $3, $4, $5) RETURNING id`, [cid, r.start_at, r.service, r.staff_id, r.memo]))[0];
+      r = (await q(`UPDATE reservations SET visit_id=$2 WHERE id=$1 RETURNING *`, [r.id, v.id]))[0];
+    }
+    return r;
+  },
+  async 'resv.delete'(q, b) { await q(`DELETE FROM reservations WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+
+  async 'visit.save'(q, b) {
+    if (!b.visit_date) throw new Error('날짜를 입력해 주세요');
+    const vals = [int(b.customer_id), b.visit_date, str(b.service, 100), int(b.staff_id), int(b.price), str(b.memo, 3000)];
+    if (b.id) return (await q(`UPDATE visits SET customer_id=$2, visit_date=$3::date, service=$4, staff_id=$5, price=$6, memo=$7 WHERE id=$1 RETURNING *`, [int(b.id), ...vals]))[0];
+    return (await q(`INSERT INTO visits(customer_id, visit_date, service, staff_id, price, memo) VALUES($1,$2::date,$3,$4,$5,$6) RETURNING *`, vals))[0];
+  },
+  async 'visit.delete'(q, b) { await q(`DELETE FROM visits WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+
+  async 'photo.upload'(q, b) {
+    const cid = int(b.customer_id); if (!cid) throw new Error('고객 정보가 없어요');
+    const m = /^data:(image\/(jpeg|png|webp));base64,(.+)$/.exec(b.data || '');
+    if (!m) throw new Error('사진 형식이 올바르지 않아요');
+    const buf = Buffer.from(m[3], 'base64');
+    if (buf.length > 4 * 1024 * 1024) throw new Error('사진이 너무 커요');
+    const ext = m[2] === 'jpeg' ? 'jpg' : m[2];
+    const { put } = await import('@vercel/blob');
+    const blob = await put(`customers/${cid}/${Date.now()}.${ext}`, buf, { access: 'private', contentType: m[1], addRandomSuffix: true });
+    return (await q(`INSERT INTO photos(customer_id, visit_id, path) VALUES($1,$2,$3) RETURNING id, visit_id, created_at`, [cid, int(b.visit_id), blob.pathname]))[0];
+  },
+  async 'photo.delete'(q, b) {
+    const p = (await q(`DELETE FROM photos WHERE id=$1 RETURNING path`, [int(b.id)]))[0];
+    if (p) { try { const { del } = await import('@vercel/blob'); await del(p.path); } catch (e) {} }
+    return { ok: true };
+  },
+
+  async 'retouch.list'(q, b) {
+    const weeks = Math.min(Math.max(int(b.weeks) || 6, 1), 52);
+    return q(`SELECT c.id, c.name, c.phone, lv.last_visit::text AS last_visit, lv.service
+      FROM customers c
+      JOIN LATERAL (SELECT visit_date AS last_visit, service FROM visits v WHERE v.customer_id=c.id ORDER BY visit_date DESC, id DESC LIMIT 1) lv ON TRUE
+      WHERE lv.last_visit <= (now() AT TIME ZONE 'Asia/Seoul')::date - ($1::int * 7)
+        AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.customer_id=c.id AND r.start_at > now() AND r.status <> '취소')
+      ORDER BY lv.last_visit ASC LIMIT 200`, [weeks]);
+  },
+};
+
+module.exports = async (req, res) => {
+  L.noStore(res);
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  const b = typeof req.body === 'object' && req.body ? req.body : (() => { try { return JSON.parse(req.body || '{}'); } catch (e) { return {}; } })();
+  try {
+    if (b.action === 'login') {
+      if (!L.passwordOk(b.password)) { await new Promise(r => setTimeout(r, 800)); return res.status(401).json({ error: '비밀번호가 맞지 않아요' }); }
+      L.setLogin(res); return res.json({ ok: true });
+    }
+    if (b.action === 'logout') { L.clearLogin(res); return res.json({ ok: true }); }
+    if (!L.isAuthed(req)) return res.status(401).json({ error: 'login' });
+    if (b.action === 'me') return res.json({ ok: true });
+    const fn = A[b.action];
+    if (!fn) return res.status(400).json({ error: '알 수 없는 요청' });
+    await L.ensureTables();
+    const q = await L.db();
+    return res.json({ data: await fn(q, b) });
+  } catch (e) {
+    return res.status(400).json({ error: e.message || '오류가 발생했어요' });
+  }
+};
