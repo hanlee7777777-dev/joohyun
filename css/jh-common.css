@@ -84,3 +84,4 @@ body[data-jhpage="gallery"] #subPage .sect, body[data-jhpage="gallery"] .sect{ma
 .jhPhTtl[data-i18n-html="mix_ttl"] ~ .jhPromoTr[data-i18n-html="mix_desc"] .jhPtT{display:none;}
 .jhPromoTr .jhPtT{font-size:17px!important;font-weight:700!important;line-height:1.45!important;}
 .jhPromoTr .jhPtS{font-size:16px!important;font-weight:600!important;line-height:1.5!important;margin-top:6px!important;}
+.jhPhTtl[data-i18n-html="rs_vid_ttl"] ~ .jhPromoTr[data-i18n-html="rs_vid_desc"] .jhPtT{display:none;}
