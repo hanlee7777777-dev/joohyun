@@ -33,6 +33,26 @@ async function setUsage(q, visitId, items) {
 }
 
 // ---------- 고객 등급 ----------
+const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
+// 한글 → 영어 번역. DEEPL_KEY 환경변수가 있으면 DeepL, 없으면 구글 번역(무료 공개 주소)을 사용
+async function translateKoEn(text) {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 9000);
+  try {
+    const key = process.env.DEEPL_KEY;
+    if (key) {
+      const host = key.endsWith(':fx') ? 'https://api-free.deepl.com' : 'https://api.deepl.com';
+      const r = await fetch(host + '/v2/translate', { method: 'POST', signal: ac.signal, headers: { 'Authorization': 'DeepL-Auth-Key ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: [text], source_lang: 'KO', target_lang: 'EN-US', preserve_formatting: true }) });
+      if (!r.ok) throw new Error('번역 실패 (' + r.status + ')');
+      const j = await r.json(); return (j.translations && j.translations[0] && j.translations[0].text || '').trim();
+    }
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=en&dt=t', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(text) });
+    if (!r.ok) throw new Error('번역 실패 (' + r.status + ')');
+    const j = await r.json();
+    return (Array.isArray(j && j[0]) ? j[0].map(x => (x && x[0]) || '').join('') : '').trim();
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? '번역 시간이 초과됐어요' : (e.message || '번역 실패'));
+  } finally { clearTimeout(tm); }
+}
 const DEFAULT_GRADES = { basis: 'year', levels: [
   { name: 'VIP', min: 3000000, benefit: '' },
   { name: '골드', min: 2000000, benefit: '' },
@@ -105,6 +125,25 @@ const A = {
     return (await q(`INSERT INTO customers(name, phone, memo, grade_manual) VALUES($1,$2,$3,$4) RETURNING *`, vals))[0];
   },
   async 'grades.get'(q) { return getGrades(q); },
+  async 'memo.list'(q) {
+    const r = await q(`SELECT value FROM settings WHERE key='memos'`);
+    try { const v = r[0] ? JSON.parse(r[0].value) : []; return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  },
+  async 'memo.translate'(q, b) {
+    const text = str(b.text, 5000); if (!text) return { en: '' };
+    return { en: await translateKoEn(text) };
+  },
+  async 'memo.save'(q, b) {
+    const list = (Array.isArray(b.memos) ? b.memos : []).slice(0, 200)
+      .map(m => ({ id: str(m.id, 40) || String(Date.now()) + Math.random().toString(36).slice(2, 6), title: str(m.title, 60) || '', text: str(m.text, 5000) || '', en: str(m.en, 6000) || '' }))
+      .filter(m => m.title || m.text);
+    let failed = 0;
+    for (const m of list) {
+      if (!m.en && HANGUL.test(m.text)) { try { m.en = await translateKoEn(m.text); } catch (e) { failed++; } }
+    }
+    await q(`INSERT INTO settings(key, value) VALUES('memos', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(list)]);
+    return { memos: list, failed };
+  },
   async 'grades.save'(q, b) {
     const basis = b.basis === 'all' ? 'all' : 'year';
     const seen = new Set();
