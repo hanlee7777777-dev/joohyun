@@ -118,6 +118,7 @@ textarea.i{min-height:80px;resize:vertical}
 .kpi span{font-size:12px;color:var(--mu)}
 .log{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f6e6ed;font-size:14px}
 .log:last-child{border-bottom:0}
+.gpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gpick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:700;color:#6b5a64}.gpick button.on{background:var(--pk);border-color:var(--pk);color:#fff}
 .mcal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 6px 6px;margin-top:10px}
 .mhead{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--mu);font-weight:700;padding:2px 0 6px}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
@@ -382,7 +383,8 @@ function gradeCard(c){
     '<div class="row"><div class="grow"><div class="muted">등급'+(c.grade_manual_on?' (직접 지정)':'')+'</div><b style="font-size:20px;color:'+st[0]+'">'+(st[2]?st[2]+' ':'')+esc(c.grade)+'</b></div><div style="text-align:right"><div class="muted">'+basisTxt+' 결제</div><b style="font-size:18px">'+(won(c.spent||0)||'0원')+'</b></div></div>'+
     (c.spent_all!==c.spent?'<div class="muted" style="margin-top:4px">전체 누적 '+won(c.spent_all||0)+'</div>':'')+
     (lv.benefit?'<div style="margin-top:8px;font-size:14px;color:'+st[0]+';font-weight:700">'+esc(c.grade)+' 혜택: '+esc(lv.benefit)+'</div>':'')+
-    (nextL?'<div class="muted" style="margin-top:6px">'+esc(nextL.name)+'까지 '+won(Math.max(0,nextL.min-(c.spent||0)))+' 남았어요</div>':'')+'</div>';
+    (nextL?'<div class="muted" style="margin-top:6px">'+esc(nextL.name)+'까지 '+won(Math.max(0,nextL.min-(c.spent||0)))+' 남았어요</div>':'')+
+    '<div class="muted" style="margin-top:12px">등급 선택</div><div class="gpick" id="gPick"><button type="button" data-g="" class="'+(c.grade_manual?'':'on')+'">자동</button>'+levels.map(function(l,i){ var s2=gStyle(i); return '<button type="button" data-g="'+esc(l.name)+'" class="'+(c.grade_manual===l.name?'on':'')+'">'+(s2[2]?s2[2]+' ':'')+esc(l.name)+'</button>'; }).join('')+'</div></div>';
 }
 function custDetail(id){
   S.custId=id; saveLoc(); var v=$('#view'); window.scrollTo(0,0);
@@ -401,6 +403,8 @@ function custDetail(id){
       '<div class="card"><div class="sec-h"><h3>시술 기록</h3><button class="btn sm" id="addV">＋ 기록</button></div>'+(c.visits.length?c.visits.map(function(x){ return '<div class="visit" data-vid="'+x.id+'"><div class="row"><b class="grow">'+String(x.visit_date).slice(0,10)+' · '+esc(x.service||'시술')+'</b><span class="muted">'+(x.price?won(x.price):'')+'</span></div><div class="muted">'+(x.staff_name?'담당 '+esc(x.staff_name):'')+'</div>'+(x.items&&x.items.length?'<div class="muted" style="color:#7b4a63">🧶 '+x.items.map(function(u){return esc(u.label)+' '+u.qty+esc(u.unit||'');}).join(', ')+'</div>':'')+(x.memo?'<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">'+esc(x.memo)+'</div>':'')+'</div>'; }).join(''):'<div class="muted">시술 기록이 없어요</div>')+'</div>'+
       '<div class="card"><div class="sec-h"><h3>사진 <span class="muted">'+c.photos.length+'장</span></h3></div><div class="photos" id="phs"><div class="ph add" id="addP"><span style="font-size:26px">＋</span>사진 추가</div>'+c.photos.map(function(p){ return '<div class="ph" data-pid="'+p.id+'"><img loading="lazy" src="/api/photo?id='+p.id+'" alt=""></div>'; }).join('')+'</div></div>';
     $('#back').onclick=function(){ go('cust'); };
+    v.querySelectorAll('#gPick button').forEach(function(b){ b.onclick=function(){ var g=b.dataset.g; if(g===(c.grade_manual||'')) return; var y=window.scrollY;
+      api('cust.save',{id:c.id,name:c.name,phone:c.phone,memo:c.memo,grade_manual:g}).then(function(){ toast(g?g+' 등급으로 지정했어요':'자동 등급으로 바꿨어요'); custDetail(c.id); setTimeout(function(){ window.scrollTo(0,y); },350); }).catch(fail); }; });
     $('#edit').onclick=function(){ custSheet(c); };
     $('#addR').onclick=function(){ resvSheet(null,{id:c.id,name:c.name,phone:c.phone}); };
     $('#addV').onclick=function(){ visitSheet(null,c); };
@@ -559,22 +563,26 @@ function renderSet(){
 }
 
 /* ---------- 고객 등급 설정 ---------- */
+var GNAMES=['다이아','VVIP','VIP','골드','실버','브론즈','일반','신규'];
+function gNameSel(l,i){ return '<select class="i" data-gs="'+i+'">'+(l.name?'':'<option value="" selected disabled>등급 선택</option>')+GNAMES.map(function(n){ return '<option'+(n===l.name&&!l._custom?' selected':'')+'>'+n+'</option>'; }).join('')+'<option value="__c"'+(l._custom?' selected':'')+'>직접 입력…</option></select>'; }
 function renderGradeEdit(){
   var box=$('#gEdit'); if(!box) return;
   var G=JSON.parse(JSON.stringify(S.grades||{basis:'year',levels:[]}));
+  G.levels.forEach(function(l){ l._custom=!!l.name&&GNAMES.indexOf(l.name)<0; });
   function draw(){
-    box.innerHTML='<p class="muted" style="margin:0 0 10px">시술 기록의 결제 금액을 더해서 자동으로 정해져요. 위에서부터 높은 등급이에요. 특정 고객은 고객 정보 수정에서 등급을 직접 골라 고정할 수 있어요.</p>'+
+    box.innerHTML='<p class="muted" style="margin:0 0 10px">시술 기록의 결제 금액을 더해서 자동으로 정해져요. 위에서부터 높은 등급이에요. 특정 고객은 고객 화면의 등급 선택에서 바로 고정할 수 있어요.</p>'+
       G.levels.map(function(l,i){ var last=i===G.levels.length-1; return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><div class="row" style="gap:6px">'+gradeBadge(l.name||'등급',i)+'<span class="grow"></span>'+(G.levels.length>1?'<button class="btn sm gray" data-rm="'+i+'">삭제</button>':'')+'</div>'+
-        '<div class="two" style="margin-top:8px"><input class="i" data-k="name" data-i="'+i+'" value="'+esc(l.name)+'" placeholder="등급 이름"><input class="i" data-k="min" data-i="'+i+'" inputmode="numeric" value="'+(last?'0':Math.round((l.min||0)/10000))+'" placeholder="만원" '+(last?'disabled':'')+'></div>'+
-        '<div class="muted" style="margin:4px 2px 6px">'+(last?'나머지 모든 고객':'만원 이상 결제')+'</div><input class="i" data-k="benefit" data-i="'+i+'" value="'+esc(l.benefit||'')+'" placeholder="혜택 (필요할 때만 직접 입력)"></div>'; }).join('')+
+        '<div class="two" style="margin-top:8px">'+gNameSel(l,i)+'<input class="i" data-k="min" data-i="'+i+'" inputmode="numeric" value="'+(last?'0':Math.round((l.min||0)/10000))+'" placeholder="만원" '+(last?'disabled':'')+'></div>'+
+        (l._custom?'<input class="i" data-k="name" data-i="'+i+'" value="'+esc(l.name)+'" placeholder="등급 이름 직접 입력" style="margin-top:6px">':'')+'<div class="muted" style="margin:4px 2px 6px">'+(last?'나머지 모든 고객':'만원 이상 결제')+'</div><input class="i" data-k="benefit" data-i="'+i+'" value="'+esc(l.benefit||'')+'" placeholder="혜택 (필요할 때만 직접 입력)"></div>'; }).join('')+
       (G.levels.length<6?'<button class="btn sm line" id="gAdd" style="width:100%;margin-bottom:10px">＋ 등급 추가</button>':'')+
       '<div class="seg" id="gBasis" style="margin-bottom:12px"><button data-b="year" class="'+(G.basis!=='all'?'on':'')+'">최근 1년 결제 기준</button><button data-b="all" class="'+(G.basis==='all'?'on':'')+'">전체 기간 기준</button></div>'+
-      '<button class="btn" id="gSave" style="width:100%">등급 기준 저장</button><p class="muted" style="margin:8px 0 0">특정 고객은 고객 정보 수정에서 등급을 직접 지정할 수 있어요.</p>';
+      '<button class="btn" id="gSave" style="width:100%">등급 기준 저장</button><p class="muted" style="margin:8px 0 0">특정 고객은 고객 화면에서 등급을 바로 선택할 수 있어요.</p>';
     box.querySelectorAll('input[data-k]').forEach(function(inp){ inp.oninput=function(){ var l=G.levels[+inp.dataset.i]; if(inp.dataset.k==='min') l.min=(+inp.value.replace(/[^0-9]/g,'')||0)*10000; else l[inp.dataset.k]=inp.value; }; });
+    box.querySelectorAll('select[data-gs]').forEach(function(sel){ sel.onchange=function(){ var l=G.levels[+sel.dataset.gs]; if(sel.value==='__c'){ l._custom=true; l.name=''; draw(); var f=box.querySelector('input[data-k=name][data-i="'+sel.dataset.gs+'"]'); if(f) f.focus(); } else { l._custom=false; l.name=sel.value; draw(); } }; });
     box.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ G.levels.splice(+b.dataset.rm,1); draw(); }; });
     if($('#gAdd')) $('#gAdd').onclick=function(){ G.levels.splice(G.levels.length-1,0,{name:'',min:500000,benefit:''}); draw(); };
     box.querySelectorAll('#gBasis button').forEach(function(b){ b.onclick=function(){ G.basis=b.dataset.b; draw(); }; });
-    $('#gSave').onclick=function(){ api('grades.save',G).then(function(g){ S.grades=g; toast('등급 기준을 저장했어요'); renderGradeEdit(); }).catch(fail); };
+    $('#gSave').onclick=function(){ api('grades.save',{basis:G.basis,levels:G.levels.map(function(l){ return {name:l.name,min:l.min,benefit:l.benefit}; })}).then(function(g){ S.grades=g; toast('등급 기준을 저장했어요'); renderGradeEdit(); }).catch(fail); };
   }
   draw();
 }
