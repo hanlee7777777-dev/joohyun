@@ -94,3 +94,5 @@ html[data-jhlang="hy"] .jhGgOv,html[data-jhlang="vi"] .jhGgOv,html[data-jhlang="
 /* ja/zh: 띄어쓰기 없는 언어는 keep-all 해제 (가로 넘침 방지) */
 html:lang(ja) body *,html:lang(zh) body *{word-break:normal !important;line-break:strict}
 main.wrap{overflow-wrap:anywhere}
+.jhVidCap3{top:30%;font-size:5.9cqw;font-weight:700;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);}html[data-jhlang]:not([data-jhlang="ko"]) .jhVidCap3{font-size:4.8cqw;white-space:normal;left:6%;right:6%;}
+.qBtn .qSubLine{display:block;font-size:.8em;font-weight:800;margin-top:3px;letter-spacing:-.2px;}
