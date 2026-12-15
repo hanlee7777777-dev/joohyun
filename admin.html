@@ -120,8 +120,9 @@ textarea.i{min-height:80px;resize:vertical}
 .log{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f6e6ed;font-size:14px}
 .log:last-child{border-bottom:0}
 .gpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gpick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:700;color:#6b5a64}.gpick button.on{background:var(--pk);border-color:var(--pk);color:#fff}
-.rtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px}.rtop .seg{margin:0;grid-column:2;grid-row:1}.memoBtn{justify-self:end;grid-column:3;grid-row:1;border:1px solid var(--line);background:#fff;color:#c2185b;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(194,24,91,.08)}.memoBtn:active{background:#fde4ef}
+.rtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px}.rtop .seg{margin:0;grid-column:2;grid-row:1}.rtop .trBtn{justify-self:start;grid-column:1;grid-row:1}.memoBtn{justify-self:end;grid-column:3;grid-row:1;border:1px solid var(--line);background:#fff;color:#c2185b;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(194,24,91,.08)}.memoBtn:active{background:#fde4ef}
 .card.memo .men{white-space:pre-wrap;font-size:14.5px;line-height:1.5;word-break:break-word;background:#f7f3f6;border-radius:10px;padding:9px 11px;margin-top:10px;color:#3d2f38;-webkit-user-select:text;user-select:text}.card.memo .men .ml{display:block;font-size:11px;font-weight:800;color:#8a7a86;letter-spacing:.5px;margin-bottom:3px}.btn.mEnBtn{background:#6b4f63}
+.tlangs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tlangs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;color:#6b5a64}.tlangs button.on{background:var(--pk);border-color:var(--pk);color:#fff}.tout .ml{font-size:12px;font-weight:800;color:#8a7a86;margin:0 2px 6px}.tout textarea{background:#f7f3f6}
 .card.memo{position:relative}.mord{position:absolute;top:8px;right:8px;display:flex;gap:4px;align-items:center}.mord .mo{width:32px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#8a7a86;font-size:12px;padding:0}.mord .mo:disabled{opacity:.3}.mord .mdrag{width:34px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:#c2185b;background:#fde4ef;border-radius:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .card.memo.dragging{position:fixed;z-index:50;margin:0;box-shadow:0 14px 34px rgba(194,24,91,.3);opacity:.96;pointer-events:none}.mph{border:2px dashed #f48fb1;border-radius:16px;margin-bottom:12px;background:#fff5f9}
 .card.memo .mt,.card.memo .mord+.mx{padding-right:118px;min-height:28px}
@@ -213,7 +214,7 @@ function readLoc(){
   var qd=new URLSearchParams(location.search).get('day');
   if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd)){ S.tab='resv'; S.day=qd; return null; }
   var m=(location.hash||'').replace('#','').split('/');
-  if(['resv','cust','retouch','inv','stats','set','memo'].indexOf(m[0])<0) return null;
+  if(['resv','cust','retouch','inv','stats','set','memo','trans'].indexOf(m[0])<0) return null;
   S.tab=m[0];
   if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
@@ -240,13 +241,14 @@ function staffOptions(sel){ var h='<option value="">담당자 선택</option>'; 
 /* ---------- 탭 ---------- */
 document.querySelectorAll('nav.tabs button').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.tab); }); });
 function go(tab){
-  S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===(tab==='memo'?'resv':tab)); });
+  S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===((tab==='memo'||tab==='trans')?'resv':tab)); });
   var fab=$('#fab'); fab.classList.remove('hide'); $('#hsub').textContent='';
   window.scrollTo(0,0);
   if(tab==='resv'){ $('#title').textContent='예약'; fab.textContent='＋ 예약'; fab.onclick=function(){ resvSheet(null); }; renderResv(); }
   else if(tab==='cust'){ $('#title').textContent='고객'; fab.textContent='＋ 고객'; fab.onclick=function(){ custSheet(null); }; renderCustList(); }
   else if(tab==='retouch'){ $('#title').textContent='리터치 알림'; fab.classList.add('hide'); renderRetouch(); }
   else if(tab==='inv'){ $('#title').textContent='재고'; fab.textContent='＋ 품목'; fab.onclick=function(){ invSheet(null); }; renderInv(); }
+  else if(tab==='trans'){ $('#title').textContent='번역기'; fab.classList.add('hide'); renderTrans(); }
   else if(tab==='memo'){ $('#title').textContent='메모장'; fab.textContent='＋ 메모'; fab.onclick=function(){ memoSheet(null); }; renderMemo(); }
   else if(tab==='stats'){ $('#title').textContent='매출'; fab.classList.add('hide'); renderStats(); }
   else { $('#title').textContent='설정'; fab.classList.add('hide'); renderSet(); }
@@ -267,8 +269,8 @@ function renderMemo(){
     if(!$('#mList')) return;
     S.memos=list; $('#hsub').textContent=list.length?list.length+'개':'';
     if(!list.length){ $('#mList').innerHTML='<div class="card empty">저장된 문구가 없어요<br><span class="muted">아래 ＋ 메모 버튼으로 추가하세요</span></div>'; return; }
-    $('#mList').innerHTML=list.map(function(m,i){ return '<div class="card memo" data-i="'+i+'"><div class="mord">'+(list.length>1?'<button type="button" class="mo" data-up="'+i+'" aria-label="위로"'+(i===0?' disabled':'')+'>▲</button><button type="button" class="mo" data-down="'+i+'" aria-label="아래로"'+(i===list.length-1?' disabled':'')+'>▼</button><span class="mdrag" data-drag="'+i+'" aria-label="끌어서 순서 바꾸기">☰</span>':'')+'</div>'+(m.title?'<div class="mt">'+esc(m.title)+'</div>':'')+'<div class="mx">'+esc(m.text)+'</div>'+(m.en?'<div class="men"><span class="ml">English</span>'+esc(m.en)+'</div>':'')+'<div class="row" style="gap:6px;margin-top:10px"><button class="btn sm grow" data-copy="'+i+'">📋 '+(m.en?'한글 ':'')+'복사</button>'+(m.en?'<button class="btn sm grow mEnBtn" data-copyen="'+i+'">📋 영문 복사</button>':'')+'<button class="btn sm line" data-edit="'+i+'">수정</button>'+''+'</div></div>'; }).join('');
-    function bindCopy(sel,key){ $('#mList').querySelectorAll(sel).forEach(function(b){ b.onclick=function(){ var m=S.memos[+(b.dataset.copy||b.dataset.copyen)], t=m[key], lab=b.textContent; copyText(t).then(function(ok){ toast(ok?(key==='en'?'영문을 복사했어요':'복사했어요'):'복사가 안 됐어요. 글을 길게 눌러 복사해 주세요'); if(ok){ b.textContent='✓ 복사됨'; setTimeout(function(){ b.textContent=lab; },1500); } }); }; }); }
+    $('#mList').innerHTML=list.map(function(m,i){ return '<div class="card memo" data-i="'+i+'"><div class="mord">'+(list.length>1?'<button type="button" class="mo" data-up="'+i+'" aria-label="위로"'+(i===0?' disabled':'')+'>▲</button><button type="button" class="mo" data-down="'+i+'" aria-label="아래로"'+(i===list.length-1?' disabled':'')+'>▼</button><span class="mdrag" data-drag="'+i+'" aria-label="끌어서 순서 바꾸기">☰</span>':'')+'</div>'+(m.title?'<div class="mt">'+esc(m.title)+'</div>':'')+'<div class="mx">'+esc(m.text)+'</div>'+(m.en?'<div class="men"><span class="ml">'+(TRL[m.tl||'en']||'English')+'</span>'+esc(m.en)+'</div>':'')+'<div class="row" style="gap:6px;margin-top:10px"><button class="btn sm grow" data-copy="'+i+'">📋 '+(m.en?'한글 ':'')+'복사</button>'+(m.en?'<button class="btn sm grow mEnBtn" data-copyen="'+i+'">📋 '+(TRK[m.tl||'en']||'영문')+' 복사</button>':'')+'<button class="btn sm line" data-edit="'+i+'">수정</button>'+''+'</div></div>'; }).join('');
+    function bindCopy(sel,key){ $('#mList').querySelectorAll(sel).forEach(function(b){ b.onclick=function(){ var m=S.memos[+(b.dataset.copy||b.dataset.copyen)], t=m[key], lab=b.textContent; copyText(t).then(function(ok){ toast(ok?(key==='en'?'번역문을 복사했어요':'복사했어요'):'복사가 안 됐어요. 글을 길게 눌러 복사해 주세요'); if(ok){ b.textContent='✓ 복사됨'; setTimeout(function(){ b.textContent=lab; },1500); } }); }; }); }
     bindCopy('[data-copy]','text'); bindCopy('[data-copyen]','en');
     $('#mList').querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ memoSheet(+b.dataset.edit); }; });
     function saveOrder(L){ S.memos=L; api('memo.save',{memos:L}).then(function(){ renderMemo(); }).catch(fail); }
@@ -295,6 +297,31 @@ function memoDrag(e,h){
     var changed=order.some(function(v,k){ return v!==k; }); if(changed){ var L=order.map(function(k){ return S.memos[k]; }); S.memos=L; api('memo.save',{memos:L}).then(function(){ toast('순서를 바꿨어요'); renderMemo(); }).catch(fail); } }
   document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
 }
+var TRL={en:'English',ja:'日本語',"zh-CN":'中文(简体)',"zh-TW":'中文(繁體)',vi:'Tiếng Việt',th:'ภาษาไทย',es:'Español',hy:'Հայերեն',ko:'한국어'};
+var TRK={en:'영어',ja:'일본어',"zh-CN":'중국어(간체)',"zh-TW":'중국어(번체)',vi:'베트남어',th:'태국어',es:'스페인어',hy:'아르메니아어',ko:'한국어'};
+function renderTrans(){
+  var T=S.tr||(S.tr={dir:'out',tl:'en',input:'',out:'',src:''});
+  var v=$('#view'), out=T.dir==='out';
+  v.innerHTML='<button class="btn sm gray" id="tBack" style="margin-bottom:10px">‹ 예약</button>'+
+    '<div class="seg" id="tDir" style="margin-bottom:10px"><button data-d="out" class="'+(out?'on':'')+'">한국어 → 외국어</button><button data-d="in" class="'+(out?'':'on')+'">외국어 → 한국어</button></div>'+
+    (out?'<div class="tlangs" id="tLangs">'+['en','ja','zh-CN','zh-TW','vi','th','es','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(T.tl===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>':'<p class="muted" style="margin:0 2px 8px">손님이 보낸 메시지를 붙여넣으면 어떤 언어인지 자동으로 알아내서 한국어로 바꿔줘요.</p>')+
+    '<div class="card" style="padding:12px"><textarea class="i" id="tIn" rows="6" placeholder="'+(out?'한국어로 입력하세요':'외국어 메시지를 붙여넣으세요')+'">'+esc(T.input)+'</textarea>'+
+    '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm gray" id="tClr">지우기</button>'+(out?'':'<button class="btn sm gray" id="tPaste">붙여넣기</button>')+'<button class="btn grow" id="tGo">'+(out?TRK[T.tl]+'로 번역':'한국어로 번역')+'</button></div></div>'+
+    '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml" id="tLab">'+(out?TRL[T.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+TRK[T.src]:''))+'</div><textarea class="i" id="tOut" rows="6">'+esc(T.out)+'</textarea>'+
+    '<div class="row" style="gap:6px;margin-top:8px"><button class="btn grow" id="tCopy">📋 복사</button>'+(out?'<button class="btn line" id="tSave">📝 메모장에 저장</button>':'')+'</div></div>';
+  $('#tBack').onclick=function(){ go('resv'); };
+  v.querySelectorAll('#tDir button').forEach(function(b){ b.onclick=function(){ if(T.dir===b.dataset.d) return; T.dir=b.dataset.d; T.input=''; T.out=''; T.src=''; renderTrans(); }; });
+  v.querySelectorAll('#tLangs button').forEach(function(b){ b.onclick=function(){ T.tl=b.dataset.l; var had=T.out&&T.input.trim(); T.out=''; renderTrans(); if(had) $('#tGo').click(); }; });
+  $('#tIn').oninput=function(){ T.input=this.value; };
+  $('#tOut').oninput=function(){ T.out=this.value; };
+  $('#tClr').onclick=function(){ T.input=''; T.out=''; T.src=''; renderTrans(); $('#tIn').focus(); };
+  if($('#tPaste')) $('#tPaste').onclick=function(){ if(navigator.clipboard&&navigator.clipboard.readText){ navigator.clipboard.readText().then(function(t){ T.input=t||''; $('#tIn').value=T.input; if(T.input.trim()) $('#tGo').click(); },function(){ toast('입력칸을 길게 눌러 붙여넣어 주세요'); }); } else toast('입력칸을 길게 눌러 붙여넣어 주세요'); };
+  $('#tGo').onclick=function(){ var x=$('#tIn').value.trim(), btn=this, lab=btn.textContent; if(!x){ toast('번역할 글을 입력해 주세요'); return; } T.input=$('#tIn').value;
+    btn.disabled=true; btn.textContent='번역 중…';
+    api('tr.text',{text:x,sl:out?'ko':'auto',tl:out?T.tl:'ko'}).then(function(r){ T.out=r.text||''; T.src=r.src||''; if(S.tab==='trans') renderTrans(); var ob=$('#tOutBox'); if(ob) ob.scrollIntoView({behavior:'smooth',block:'nearest'}); }).catch(function(e){ btn.disabled=false; btn.textContent=lab; fail(e); }); };
+  $('#tCopy').onclick=function(){ var b=this; copyText($('#tOut').value).then(function(ok){ toast(ok?'복사했어요':'복사가 안 됐어요. 글을 길게 눌러 복사해 주세요'); if(ok){ b.textContent='✓ 복사됨'; setTimeout(function(){ b.textContent='📋 복사'; },1500); } }); };
+  if($('#tSave')) $('#tSave').onclick=function(){ var b=this; b.disabled=true; api('memo.list').then(function(L){ L=L||[]; L.unshift({title:'',text:T.input.trim(),en:$('#tOut').value.trim(),tl:T.tl}); return api('memo.save',{memos:L}); }).then(function(){ toast('메모장에 저장했어요'); b.textContent='✓ 저장됨'; }).catch(function(e){ b.disabled=false; fail(e); }); };
+}
 function memoSheet(idx){
   var isNew=idx==null, m=isNew?{title:'',text:''}:S.memos[idx];
   var bg=sheet('<h2>'+(isNew?'메모 추가':'메모 수정')+'</h2>'+
@@ -305,7 +332,7 @@ function memoSheet(idx){
   var enTouched=false, origText=m.text||'', origEn=m.en||'';
   $('#mEn',bg).oninput=function(){ enTouched=true; };
   $('#mTr',bg).onclick=function(){ var x=$('#mText',bg).value.trim(), btn=this; if(!x){ toast('문구를 먼저 입력해 주세요'); return; } btn.disabled=true; btn.textContent='번역 중…';
-    api('memo.translate',{text:x}).then(function(r){ $('#mEn',bg).value=r.en||''; enTouched=true; toast('번역했어요'); }).catch(fail).then(function(){ btn.disabled=false; btn.textContent='🔄 번역'; }); };
+    api('memo.translate',{text:x,tl:m.tl||'en'}).then(function(r){ $('#mEn',bg).value=r.en||''; enTouched=true; toast('번역했어요'); }).catch(fail).then(function(){ btn.disabled=false; btn.textContent='🔄 번역'; }); };
   $('#mSave',bg).onclick=function(){ var t=$('#mTitle',bg).value.trim(), x=$('#mText',bg).value, en=$('#mEn',bg).value.trim(), btn=this; if(!x.trim()){ toast('문구를 입력해 주세요'); return; }
     if(!enTouched && x!==origText && en===origEn) en='';
     var L=(S.memos||[]).slice(); if(isNew) L.unshift({title:t,text:x,en:en}); else L[idx]=Object.assign({},L[idx],{title:t,text:x,en:en});
@@ -321,12 +348,13 @@ function renderResv(){
   var month=S.resvView==='month', v=$('#view'), ws, we, mFirst;
   if(month){ mFirst=S.day.slice(0,8)+'01'; var nm=new Date(Date.UTC(+S.day.slice(0,4),+S.day.slice(5,7),1)).toISOString().slice(0,10); ws=weekStart(mFirst); we=addDays(weekStart(addDays(nm,-1)),7); }
   else { ws=weekStart(S.day); we=addDays(ws,7); }
-  v.innerHTML='<div class="rtop"><button class="memoBtn" id="memoBtn" type="button">📝 메모장</button><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div><span></span></div>'+
+  v.innerHTML='<div class="rtop"><button class="memoBtn trBtn" id="trBtn" type="button">🌐 번역기</button><button class="memoBtn" id="memoBtn" type="button">📝 메모장</button><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div></div>'+
     '<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+(month?(+S.day.slice(0,4))+'년 '+(+S.day.slice(5,7))+'월':fmtDay(S.day))+'</div><button class="iconbtn" id="nw1">›</button></div>'+
     '<div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'" style="width:auto;padding:6px 10px"></div>'+
     (month?'<div class="mcal" id="week"></div><div class="sec-h" style="margin:12px 2px 8px"><h3>'+fmtDay(S.day)+'</h3></div>':'<div class="week" id="week"></div>')+'<div class="sum" id="sum"></div><div id="dayList"><div class="empty">불러오는 중…</div></div>';
   v.querySelectorAll('#rView button').forEach(function(b){ b.onclick=function(){ S.resvView=b.dataset.v; renderResv(); }; });
   $('#memoBtn').onclick=function(){ go('memo'); };
+  $('#trBtn').onclick=function(){ go('trans'); };
   function shiftMonth(n){ var y=+S.day.slice(0,4), m=+S.day.slice(5,7)-1+n, d=+S.day.slice(8); var last=new Date(Date.UTC(y,m+1,0)).getUTCDate(); S.day=new Date(Date.UTC(y,m,Math.min(d,last))).toISOString().slice(0,10); }
   $('#pw1').onclick=function(){ if(month) shiftMonth(-1); else S.day=addDays(S.day,-1); renderResv(); };
   $('#nw1').onclick=function(){ if(month) shiftMonth(1); else S.day=addDays(S.day,1); renderResv(); };
