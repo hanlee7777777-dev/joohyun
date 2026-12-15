@@ -206,10 +206,20 @@ function fail(e){ toast(e.message||'오류가 발생했어요'); }
 /* ---------- 로그인 ---------- */
 function showLogin(){ $('#app').classList.add('hide'); $('#login').classList.remove('hide'); setTimeout(function(){ $('#pw').focus(); },50); }
 /* 새로고침해도 보던 화면·위치 유지 */
+function locHash(){ return S.tab==='resv' ? '#resv/'+S.day+(S.resvView==='month'?'/m':'') : (S.tab==='cust'&&S.custId ? '#cust/'+S.custId : (S.tab==='trans' ? '#trans/'+trState().dir : '#'+S.tab)); }
+function pageKey(h){ return h.indexOf('#resv')===0 ? '#resv' : h; }
 function saveLoc(){
-  var h = S.tab==='resv' ? '#resv/'+S.day+(S.resvView==='month'?'/m':'') : (S.tab==='cust'&&S.custId ? '#cust/'+S.custId : '#'+S.tab);
-  if(location.hash!==h || location.search) history.replaceState(null,'',location.pathname+h);
+  var h=locHash(), k=pageKey(h);
+  if(!S._pop && S._pk && S._pk!==k && !location.search) history.pushState(null,'',location.pathname+h);
+  else if(location.hash!==h || location.search) history.replaceState(null,'',location.pathname+h);
+  S._pk=k;
 }
+window.addEventListener('popstate',function(){
+  if($('#app').classList.contains('hide')) return;
+  document.querySelectorAll('.sheet-bg').forEach(function(b){ b.remove(); }); document.documentElement.style.overflow='';
+  S._pop=true; S.custId=null; var cid=readLoc();
+  try{ go(S.tab); if(cid) custDetail(cid); } finally { S._pk=pageKey(locHash()); setTimeout(function(){ S._pop=false; },0); }
+});
 function readLoc(){
   var qd=new URLSearchParams(location.search).get('day');
   if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd)){ S.tab='resv'; S.day=qd; return null; }
@@ -218,6 +228,7 @@ function readLoc(){
   S.tab=m[0];
   if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
+  if(m[0]==='trans'&&(m[1]==='in'||m[1]==='out')) trState().dir=m[1];
   return null;
 }
 var scrollT;
@@ -299,28 +310,34 @@ function memoDrag(e,h){
 }
 var TRL={en:'English',ja:'日本語',"zh-CN":'中文(简体)',"zh-TW":'中文(繁體)',vi:'Tiếng Việt',th:'ภาษาไทย',es:'Español',hy:'Հայերեն',ko:'한국어'};
 var TRK={en:'영어',ja:'일본어',"zh-CN":'중국어(간체)',"zh-TW":'중국어(번체)',vi:'베트남어',th:'태국어',es:'스페인어',hy:'아르메니아어',ko:'한국어'};
+function trState(){
+  if(!S.tr){ var d=null; try{ d=JSON.parse(localStorage.getItem('jhAdmTr')||'null'); }catch(e){}
+    S.tr=d&&d.out&&d.in?d:{dir:'out',tl:'en',out:{input:'',out:''},in:{input:'',out:'',src:''}}; }
+  return S.tr;
+}
+function trSave(){ try{ localStorage.setItem('jhAdmTr',JSON.stringify(S.tr)); }catch(e){} }
 function renderTrans(){
-  var T=S.tr||(S.tr={dir:'out',tl:'en',input:'',out:'',src:''});
-  var v=$('#view'), out=T.dir==='out';
+  var R=trState(), out=R.dir==='out', T=R[R.dir]; T.tl=R.tl;
+  var v=$('#view');
   v.innerHTML='<button class="btn sm gray" id="tBack" style="margin-bottom:10px">‹ 예약</button>'+
     '<div class="seg" id="tDir" style="margin-bottom:10px"><button data-d="out" class="'+(out?'on':'')+'">한국어 → 외국어</button><button data-d="in" class="'+(out?'':'on')+'">외국어 → 한국어</button></div>'+
-    (out?'<div class="tlangs" id="tLangs">'+['en','ja','zh-CN','zh-TW','vi','th','es','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(T.tl===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>':'<p class="muted" style="margin:0 2px 8px">손님이 보낸 메시지를 붙여넣으면 어떤 언어인지 자동으로 알아내서 한국어로 바꿔줘요.</p>')+
+    (out?'<div class="tlangs" id="tLangs">'+['en','ja','zh-CN','zh-TW','vi','th','es','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.tl===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>':'<p class="muted" style="margin:0 2px 8px">손님이 보낸 메시지를 붙여넣으면 어떤 언어인지 자동으로 알아내서 한국어로 바꿔줘요.</p>')+
     '<div class="card" style="padding:12px"><textarea class="i" id="tIn" rows="6" placeholder="'+(out?'한국어로 입력하세요':'외국어 메시지를 붙여넣으세요')+'">'+esc(T.input)+'</textarea>'+
-    '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm gray" id="tClr">지우기</button>'+(out?'':'<button class="btn sm gray" id="tPaste">붙여넣기</button>')+'<button class="btn grow" id="tGo">'+(out?TRK[T.tl]+'로 번역':'한국어로 번역')+'</button></div></div>'+
-    '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml" id="tLab">'+(out?TRL[T.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+TRK[T.src]:''))+'</div><textarea class="i" id="tOut" rows="6">'+esc(T.out)+'</textarea>'+
+    '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm gray" id="tClr">지우기</button>'+(out?'':'<button class="btn sm gray" id="tPaste">붙여넣기</button>')+'<button class="btn grow" id="tGo">'+(out?TRK[R.tl]+'로 번역':'한국어로 번역')+'</button></div></div>'+
+    '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml" id="tLab">'+(out?TRL[T.outTl||R.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+TRK[T.src]:''))+'</div><textarea class="i" id="tOut" rows="6">'+esc(T.out)+'</textarea>'+
     '<div class="row" style="gap:6px;margin-top:8px"><button class="btn grow" id="tCopy">📋 복사</button>'+(out?'<button class="btn line" id="tSave">📝 메모장에 저장</button>':'')+'</div></div>';
   $('#tBack').onclick=function(){ go('resv'); };
-  v.querySelectorAll('#tDir button').forEach(function(b){ b.onclick=function(){ if(T.dir===b.dataset.d) return; T.dir=b.dataset.d; T.input=''; T.out=''; T.src=''; renderTrans(); }; });
-  v.querySelectorAll('#tLangs button').forEach(function(b){ b.onclick=function(){ T.tl=b.dataset.l; var had=T.out&&T.input.trim(); T.out=''; renderTrans(); if(had) $('#tGo').click(); }; });
-  $('#tIn').oninput=function(){ T.input=this.value; };
-  $('#tOut').oninput=function(){ T.out=this.value; };
-  $('#tClr').onclick=function(){ T.input=''; T.out=''; T.src=''; renderTrans(); $('#tIn').focus(); };
-  if($('#tPaste')) $('#tPaste').onclick=function(){ if(navigator.clipboard&&navigator.clipboard.readText){ navigator.clipboard.readText().then(function(t){ T.input=t||''; $('#tIn').value=T.input; if(T.input.trim()) $('#tGo').click(); },function(){ toast('입력칸을 길게 눌러 붙여넣어 주세요'); }); } else toast('입력칸을 길게 눌러 붙여넣어 주세요'); };
-  $('#tGo').onclick=function(){ var x=$('#tIn').value.trim(), btn=this, lab=btn.textContent; if(!x){ toast('번역할 글을 입력해 주세요'); return; } T.input=$('#tIn').value;
+  v.querySelectorAll('#tDir button').forEach(function(b){ b.onclick=function(){ if(R.dir===b.dataset.d) return; R.dir=b.dataset.d; trSave(); renderTrans(); saveLoc(); }; });
+  v.querySelectorAll('#tLangs button').forEach(function(b){ b.onclick=function(){ if(R.tl===b.dataset.l) return; R.tl=b.dataset.l; var had=T.out&&T.input.trim(); trSave(); renderTrans(); if(had) $('#tGo').click(); }; });
+  $('#tIn').oninput=function(){ T.input=this.value; trSave(); };
+  $('#tOut').oninput=function(){ T.out=this.value; trSave(); };
+  $('#tClr').onclick=function(){ T.input=''; T.out=''; T.src=''; trSave(); renderTrans(); $('#tIn').focus(); };
+  if($('#tPaste')) $('#tPaste').onclick=function(){ if(navigator.clipboard&&navigator.clipboard.readText){ navigator.clipboard.readText().then(function(t){ T.input=t||''; $('#tIn').value=T.input; trSave(); if(T.input.trim()) $('#tGo').click(); },function(){ toast('입력칸을 길게 눌러 붙여넣어 주세요'); }); } else toast('입력칸을 길게 눌러 붙여넣어 주세요'); };
+  $('#tGo').onclick=function(){ var x=$('#tIn').value.trim(), btn=this, lab=btn.textContent, tl=out?R.tl:'ko'; if(!x){ toast('번역할 글을 입력해 주세요'); return; } T.input=$('#tIn').value; trSave();
     btn.disabled=true; btn.textContent='번역 중…';
-    api('tr.text',{text:x,sl:out?'ko':'auto',tl:out?T.tl:'ko'}).then(function(r){ T.out=r.text||''; T.src=r.src||''; if(S.tab==='trans') renderTrans(); var ob=$('#tOutBox'); if(ob) ob.scrollIntoView({behavior:'smooth',block:'nearest'}); }).catch(function(e){ btn.disabled=false; btn.textContent=lab; fail(e); }); };
+    api('tr.text',{text:x,sl:out?'ko':'auto',tl:tl}).then(function(r){ T.out=r.text||''; T.src=r.src||''; T.outTl=tl; trSave(); if(S.tab==='trans'&&R.dir===(out?'out':'in')) renderTrans(); var ob=$('#tOutBox'); if(ob) ob.scrollIntoView({behavior:'smooth',block:'nearest'}); }).catch(function(e){ btn.disabled=false; btn.textContent=lab; fail(e); }); };
   $('#tCopy').onclick=function(){ var b=this; copyText($('#tOut').value).then(function(ok){ toast(ok?'복사했어요':'복사가 안 됐어요. 글을 길게 눌러 복사해 주세요'); if(ok){ b.textContent='✓ 복사됨'; setTimeout(function(){ b.textContent='📋 복사'; },1500); } }); };
-  if($('#tSave')) $('#tSave').onclick=function(){ var b=this; b.disabled=true; api('memo.list').then(function(L){ L=L||[]; L.unshift({title:'',text:T.input.trim(),en:$('#tOut').value.trim(),tl:T.tl}); return api('memo.save',{memos:L}); }).then(function(){ toast('메모장에 저장했어요'); b.textContent='✓ 저장됨'; }).catch(function(e){ b.disabled=false; fail(e); }); };
+  if($('#tSave')) $('#tSave').onclick=function(){ var b=this; b.disabled=true; api('memo.list').then(function(L){ L=L||[]; L.unshift({title:'',text:T.input.trim(),en:$('#tOut').value.trim(),tl:T.outTl||R.tl}); return api('memo.save',{memos:L}); }).then(function(){ toast('메모장에 저장했어요'); b.textContent='✓ 저장됨'; }).catch(function(e){ b.disabled=false; fail(e); }); };
 }
 function memoSheet(idx){
   var isNew=idx==null, m=isNew?{title:'',text:''}:S.memos[idx];
