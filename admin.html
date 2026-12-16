@@ -255,12 +255,11 @@ document.querySelectorAll('nav.tabs button').forEach(function(b){ b.addEventList
 function go(tab){
   S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===((tab==='memo'||tab==='trans')?'resv':tab)); });
   var fab=$('#fab'); fab.classList.remove('hide'); $('#hsub').textContent='';
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); if(tab!=='trans') micStop();
   if(tab==='resv'){ $('#title').textContent='예약'; fab.textContent='＋ 예약'; fab.onclick=function(){ resvSheet(null); }; renderResv(); }
   else if(tab==='cust'){ $('#title').textContent='고객'; fab.textContent='＋ 고객'; fab.onclick=function(){ custSheet(null); }; renderCustList(); }
   else if(tab==='retouch'){ $('#title').textContent='리터치 알림'; fab.classList.add('hide'); renderRetouch(); }
   else if(tab==='inv'){ $('#title').textContent='재고'; fab.textContent='＋ 품목'; fab.onclick=function(){ invSheet(null); }; renderInv(); }
-  if(tab!=='trans') micStop();
   else if(tab==='trans'){ $('#title').textContent='번역기'; fab.classList.add('hide'); renderTrans(); }
   else if(tab==='memo'){ $('#title').textContent='메모장'; fab.textContent='＋ 메모'; fab.onclick=function(){ memoSheet(null); }; renderMemo(); }
   else if(tab==='stats'){ $('#title').textContent='매출'; fab.classList.add('hide'); renderStats(); }
