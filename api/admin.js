@@ -254,6 +254,18 @@ const A = {
   async 'push.test'(q, b) { return L.pushAll(q, { title: '제이주현 관리자', body: '알림이 잘 도착했어요. 예약 12시간 전과 1시간 전에 이렇게 알려드려요 💗', url: '/admin' }, b.endpoint || null); },
 
   // ---------- 매출 ----------
+  async 'visits.stats'(q, b) {
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(b.from || '') ? b.from : null, to = /^\d{4}-\d{2}-\d{2}$/.test(b.to || '') ? b.to : null;
+    if (!from || !to) throw new Error('기간이 올바르지 않아요');
+    const P = [from, to], W = `day >= $1::date AND day < $2::date`;
+    const [tot] = await q(`SELECT COUNT(*)::int AS views, COUNT(*) FILTER (WHERE uniq)::int AS visitors, COUNT(*) FILTER (WHERE uniq AND mobile)::int AS mobile, COUNT(*) FILTER (WHERE uniq AND lang<>'ko')::int AS foreign_lang FROM pageviews WHERE ${W}`, P);
+    const days = await q(`SELECT day::text AS day, COUNT(*)::int AS views, COUNT(*) FILTER (WHERE uniq)::int AS visitors FROM pageviews WHERE ${W} GROUP BY day ORDER BY day`, P);
+    const pages = await q(`SELECT path, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY path ORDER BY n DESC LIMIT 12`, P);
+    const refs = await q(`SELECT ref AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND ref IS NOT NULL GROUP BY ref ORDER BY n DESC LIMIT 10`, P);
+    const countries = await q(`SELECT COALESCE(country,'?') AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq GROUP BY 1 ORDER BY n DESC LIMIT 10`, P);
+    const langs = await q(`SELECT lang AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY lang ORDER BY n DESC`, P);
+    return { ...tot, days, pages, refs, countries, langs };
+  },
   async 'stats.summary'(q, b) {
     const from = b.from, to = b.to; // to는 포함하지 않음
     if (!from || !to) throw new Error('기간을 선택해 주세요');

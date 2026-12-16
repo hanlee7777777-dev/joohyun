@@ -74,6 +74,8 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS inventory_logs (id SERIAL PRIMARY KEY, item_id INT NOT NULL REFERENCES inventory_items(id) ON DELETE CASCADE, change INT NOT NULL, reason TEXT NOT NULL, visit_id INT REFERENCES visits(id) ON DELETE SET NULL, memo TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS inventory_logs_visit ON inventory_logs(visit_id)`);
   await q(`CREATE INDEX IF NOT EXISTS visits_date ON visits(visit_date)`);
+  await q(`CREATE TABLE IF NOT EXISTS pageviews (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), day DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Seoul')::date, path TEXT NOT NULL, lang TEXT, ref TEXT, country TEXT, mobile BOOLEAN, uniq BOOLEAN NOT NULL DEFAULT false)`);
+  await q(`CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day)`);
   await q(`CREATE TABLE IF NOT EXISTS push_subs (id SERIAL PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ`);
   await q(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS grade_manual TEXT`);
