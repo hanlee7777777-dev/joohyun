@@ -122,6 +122,7 @@ textarea.i{min-height:80px;resize:vertical}
 .gpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gpick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:700;color:#6b5a64}.gpick button.on{background:var(--pk);border-color:var(--pk);color:#fff}
 .rtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px}.rtop .seg{margin:0;grid-column:2;grid-row:1}.rtop .trBtn{justify-self:start;grid-column:1;grid-row:1}.memoBtn{justify-self:end;grid-column:3;grid-row:1;border:1px solid var(--line);background:#fff;color:#c2185b;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(194,24,91,.08)}.memoBtn:active{background:#fde4ef}
 .card.memo .men{white-space:pre-wrap;font-size:14.5px;line-height:1.5;word-break:break-word;background:#f7f3f6;border-radius:10px;padding:9px 11px;margin-top:10px;color:#3d2f38;-webkit-user-select:text;user-select:text}.card.memo .men .ml{display:block;font-size:11px;font-weight:800;color:#8a7a86;letter-spacing:.5px;margin-bottom:3px}.btn.mEnBtn{background:#6b4f63}
+.sec-title{font-weight:800;font-size:16px;color:#c2185b;margin:18px 4px 8px}
 .vaLink{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-top:12px}.vaLink .vaIco{font-size:26px}.vaLink .vaGo{font-size:24px;color:#c2185b;font-weight:800}.vaLink:active{background:#fff5f9}
 .tlabrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.vwrap{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#8a7a86}.vseg{display:inline-flex;border:1px solid #e6d6df;border-radius:999px;overflow:hidden;background:#fff}.vseg button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:800;color:#8a7a86;padding:5px 11px}.vseg button.on{background:#c2185b;color:#fff}
 .btn.spk.tSpkBtn{background:#fff;color:#c2185b;border:1.5px solid #f48fb1;min-width:54px;font-size:20px;padding:0 12px}.btn.spk.on{background:#c2185b;color:#fff;font-size:16px}.card.memo .men .ml{display:flex;align-items:center;justify-content:space-between}.mspk{border:1px solid #e6d6df;background:#fff;border-radius:999px;width:34px;height:28px;font-size:15px;padding:0;line-height:1}.mspk.on{background:#c2185b;color:#fff;font-size:12px}
@@ -242,7 +243,7 @@ function restoreScroll(){
   if(!p||p.h!==location.hash||!p.y) return;
   var n=0;(function t(){ if(document.documentElement.scrollHeight>=p.y+innerHeight-10||n++>40){ window.scrollTo(0,p.y); return; } setTimeout(t,100); })();
 }
-function showApp(){ $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var cid=readLoc(); Promise.all([loadStaff(),loadGrades()]).then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); }); }
+function showApp(){ try{ localStorage.setItem('jhAdmDevice','1'); }catch(e){} $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var cid=readLoc(); Promise.all([loadStaff(),loadGrades()]).then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); }); }
 $('#loginForm').addEventListener('submit', function(e){ e.preventDefault(); $('#loginErr').textContent=''; api('login',{password:$('#pw').value}).then(function(){ $('#pw').value=''; showApp(); }).catch(function(er){ $('#loginErr').textContent=er.message; }); });
 
 function loadGrades(){ return api('grades.get').then(function(g){ S.grades=g; }).catch(function(){ S.grades=S.grades||{basis:'year',levels:[]}; }); }
@@ -670,7 +671,8 @@ function renderStats(){
   v.innerHTML='<div class="seg" id="sp" style="margin-bottom:10px">'+Object.keys(P).map(function(k){return '<button data-k="'+k+'" class="'+(S.statP===k?'on':'')+'">'+P[k][2]+'</button>';}).join('')+'<button data-k="custom" class="'+(S.statP==='custom'?'on':'')+'">직접</button></div>'+
     '<div class="two '+(S.statP==='custom'?'':'hide')+'" id="sc" style="margin-bottom:10px"><input type="date" class="i" id="sFrom" value="'+(S.sFrom||mStart)+'"><input type="date" class="i" id="sTo" value="'+(S.sTo||t)+'"></div>'+
     '<div id="sBody"><div class="empty">불러오는 중…</div></div>'+
-    '<a class="card vaLink" href="https://vercel.com/kaglass/joohyun/analytics?environment=all" target="_blank" rel="noopener"><span class="vaIco">📈</span><span class="grow"><b>홈페이지 방문자 분석</b><br><span class="muted">방문자 수·유입 경로·인기 페이지 (Vercel 로그인 필요)</span></span><span class="vaGo">›</span></a>';
+    '<div id="vBody"></div>'+
+    '<a class="card vaLink" href="https://vercel.com/kaglass/joohyun/analytics?environment=all" target="_blank" rel="noopener"><span class="vaIco">📈</span><span class="grow"><b>Vercel 방문자 분석</b><br><span class="muted">더 자세한 분석 (Vercel 로그인 필요)</span></span><span class="vaGo">›</span></a>';
   v.querySelectorAll('#sp button').forEach(function(b){ b.onclick=function(){ S.statP=b.dataset.k; renderStats(); }; });
   var from,to,label;
   if(S.statP==='custom'){ from=$('#sFrom').value; to=addDays($('#sTo').value,1); label=from.slice(5)+' ~ '+$('#sTo').value.slice(5); $('#sFrom').onchange=$('#sTo').onchange=function(){ S.sFrom=$('#sFrom').value; S.sTo=$('#sTo').value; renderStats(); }; }
@@ -696,6 +698,27 @@ function renderStats(){
     if(!d.cnt) h+='<div class="card empty">이 기간에는 시술 기록이 없어요<br><span class="muted">예약을 완료로 바꾸거나 고객 화면에서 시술 기록을 추가하면 매출에 잡혀요</span></div>';
     $('#sBody').innerHTML=h;
   }).catch(function(e){ if($('#sBody')) $('#sBody').innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
+  renderVisits(from,to);
+}
+var PGN={'/':'홈','/index':'홈','/slim-braid':'1mm 슬림 땋기','/color-point':'컬러 포인트','/black-color-cut':'블랙 컬러 컷','/restoration':'붙임머리 복원','/retouch':'리터치','/price':'가격','/review':'후기','/gallery':'갤러리','/care':'관리법','/course':'교육','/suggestion':'제안'};
+var CTN={KR:'한국',US:'미국',JP:'일본',CN:'중국',TW:'대만',HK:'홍콩',VN:'베트남',TH:'태국',ES:'스페인',AM:'아르메니아',IT:'이탈리아',GB:'영국',CA:'캐나다',AU:'호주',SG:'싱가포르',PH:'필리핀',MY:'말레이시아',ID:'인도네시아',FR:'프랑스',DE:'독일',RU:'러시아',MX:'멕시코','?':'알 수 없음'};
+function pageName(p){ var m=p.match(/^\/(en|ja|zh-tw|zh|vi|th|es|hy)(\/.*|$)/i), lang=m?m[1]:'', rest=m?(m[2]||'/'):p; var n=PGN[rest.replace(/\/$/,'')||'/']||PGN[rest]||rest; return n+(lang?' ('+(TRK[lang==='zh-tw'?'zh-TW':(lang==='zh'?'zh-CN':lang)]||lang)+')':''); }
+function renderVisits(from,to){
+  var box=$('#vBody'); if(!box) return; box.innerHTML='<div class="card empty">방문자 불러오는 중…</div>';
+  api('visits.stats',{from:from,to:to}).then(function(d){
+    if(!$('#vBody')) return;
+    var h='<div class="sec-title">🌐 홈페이지 방문자</div><div class="kpi"><div><span>방문자</span><b>'+d.visitors+'명</b></div><div><span>페이지 조회</span><b>'+d.views+'회</b></div><div><span>휴대폰 방문</span><b>'+(d.visitors?Math.round(d.mobile/d.visitors*100):0)+'%</b></div><div><span>외국어로 본 방문</span><b>'+d.foreign_lang+'명</b></div></div>';
+    if(!d.views){ $('#vBody').innerHTML=h+'<div class="card empty">아직 이 기간 방문 기록이 없어요<br><span class="muted">기록은 이 기능을 올린 날부터 쌓여요. 관리자로 로그인한 기기의 방문은 세지 않아요</span></div>'; return; }
+    var map={}; d.days.forEach(function(x){ map[x.day]=x; }); var pts=[], n=0; for(var x=from;x<to&&n<400;x=addDays(x,1),n++) pts.push(x);
+    if(pts.length>1&&pts.length<=62){ var mx=Math.max.apply(null,pts.map(function(p){ return map[p]?map[p].visitors:0; }).concat([1])), many=pts.length>15;
+      h+='<div class="card"><div class="sec-h"><h3>일별 방문자</h3></div><div class="bars">'+pts.map(function(p){ var v=map[p]?map[p].visitors:0, dd=+p.slice(8); return '<div class="b" title="'+v+'명"><i style="height:'+Math.round(v/mx*100)+'%"></i><span>'+((!many||dd===1||dd%5===0)?dd:'')+'</span></div>'; }).join('')+'</div></div>'; }
+    function hb(title,rows,nameOf){ if(!rows.length) return ''; var tot=rows.reduce(function(a,r){ return a+r.n; },0)||1, m2=Math.max.apply(null,rows.map(function(r){return r.n;}).concat([1])); return '<div class="card"><div class="sec-h"><h3>'+title+'</h3></div>'+rows.map(function(r){ return '<div class="hbar"><div class="top"><span>'+esc(nameOf(r))+'</span><span style="white-space:nowrap"><b>'+r.n+'</b> <span class="muted">'+Math.round(r.n/tot*100)+'%</span></span></div><div class="track"><i style="width:'+Math.max(2,Math.round(r.n/m2*100))+'%"></i></div></div>'; }).join('')+'</div>'; }
+    h+=hb('유입 경로',d.refs,function(r){ return r.k; });
+    h+=hb('많이 본 페이지',d.pages,function(r){ return pageName(r.path); });
+    h+=hb('방문 국가',d.countries,function(r){ return (CTN[r.k]||r.k); });
+    h+=hb('언어별 조회',d.langs,function(r){ return TRK[r.k==='zh'?'zh-CN':r.k]||r.k; });
+    $('#vBody').innerHTML=h;
+  }).catch(function(e){ if($('#vBody')) $('#vBody').innerHTML='<div class="card empty">방문자: '+esc(e.message)+'</div>'; });
 }
 
 /* 사진: 휴대폰에서 줄여서 올림 */
