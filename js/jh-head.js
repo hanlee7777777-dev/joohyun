@@ -92,3 +92,14 @@ function big(v){var src=v.getAttribute('data-src')||v.currentSrc||v.src;if(!src|
  var p=w.play();if(p&&p.catch)p.catch(function(){w.muted=true;w.play().catch(function(){});});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 }catch(e){}})();
+
+/* 홈페이지 방문 기록 (숫자 집계용, 개인정보 저장 안 함 · 관리자 기기는 제외) */
+(function(){try{
+ if(/^\/(admin|api)/.test(location.pathname))return;
+ if(localStorage.getItem('jhAdmDevice')==='1')return;
+ var m=location.pathname.match(/^\/(en|ja|zh-tw|zh|vi|th|es|hy)(\/|$)/i), l=m?m[1].toLowerCase():'ko'; if(l==='zh-tw')l='zh-TW';
+ var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), u=localStorage.getItem('jhVisitDay')!==t; if(u)localStorage.setItem('jhVisitDay',t);
+ var d=JSON.stringify({p:location.pathname,l:l,r:document.referrer||'',u:u});
+ function send(){ try{ if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([d],{type:'text/plain'})))return; }catch(e){} try{ fetch('/api/track',{method:'POST',body:d,keepalive:true,headers:{'Content-Type':'text/plain'}}); }catch(e){} }
+ if(document.readyState==='complete')setTimeout(send,300); else window.addEventListener('load',function(){ setTimeout(send,300); });
+}catch(e){}})();
