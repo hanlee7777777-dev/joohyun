@@ -260,11 +260,13 @@ const A = {
     const P = [from, to], W = `day >= $1::date AND day < $2::date`;
     const [tot] = await q(`SELECT COUNT(*)::int AS views, COUNT(*) FILTER (WHERE uniq)::int AS visitors, COUNT(*) FILTER (WHERE uniq AND mobile)::int AS mobile, COUNT(*) FILTER (WHERE uniq AND lang<>'ko')::int AS foreign_lang FROM pageviews WHERE ${W}`, P);
     const days = await q(`SELECT day::text AS day, COUNT(*)::int AS views, COUNT(*) FILTER (WHERE uniq)::int AS visitors FROM pageviews WHERE ${W} GROUP BY day ORDER BY day`, P);
-    const pages = await q(`SELECT path, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY path ORDER BY n DESC LIMIT 12`, P);
+    const pages = await q(`SELECT path, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE ref IS NOT NULL)::int AS entry, COUNT(*) FILTER (WHERE ref IS NULL)::int AS inner FROM pageviews WHERE ${W} GROUP BY path ORDER BY n DESC LIMIT 12`, P);
+    const entries = await q(`SELECT path, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND ref IS NOT NULL GROUP BY path ORDER BY n DESC LIMIT 10`, P);
+    const flows = await q(`SELECT prev, path, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND prev IS NOT NULL GROUP BY prev, path ORDER BY n DESC LIMIT 15`, P);
     const refs = await q(`SELECT ref AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND ref IS NOT NULL GROUP BY ref ORDER BY n DESC LIMIT 10`, P);
     const countries = await q(`SELECT COALESCE(country,'?') AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq GROUP BY 1 ORDER BY n DESC LIMIT 10`, P);
     const langs = await q(`SELECT lang AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY lang ORDER BY n DESC`, P);
-    return { ...tot, days, pages, refs, countries, langs };
+    return { ...tot, days, pages, entries, flows, refs, countries, langs };
   },
   async 'stats.summary'(q, b) {
     const from = b.from, to = b.to; // to는 포함하지 않음

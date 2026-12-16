@@ -37,13 +37,15 @@ module.exports = async (req, res) => {
     if (!path.startsWith('/') || path.startsWith('/admin') || path.startsWith('/api')) { res.statusCode = 204; return res.end(); }
     path = path.replace(/\.html$/, '').replace(/\/index$/, '/');
     const lang = LANGS.indexOf(String(b.l || '')) >= 0 ? String(b.l) : 'ko';
-    const host = String(req.headers.host || '').toLowerCase().replace(/^www\./, '');
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/^www\./, '');
     const ref = refGroup(String(b.r || '').slice(0, 300), host);
+    let prev = null;
+    if (ref === null) { try { const u = new URL(String(b.r)); prev = (u.pathname || '/').replace(/\.html$/, '').replace(/\/index$/, '/').slice(0, 120); if (prev.startsWith('/admin') || prev === path) prev = null; } catch (e) {} }
     const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase() || null;
     const mobile = /mobile|android|iphone|ipad/i.test(ua);
     if (!ready) { await ensureTables(); ready = true; }
     const q = await db();
-    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq) VALUES($1,$2,$3,$4,$5,$6)`, [path, lang, ref, country, mobile, !!b.u]);
+    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq, prev) VALUES($1,$2,$3,$4,$5,$6,$7)`, [path, lang, ref, country, mobile, !!b.u, prev]);
   } catch (e) { /* 방문 기록 실패는 무시 */ }
   res.statusCode = 204; res.end();
 };
