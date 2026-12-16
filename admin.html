@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#ec4899,#c2185b);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
 header h1{font-size:18px;margin:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;letter-spacing:-.2px}
 header .sub{flex:none;font-size:13px;font-weight:800;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px}header .sub:empty{display:none}
-header .hHome{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap}header .hHome:active{background:rgba(255,255,255,.35)}
+header .hVis{margin-left:auto}h1#title{flex:0 0 auto;max-width:42%}@media (max-width:420px){header .hHome{font-size:12px;padding:6px 9px;gap:3px}header .hHome .hl{display:none}header .sub{font-size:12px;padding:3px 8px}}header .hVis+.hHome{margin-left:6px}header .hHome{margin-left:auto;font-family:inherit;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap}header .hHome:active{background:rgba(255,255,255,.35)}
 main{padding:14px 14px calc(160px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11.5px;min-width:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -162,7 +162,7 @@ textarea.i{min-height:80px;resize:vertical}
 </div>
 
 <div id="app" class="hide">
-  <header><h1 id="title">예약</h1><span class="sub" id="hsub"></span><a class="hHome" href="/" target="_blank" rel="noopener" aria-label="홈페이지 바로가기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>홈페이지</a></header>
+  <header><h1 id="title">예약</h1><span class="sub" id="hsub"></span><button type="button" class="hHome hVis" id="hVis" aria-label="방문자 분석"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>방문자분석</button><a class="hHome" href="/" target="_blank" rel="noopener" aria-label="홈페이지 바로가기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>홈<span class="hl">페이지</span></a></header>
   <main id="view"></main>
   <button class="fab" id="fab">＋ 예약</button>
   <nav class="tabs">
@@ -229,7 +229,7 @@ function readLoc(){
   var qd=new URLSearchParams(location.search).get('day');
   if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd)){ S.tab='resv'; S.day=qd; return null; }
   var m=(location.hash||'').replace('#','').split('/');
-  if(['resv','cust','retouch','inv','stats','set','memo','trans'].indexOf(m[0])<0) return null;
+  if(['resv','cust','retouch','inv','stats','set','memo','trans','visits'].indexOf(m[0])<0) return null;
   S.tab=m[0];
   if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
@@ -256,14 +256,16 @@ function staffOptions(sel){ var h='<option value="">담당자 선택</option>'; 
 
 /* ---------- 탭 ---------- */
 document.querySelectorAll('nav.tabs button').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.tab); }); });
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#hVis'); if(b){ go('visits'); } });
 function go(tab){
-  S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===((tab==='memo'||tab==='trans')?'resv':tab)); });
+  S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===((tab==='memo'||tab==='trans')?'resv':(tab==='visits'?'stats':tab))); });
   var fab=$('#fab'); fab.classList.remove('hide'); $('#hsub').textContent='';
   window.scrollTo(0,0); speakStop(); if(tab!=='trans') micStop();
   if(tab==='resv'){ $('#title').textContent='예약'; fab.textContent='＋ 예약'; fab.onclick=function(){ resvSheet(null); }; renderResv(); }
   else if(tab==='cust'){ $('#title').textContent='고객'; fab.textContent='＋ 고객'; fab.onclick=function(){ custSheet(null); }; renderCustList(); }
   else if(tab==='retouch'){ $('#title').textContent='리터치 알림'; fab.classList.add('hide'); renderRetouch(); }
   else if(tab==='inv'){ $('#title').textContent='재고'; fab.textContent='＋ 품목'; fab.onclick=function(){ invSheet(null); }; renderInv(); }
+  else if(tab==='visits'){ $('#title').textContent='방문자'; fab.classList.add('hide'); renderVisitsPage(); }
   else if(tab==='trans'){ $('#title').textContent='번역기'; fab.classList.add('hide'); renderTrans(); }
   else if(tab==='memo'){ $('#title').textContent='메모장'; fab.textContent='＋ 메모'; fab.onclick=function(){ memoSheet(null); }; renderMemo(); }
   else if(tab==='stats'){ $('#title').textContent='매출'; fab.classList.add('hide'); renderStats(); }
@@ -703,6 +705,16 @@ function renderStats(){
 var PGN={'/':'홈','/index':'홈','/slim-braid':'1mm 슬림 땋기','/color-point':'컬러 포인트','/black-color-cut':'블랙 컬러 컷','/restoration':'붙임머리 복원','/retouch':'리터치','/price':'가격','/review':'후기','/gallery':'갤러리','/care':'관리법','/course':'교육','/suggestion':'제안'};
 var CTN={KR:'한국',US:'미국',JP:'일본',CN:'중국',TW:'대만',HK:'홍콩',VN:'베트남',TH:'태국',ES:'스페인',AM:'아르메니아',IT:'이탈리아',GB:'영국',CA:'캐나다',AU:'호주',SG:'싱가포르',PH:'필리핀',MY:'말레이시아',ID:'인도네시아',FR:'프랑스',DE:'독일',RU:'러시아',MX:'멕시코','?':'알 수 없음'};
 function pageName(p){ var m=p.match(/^\/(en|ja|zh-tw|zh|vi|th|es|hy)(\/.*|$)/i), lang=m?m[1]:'', rest=m?(m[2]||'/'):p; var n=PGN[rest.replace(/\/$/,'')||'/']||PGN[rest]||rest; return n+(lang?' ('+(TRK[lang==='zh-tw'?'zh-TW':(lang==='zh'?'zh-CN':lang)]||lang)+')':''); }
+function renderVisitsPage(){
+  var v=$('#view'), t=todayStr(), y=t.slice(0,4), m=t.slice(5,7), mStart=y+'-'+m+'-01', next=new Date(Date.UTC(+y,+m,1)).toISOString().slice(0,10), pm=new Date(Date.UTC(+y,+m-2,1)).toISOString().slice(0,10);
+  var P={ today:[t,addDays(t,1),'오늘'], week:[weekStart(t),addDays(weekStart(t),7),'이번 주'], month:[mStart,next,'이번 달'], last:[pm,mStart,'지난 달'], year:[y+'-01-01',(+y+1)+'-01-01','올해'] };
+  if(!S.visP) S.visP='today';
+  v.innerHTML='<div class="seg" id="vp" style="margin-bottom:6px">'+Object.keys(P).map(function(k){ return '<button data-k="'+k+'" class="'+(S.visP===k?'on':'')+'">'+P[k][2]+'</button>'; }).join('')+'</div><div id="vBody"></div>'+
+    '<a class="card vaLink" href="https://vercel.com/kaglass/joohyun/analytics?environment=all" target="_blank" rel="noopener"><span class="vaIco">📈</span><span class="grow"><b>Vercel 방문자 분석</b><br><span class="muted">더 자세한 분석 (Vercel 로그인 필요)</span></span><span class="vaGo">›</span></a>';
+  v.querySelectorAll('#vp button').forEach(function(b){ b.onclick=function(){ S.visP=b.dataset.k; renderVisitsPage(); }; });
+  $('#hsub').textContent=P[S.visP][2];
+  renderVisits(P[S.visP][0],P[S.visP][1]);
+}
 function renderVisits(from,to){
   var box=$('#vBody'); if(!box) return; box.innerHTML='<div class="card empty">방문자 불러오는 중…</div>';
   api('visits.stats',{from:from,to:to}).then(function(d){
