@@ -122,6 +122,8 @@ textarea.i{min-height:80px;resize:vertical}
 .gpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gpick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:700;color:#6b5a64}.gpick button.on{background:var(--pk);border-color:var(--pk);color:#fff}
 .rtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px}.rtop .seg{margin:0;grid-column:2;grid-row:1}.rtop .trBtn{justify-self:start;grid-column:1;grid-row:1}.memoBtn{justify-self:end;grid-column:3;grid-row:1;border:1px solid var(--line);background:#fff;color:#c2185b;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(194,24,91,.08)}.memoBtn:active{background:#fde4ef}
 .card.memo .men{white-space:pre-wrap;font-size:14.5px;line-height:1.5;word-break:break-word;background:#f7f3f6;border-radius:10px;padding:9px 11px;margin-top:10px;color:#3d2f38;-webkit-user-select:text;user-select:text}.card.memo .men .ml{display:block;font-size:11px;font-weight:800;color:#8a7a86;letter-spacing:.5px;margin-bottom:3px}.btn.mEnBtn{background:#6b4f63}
+.tlabrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.vwrap{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#8a7a86}.vseg{display:inline-flex;border:1px solid #e6d6df;border-radius:999px;overflow:hidden;background:#fff}.vseg button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:800;color:#8a7a86;padding:5px 11px}.vseg button.on{background:#c2185b;color:#fff}
+.btn.spk.tSpkBtn{background:#fff;color:#c2185b;border:1.5px solid #f48fb1;min-width:54px;font-size:20px;padding:0 12px}.btn.spk.on{background:#c2185b;color:#fff;font-size:16px}.card.memo .men .ml{display:flex;align-items:center;justify-content:space-between}.mspk{border:1px solid #e6d6df;background:#fff;border-radius:999px;width:34px;height:28px;font-size:15px;padding:0;line-height:1}.mspk.on{background:#c2185b;color:#fff;font-size:12px}
 .btn.micBtn{background:#fff;color:#c2185b;border:1.5px solid #f48fb1;min-width:54px;min-height:40px;font-size:20px;padding:0 12px}.btn.micBtn.on{background:#e53935;color:#fff;border-color:#e53935;font-size:13px;animation:micP 1.2s infinite}@keyframes micP{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,.5)}50%{box-shadow:0 0 0 8px rgba(229,57,53,0)}}
 .tlangs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tlangs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;color:#6b5a64}.tlangs button.on{background:var(--pk);border-color:var(--pk);color:#fff}.tout .ml{font-size:12px;font-weight:800;color:#8a7a86;margin:0 2px 6px}.tout textarea{background:#f7f3f6}
 .card.memo{position:relative}.mord{position:absolute;top:8px;right:8px;display:flex;gap:4px;align-items:center}.mord .mo{width:32px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#8a7a86;font-size:12px;padding:0}.mord .mo:disabled{opacity:.3}.mord .mdrag{width:34px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:#c2185b;background:#fde4ef;border-radius:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -255,7 +257,7 @@ document.querySelectorAll('nav.tabs button').forEach(function(b){ b.addEventList
 function go(tab){
   S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===((tab==='memo'||tab==='trans')?'resv':tab)); });
   var fab=$('#fab'); fab.classList.remove('hide'); $('#hsub').textContent='';
-  window.scrollTo(0,0); if(tab!=='trans') micStop();
+  window.scrollTo(0,0); speakStop(); if(tab!=='trans') micStop();
   if(tab==='resv'){ $('#title').textContent='예약'; fab.textContent='＋ 예약'; fab.onclick=function(){ resvSheet(null); }; renderResv(); }
   else if(tab==='cust'){ $('#title').textContent='고객'; fab.textContent='＋ 고객'; fab.onclick=function(){ custSheet(null); }; renderCustList(); }
   else if(tab==='retouch'){ $('#title').textContent='리터치 알림'; fab.classList.add('hide'); renderRetouch(); }
@@ -275,14 +277,16 @@ function copyText(t){
 }
 function renderMemo(){
   var v=$('#view');
-  v.innerHTML='<button class="btn sm gray" id="mBack" style="margin-bottom:10px">‹ 예약</button><p class="muted" style="margin:0 2px 10px">자주 보내는 문구를 저장해 두고 <b>복사</b>를 눌러 카톡·DM·문자에 붙여넣으세요.</p><div id="mList"><div class="empty">불러오는 중…</div></div>';
+  v.innerHTML='<button class="btn sm gray" id="mBack" style="margin-bottom:10px">‹ 예약</button><div class="row" style="align-items:center;gap:8px;margin:0 2px 10px"><p class="muted grow" style="margin:0">자주 보내는 문구를 저장해 두고 <b>복사</b>를 눌러 카톡·DM·문자에 붙여넣으세요.</p><span class="vwrap" style="flex:none">🔊 '+voiceSeg()+'</span></div><div id="mList"><div class="empty">불러오는 중…</div></div>';
   $('#mBack').onclick=function(){ go('resv'); };
+  bindVoiceSeg(v);
   api('memo.list').then(function(list){
     if(!$('#mList')) return;
     S.memos=list; $('#hsub').textContent=list.length?list.length+'개':'';
     if(!list.length){ $('#mList').innerHTML='<div class="card empty">저장된 문구가 없어요<br><span class="muted">아래 ＋ 메모 버튼으로 추가하세요</span></div>'; return; }
-    $('#mList').innerHTML=list.map(function(m,i){ return '<div class="card memo" data-i="'+i+'"><div class="mord">'+(list.length>1?'<button type="button" class="mo" data-up="'+i+'" aria-label="위로"'+(i===0?' disabled':'')+'>▲</button><button type="button" class="mo" data-down="'+i+'" aria-label="아래로"'+(i===list.length-1?' disabled':'')+'>▼</button><span class="mdrag" data-drag="'+i+'" aria-label="끌어서 순서 바꾸기">☰</span>':'')+'</div>'+(m.title?'<div class="mt">'+esc(m.title)+'</div>':'')+'<div class="mx">'+esc(m.text)+'</div>'+(m.en?'<div class="men"><span class="ml">'+(TRL[m.tl||'en']||'English')+'</span>'+esc(m.en)+'</div>':'')+'<div class="row" style="gap:6px;margin-top:10px"><button class="btn sm grow" data-copy="'+i+'">📋 '+(m.en?'한글 ':'')+'복사</button>'+(m.en?'<button class="btn sm grow mEnBtn" data-copyen="'+i+'">📋 '+(TRK[m.tl||'en']||'영문')+' 복사</button>':'')+'<button class="btn sm line" data-edit="'+i+'">수정</button><button class="btn sm gray" data-del="'+i+'">삭제</button>'+''+'</div></div>'; }).join('');
+    $('#mList').innerHTML=list.map(function(m,i){ return '<div class="card memo" data-i="'+i+'"><div class="mord">'+(list.length>1?'<button type="button" class="mo" data-up="'+i+'" aria-label="위로"'+(i===0?' disabled':'')+'>▲</button><button type="button" class="mo" data-down="'+i+'" aria-label="아래로"'+(i===list.length-1?' disabled':'')+'>▼</button><span class="mdrag" data-drag="'+i+'" aria-label="끌어서 순서 바꾸기">☰</span>':'')+'</div>'+(m.title?'<div class="mt">'+esc(m.title)+'</div>':'')+'<div class="mx">'+esc(m.text)+'</div>'+(m.en?'<div class="men"><span class="ml">'+(TRL[m.tl||'en']||'English')+'<button type="button" class="spk mspk" data-spk="'+i+'" aria-label="소리로 듣기">🔊</button></span>'+esc(m.en)+'</div>':'')+'<div class="row" style="gap:6px;margin-top:10px"><button class="btn sm grow" data-copy="'+i+'">📋 '+(m.en?'한글 ':'')+'복사</button>'+(m.en?'<button class="btn sm grow mEnBtn" data-copyen="'+i+'">📋 '+(TRK[m.tl||'en']||'영문')+' 복사</button>':'')+'<button class="btn sm line" data-edit="'+i+'">수정</button><button class="btn sm gray" data-del="'+i+'">삭제</button>'+''+'</div></div>'; }).join('');
     function bindCopy(sel,key){ $('#mList').querySelectorAll(sel).forEach(function(b){ b.onclick=function(){ var m=S.memos[+(b.dataset.copy||b.dataset.copyen)], t=m[key], lab=b.textContent; copyText(t).then(function(ok){ toast(ok?(key==='en'?'번역문을 복사했어요':'복사했어요'):'복사가 안 됐어요. 글을 길게 눌러 복사해 주세요'); if(ok){ b.textContent='✓ 복사됨'; setTimeout(function(){ b.textContent=lab; },1500); } }); }; }); }
+    $('#mList').querySelectorAll('[data-spk]').forEach(function(b){ b.onclick=function(){ var m=S.memos[+b.dataset.spk]; speak(m.en, m.tl||'en', b); }; });
     bindCopy('[data-copy]','text'); bindCopy('[data-copyen]','en');
     $('#mList').querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ memoSheet(+b.dataset.edit); }; });
     $('#mList').querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ var i=+b.dataset.del, m=S.memos[i]; if(!confirm('"'+((m.title||m.text||'').split('\n')[0].slice(0,20))+'" 메모를 삭제할까요?')) return; var L=S.memos.slice(); L.splice(i,1); var y=window.scrollY; api('memo.save',{memos:L}).then(function(){ toast('삭제했어요'); renderMemo(); setTimeout(function(){ window.scrollTo(0,y); },300); }).catch(fail); }; });
@@ -313,6 +317,29 @@ function memoDrag(e,h){
 var TRL={en:'English',ja:'日本語',"zh-CN":'中文(简体)',"zh-TW":'中文(繁體)',vi:'Tiếng Việt',th:'ภาษาไทย',es:'Español',hy:'Հայերեն',ko:'한국어'};
 var TRK={en:'영어',ja:'일본어',"zh-CN":'중국어(간체)',"zh-TW":'중국어(번체)',vi:'베트남어',th:'태국어',es:'스페인어',hy:'아르메니아어',ko:'한국어'};
 var SPK={en:'en-US',ja:'ja-JP',"zh-CN":'zh-CN',"zh-TW":'zh-TW',vi:'vi-VN',th:'th-TH',es:'es-ES',hy:'hy-AM'};
+var TTS={ko:'ko-KR',en:'en-US',ja:'ja-JP',"zh-CN":'zh-CN',"zh-TW":'zh-TW',vi:'vi-VN',th:'th-TH',es:'es-ES',hy:'hy-AM'};
+function voiceG(){ try{ return localStorage.getItem('jhAdmVoice')==='m'?'m':'f'; }catch(e){ return 'f'; } }
+function voiceSeg(){ var g=voiceG(); return '<span class="vseg" role="group" aria-label="목소리"><button type="button" data-vg="f" class="'+(g==='f'?'on':'')+'">여</button><button type="button" data-vg="m" class="'+(g==='m'?'on':'')+'">남</button></span>'; }
+function bindVoiceSeg(root){ root.querySelectorAll('.vseg button').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('jhAdmVoice',b.dataset.vg); }catch(e){} speakStop(); document.querySelectorAll('.vseg button').forEach(function(x){ x.classList.toggle('on',x.dataset.vg===b.dataset.vg); }); toast(b.dataset.vg==='m'?'남자 목소리로 읽어요':'여자 목소리로 읽어요'); }; }); }
+function speakStop(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} document.querySelectorAll('.spk.on').forEach(function(b){ b.classList.remove('on'); b.textContent='🔊'; }); S.spkBtn=null; }
+function speak(text,lang,btn){
+  if(!('speechSynthesis' in window)){ toast('이 기기에선 소리 듣기가 안 돼요'); return; }
+  if(S.spkBtn===btn){ speakStop(); return; }
+  speakStop(); text=String(text||'').trim(); if(!text){ toast('읽을 글이 없어요'); return; }
+  var code=TTS[lang]||lang||'en-US', pre=code.slice(0,2).toLowerCase(), vs=speechSynthesis.getVoices()||[];
+  var vv=vs.filter(function(v){ return (v.lang||'').replace('_','-').toLowerCase()===code.toLowerCase(); });
+  if(!vv.length) vv=vs.filter(function(v){ return (v.lang||'').toLowerCase().indexOf(pre)===0; });
+  if(vs.length && !vv.length){ toast('이 휴대폰에는 '+(TRK[lang]||'이 언어')+' 음성이 없어요'); return; }
+  var u=new SpeechSynthesisUtterance(text); u.lang=code; u.rate=lang==='ko'?1:0.92;
+  if(vv.length){ var g=voiceG(), MR=/minsu|민수|jinho|진호|junho|준호|male|남성|daniel|aaron|alex|arthur|fred|gordon|rishi|tom\b|reed|rocko|eddy|ralph|albert|junior|oliver|thomas|jorge|diego|juan|carlos|pablo|otoya|hattori|li-?mu|yu-?shu|nam\b|kong|evan|nathan|nicolas|luca|xander|aleksandr/i, FR=/yuna|유나|sora|소라|suhyun|female|여성|samantha|karen|moira|tessa|victoria|allison|ava|susan|zoe|nicky|kyoko|o-?ren|tingting|ting-ting|meijia|mei-jia|sin-?ji|linh|kanya|monica|paulina|marisol|google/i;
+    var mv=vv.filter(function(v){ return MR.test(v.name)&&!/female/i.test(v.name); }), fv=vv.filter(function(v){ return !(MR.test(v.name)&&!/female/i.test(v.name)); });
+    var pool=g==='m'?mv:fv; if(!pool.length){ pool=vv; if(g==='m') toast('이 휴대폰엔 '+(TRK[lang]||'')+' 남자 목소리가 없어서 기본 목소리로 읽어요'); }
+    var pick=pool.filter(function(v){ return /premium|enhanced|고품질|siri/i.test(v.name); })[0]||(g==='f'?pool.filter(function(v){ return FR.test(v.name); })[0]:null)||pool[0]; u.voice=pick; }
+  u.onend=u.onerror=function(){ if(S.spkBtn===btn) speakStop(); };
+  S.spkBtn=btn; if(btn){ btn.classList.add('on'); btn.textContent='■'; }
+  speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=function(){}; }catch(e){} }
 function micStop(){ if(S.rec){ try{ S.rec.stop(); }catch(e){} } }
 function micToggle(lang,T){
   if(S.rec){ micStop(); return; }
@@ -335,7 +362,7 @@ function trState(){
 }
 function trSave(){ try{ localStorage.setItem('jhAdmTr',JSON.stringify(S.tr)); }catch(e){} }
 function renderTrans(){
-  micStop();
+  micStop(); speakStop();
   var R=trState(), out=R.dir==='out', T=R[R.dir]; T.tl=R.tl;
   var v=$('#view');
   v.innerHTML='<button class="btn sm gray" id="tBack" style="margin-bottom:10px">‹ 예약</button>'+
@@ -343,8 +370,8 @@ function renderTrans(){
     (out?'<div class="tlangs" id="tLangs">'+['en','ja','zh-CN','zh-TW','vi','th','es','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.tl===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>':'<p class="muted" style="margin:0 2px 6px">메시지를 붙여넣으면 언어를 자동으로 알아내요. 🎤 음성은 손님 언어를 먼저 골라 주세요.</p><div class="tlangs" id="tSpk">'+['en','ja','zh-CN','zh-TW','vi','th','es','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.inLang===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>')+
     '<div class="card" style="padding:12px"><textarea class="i" id="tIn" rows="12" placeholder="'+(out?'한국어로 입력하세요':'외국어 메시지를 붙여넣으세요')+'">'+esc(T.input)+'</textarea>'+
     '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm gray" id="tClr">지우기</button><button class="btn sm micBtn" id="tMic" type="button" aria-label="음성으로 입력">🎤</button>'+(out?'':'<button class="btn sm gray" id="tPaste">붙여넣기</button>')+'<button class="btn grow" id="tGo">'+(out?TRK[R.tl]+'로 번역':'한국어로 번역')+'</button></div></div>'+
-    '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml" id="tLab">'+(out?TRL[T.outTl||R.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+TRK[T.src]:''))+'</div><textarea class="i" id="tOut" rows="12">'+esc(T.out)+'</textarea>'+
-    '<div class="row" style="gap:6px;margin-top:8px"><button class="btn grow" id="tCopy">📋 복사</button>'+(out?'<button class="btn line" id="tSave">📝 메모장에 저장</button>':'')+'</div></div>';
+    '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml tlabrow"><span id="tLab">'+(out?TRL[T.outTl||R.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+TRK[T.src]:''))+'</span><span class="vwrap">🔊 목소리 '+voiceSeg()+'</span></div><textarea class="i" id="tOut" rows="12">'+esc(T.out)+'</textarea>'+
+    '<div class="row" style="gap:6px;margin-top:8px"><button class="btn spk tSpkBtn" id="tSpeak" type="button" aria-label="소리로 듣기">🔊</button><button class="btn grow" id="tCopy">📋 복사</button>'+(out?'<button class="btn line" id="tSave">📝 메모장에 저장</button>':'')+'</div></div>';
   $('#tBack').onclick=function(){ go('resv'); };
   v.querySelectorAll('#tDir button').forEach(function(b){ b.onclick=function(){ if(R.dir===b.dataset.d) return; R.dir=b.dataset.d; trSave(); renderTrans(); saveLoc(); }; });
   v.querySelectorAll('#tLangs button').forEach(function(b){ b.onclick=function(){ if(R.tl===b.dataset.l) return; R.tl=b.dataset.l; var had=T.out&&T.input.trim(); trSave(); renderTrans(); if(had) $('#tGo').click(); }; });
@@ -357,6 +384,8 @@ function renderTrans(){
   $('#tGo').onclick=function(){ var x=$('#tIn').value.trim(), btn=this, lab=btn.textContent, tl=out?R.tl:'ko'; if(!x){ toast('번역할 글을 입력해 주세요'); return; } T.input=$('#tIn').value; trSave();
     btn.disabled=true; btn.textContent='번역 중…';
     api('tr.text',{text:x,sl:out?'ko':'auto',tl:tl}).then(function(r){ T.out=r.text||''; T.src=r.src||''; T.outTl=tl; trSave(); if(S.tab==='trans'&&R.dir===(out?'out':'in')) renderTrans(); var ob=$('#tOutBox'); if(ob) ob.scrollIntoView({behavior:'smooth',block:'nearest'}); }).catch(function(e){ btn.disabled=false; btn.textContent=lab; fail(e); }); };
+  bindVoiceSeg(v);
+  $('#tSpeak').onclick=function(){ speak($('#tOut').value, out?(T.outTl||R.tl):'ko', this); };
   $('#tCopy').onclick=function(){ var b=this; copyText($('#tOut').value).then(function(ok){ toast(ok?'복사했어요':'복사가 안 됐어요. 글을 길게 눌러 복사해 주세요'); if(ok){ b.textContent='✓ 복사됨'; setTimeout(function(){ b.textContent='📋 복사'; },1500); } }); };
   if($('#tSave')) $('#tSave').onclick=function(){ var b=this; b.disabled=true; api('memo.list').then(function(L){ L=L||[]; L.unshift({title:'',text:T.input.trim(),en:$('#tOut').value.trim(),tl:T.outTl||R.tl}); return api('memo.save',{memos:L}); }).then(function(){ toast('메모장에 저장했어요'); b.textContent='✓ 저장됨'; }).catch(function(e){ b.disabled=false; fail(e); }); };
 }
