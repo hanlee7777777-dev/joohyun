@@ -327,17 +327,24 @@ function speak(text,lang,btn){
   if(S.spkBtn===btn){ speakStop(); return; }
   speakStop(); text=String(text||'').trim(); if(!text){ toast('읽을 글이 없어요'); return; }
   var code=TTS[lang]||lang||'en-US', pre=code.slice(0,2).toLowerCase(), vs=speechSynthesis.getVoices()||[];
+  if(!vs.length && !btn._retried){ btn._retried=true; setTimeout(function(){ S.spkBtn=null; speak(text,lang,btn); },300); return; }
+  btn._retried=false;
   var vv=vs.filter(function(v){ return (v.lang||'').replace('_','-').toLowerCase()===code.toLowerCase(); });
   if(!vv.length) vv=vs.filter(function(v){ return (v.lang||'').toLowerCase().indexOf(pre)===0; });
   if(vs.length && !vv.length){ toast('이 휴대폰에는 '+(TRK[lang]||'이 언어')+' 음성이 없어요'); return; }
   var u=new SpeechSynthesisUtterance(text); u.lang=code; u.rate=lang==='ko'?1:0.92;
   if(vv.length){ var g=voiceG(), MR=/minsu|민수|jinho|진호|junho|준호|male|남성|daniel|aaron|alex|arthur|fred|gordon|rishi|tom\b|reed|rocko|eddy|ralph|albert|junior|oliver|thomas|jorge|diego|juan|carlos|pablo|otoya|hattori|li-?mu|yu-?shu|nam\b|kong|evan|nathan|nicolas|luca|xander|aleksandr/i, FR=/yuna|유나|sora|소라|suhyun|female|여성|samantha|karen|moira|tessa|victoria|allison|ava|susan|zoe|nicky|kyoko|o-?ren|tingting|ting-ting|meijia|mei-jia|sin-?ji|linh|kanya|monica|paulina|marisol|google/i;
-    var mv=vv.filter(function(v){ return MR.test(v.name)&&!/female/i.test(v.name); }), fv=vv.filter(function(v){ return !(MR.test(v.name)&&!/female/i.test(v.name)); });
-    var pool=g==='m'?mv:fv; if(!pool.length){ pool=vv; if(g==='m') toast('이 휴대폰엔 '+(TRK[lang]||'')+' 남자 목소리가 없어서 기본 목소리로 읽어요'); }
+    var AM=/-x-(iol|iom|tpd|ism|jmm|kdm|bmh|bmg|jms|eev|eed|kdz|tme|tmh|cmc|cmn|ccd)-|male/i;
+    var isM=function(v){ return (MR.test(v.name)||AM.test(v.voiceURI||'')||AM.test(v.name))&&!/female/i.test(v.name+(v.voiceURI||'')); };
+    var mv=vv.filter(isM), fv=vv.filter(function(v){ return !isM(v); });
+    var pool=g==='m'?mv:fv; if(!pool.length){ pool=vv; if(g==='m') u.pitch=0.55; }
     var pick=pool.filter(function(v){ return /premium|enhanced|고품질|siri/i.test(v.name); })[0]||(g==='f'?pool.filter(function(v){ return FR.test(v.name); })[0]:null)||pool[0]; u.voice=pick; }
   u.onend=u.onerror=function(){ if(S.spkBtn===btn) speakStop(); };
+  if(!vv.length && voiceG()==='m') u.pitch=0.55;
+  var started=false; u.onstart=function(){ started=true; };
   S.spkBtn=btn; if(btn){ btn.classList.add('on'); btn.textContent='■'; }
-  speechSynthesis.speak(u);
+  setTimeout(function(){ try{ speechSynthesis.resume(); }catch(e){} speechSynthesis.speak(u);
+    setTimeout(function(){ if(S.spkBtn===btn && !started && !speechSynthesis.speaking){ speakStop(); toast('소리가 안 나와요. 휴대폰 미디어 볼륨을 올리거나, 크롬/사파리에서 직접 열어 주세요'); } },2500); },120);
 }
 if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=function(){}; }catch(e){} }
 function micStop(){ if(S.rec){ try{ S.rec.stop(); }catch(e){} } }
@@ -345,10 +352,15 @@ function micToggle(lang,T){
   if(S.rec){ micStop(); return; }
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ toast('이 화면에선 음성 인식이 안 돼요. 입력칸을 누르고 키보드의 🎤를 써 주세요'); $('#tIn').focus(); return; }
-  var rec=new SR(), base=$('#tIn').value, finalTxt='', btn=$('#tMic'), gotAny=false;
+  var rec=new SR(), base=$('#tIn').value, btn=$('#tMic'), gotAny=false;
   if(base && !/\s$/.test(base)) base+=' ';
-  rec.lang=lang; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
-  rec.onresult=function(e){ var interim=''; for(var i=e.resultIndex;i<e.results.length;i++){ var t=e.results[i][0].transcript; if(e.results[i].isFinal) finalTxt+=t; else interim+=t; } gotAny=true; var el=$('#tIn'); if(el){ el.value=base+finalTxt+interim; T.input=el.value; } };
+  var isAnd=/android/i.test(navigator.userAgent), done='';
+  rec.lang=lang; rec.interimResults=true; rec.continuous=!isAnd; rec.maxAlternatives=1;
+  rec.onresult=function(e){ var txt='';
+    if(isAnd){ txt=e.results[e.results.length-1][0].transcript; }
+    else { for(var i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript; }
+    gotAny=true; var el=$('#tIn'); if(el){ el.value=base+done+txt; T.input=el.value; }
+    if(isAnd && e.results[e.results.length-1].isFinal){ done+=txt+' '; } };
   rec.onerror=function(e){ var m={'not-allowed':'마이크 권한이 꺼져 있어요. 설정에서 마이크를 허용해 주세요','service-not-allowed':'이 화면에선 음성 인식이 안 돼요. 키보드의 🎤를 써 주세요','no-speech':'말소리가 안 들렸어요. 다시 눌러 주세요','audio-capture':'마이크를 찾을 수 없어요','network':'인터넷 연결을 확인해 주세요'}; toast(m[e.error]||'음성 인식 오류: '+e.error); };
   rec.onend=function(){ S.rec=null; var b=$('#tMic'); if(b){ b.classList.remove('on'); b.textContent='🎤'; } trSave(); var el=$('#tIn'); if(gotAny && el && el.value.trim() && S.tab==='trans'){ T.input=el.value; trSave(); $('#tGo').click(); } };
   try{ rec.start(); }catch(e){ toast('음성 인식을 시작하지 못했어요. 키보드의 🎤를 써 주세요'); return; }
