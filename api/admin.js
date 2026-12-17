@@ -35,8 +35,8 @@ async function setUsage(q, visitId, items) {
 // ---------- 고객 등급 ----------
 const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
 // 번역. DEEPL_KEY 환경변수가 있으면 DeepL, 없으면 구글 번역(무료 공개 주소)을 사용
-const TR_LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'th', 'es', 'hy'];
-const DEEPL_TGT = { en: 'EN-US', ja: 'JA', 'zh-CN': 'ZH-HANS', 'zh-TW': 'ZH-HANT', es: 'ES', ko: 'KO' };
+const TR_LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'th', 'es', 'it', 'hy'];
+const DEEPL_TGT = { en: 'EN-US', ja: 'JA', 'zh-CN': 'ZH-HANS', 'zh-TW': 'ZH-HANT', es: 'ES', it: 'IT', ko: 'KO' };
 function fixBrand(t) { return String(t || '').replace(/Jay\s?Joo-?hyu?e?n|J\s?Joohyun|JJoohyun|Jejuhyun|Je-?ju-?hyeon/gi, 'J.JOOHYUN'); }
 async function translate(text, sl, tl) {
   sl = TR_LANGS.indexOf(sl) >= 0 ? sl : 'auto'; tl = TR_LANGS.indexOf(tl) >= 0 ? tl : 'en';
