@@ -319,10 +319,10 @@ function memoDrag(e,h){
     var changed=order.some(function(v,k){ return v!==k; }); if(changed){ var L=order.map(function(k){ return S.memos[k]; }); S.memos=L; api('memo.save',{memos:L}).then(function(){ toast('순서를 바꿨어요'); renderMemo(); }).catch(fail); } }
   document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
 }
-var TRL={en:'English',ja:'日本語',"zh-CN":'中文(简体)',"zh-TW":'中文(繁體)',vi:'Tiếng Việt',th:'ภาษาไทย',es:'Español',it:'Italiano',hy:'Հայերեն',ko:'한국어'};
-var TRK={en:'영어',ja:'일본어',"zh-CN":'중국어(간체)',"zh-TW":'중국어(번체)',vi:'베트남어',th:'태국어',es:'스페인어',it:'이탈리아어',hy:'아르메니아어',ko:'한국어'};
-var SPK={en:'en-US',ja:'ja-JP',"zh-CN":'zh-CN',"zh-TW":'zh-TW',vi:'vi-VN',th:'th-TH',es:'es-ES',it:'it-IT',hy:'hy-AM'};
-var TTS={ko:'ko-KR',en:'en-US',ja:'ja-JP',"zh-CN":'zh-CN',"zh-TW":'zh-TW',vi:'vi-VN',th:'th-TH',es:'es-ES',it:'it-IT',hy:'hy-AM'};
+var TRL={en:'English',ja:'日本語',"zh-CN":'中文(简体)',"zh-TW":'中文(繁體)',vi:'Tiếng Việt',th:'ภาษาไทย',es:'Español (España)',"es-MX":'Español (México)',it:'Italiano',hy:'Հայերեն',ko:'한국어'};
+var TRK={en:'영어',ja:'일본어',"zh-CN":'중국어(간체)',"zh-TW":'중국어(번체)',vi:'베트남어',th:'태국어',es:'스페인어(스페인)',"es-MX":'스페인어(멕시코)',it:'이탈리아어',hy:'아르메니아어',ko:'한국어'};
+var SPK={en:'en-US',ja:'ja-JP',"zh-CN":'zh-CN',"zh-TW":'zh-TW',vi:'vi-VN',th:'th-TH',es:'es-ES',"es-MX":'es-MX',it:'it-IT',hy:'hy-AM'};
+var TTS={ko:'ko-KR',en:'en-US',ja:'ja-JP',"zh-CN":'zh-CN',"zh-TW":'zh-TW',vi:'vi-VN',th:'th-TH',es:'es-ES',"es-MX":'es-MX',it:'it-IT',hy:'hy-AM'};
 function voiceG(){ try{ return localStorage.getItem('jhAdmVoice')==='m'?'m':'f'; }catch(e){ return 'f'; } }
 function voiceSeg(){ var g=voiceG(); return '<span class="vseg" role="group" aria-label="목소리"><button type="button" data-vg="f" class="'+(g==='f'?'on':'')+'">여</button><button type="button" data-vg="m" class="'+(g==='m'?'on':'')+'">남</button></span>'; }
 function bindVoiceSeg(root){ root.querySelectorAll('.vseg button').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('jhAdmVoice',b.dataset.vg); }catch(e){} speakStop(); document.querySelectorAll('.vseg button').forEach(function(x){ x.classList.toggle('on',x.dataset.vg===b.dataset.vg); }); toast(b.dataset.vg==='m'?'남자 목소리로 읽어요':'여자 목소리로 읽어요'); }; }); }
@@ -384,10 +384,10 @@ function renderTrans(){
   var v=$('#view');
   v.innerHTML='<button class="btn sm gray" id="tBack" style="margin-bottom:10px">‹ 예약</button>'+
     '<div class="seg" id="tDir" style="margin-bottom:10px"><button data-d="out" class="'+(out?'on':'')+'">한국어 → 외국어</button><button data-d="in" class="'+(out?'':'on')+'">외국어 → 한국어</button></div>'+
-    (out?'<div class="tlangs" id="tLangs">'+['en','ja','zh-CN','zh-TW','vi','th','es','it','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.tl===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>':'<p class="muted" style="margin:0 2px 6px">메시지를 붙여넣으면 언어를 자동으로 알아내요. 🎤 음성은 손님 언어를 먼저 골라 주세요.</p><div class="tlangs" id="tSpk">'+['en','ja','zh-CN','zh-TW','vi','th','es','it','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.inLang===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>')+
+    (out?'<div class="tlangs" id="tLangs">'+['en','ja','zh-CN','zh-TW','vi','th','es','es-MX','it','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.tl===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>':'<p class="muted" style="margin:0 2px 6px">메시지를 붙여넣으면 언어를 자동으로 알아내요. 🎤 음성은 손님 언어를 먼저 골라 주세요.</p><div class="tlangs" id="tSpk">'+['en','ja','zh-CN','zh-TW','vi','th','es','es-MX','it','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.inLang===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>')+
     '<div class="card" style="padding:12px"><textarea class="i" id="tIn" rows="12" placeholder="'+(out?'한국어로 입력하세요':'외국어 메시지를 붙여넣으세요')+'">'+esc(T.input)+'</textarea>'+
     '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm gray" id="tClr">지우기</button><button class="btn sm micBtn" id="tMic" type="button" aria-label="음성으로 입력">🎤</button>'+(out?'':'<button class="btn sm gray" id="tPaste">붙여넣기</button>')+'<button class="btn grow" id="tGo">'+(out?TRK[R.tl]+'로 번역':'한국어로 번역')+'</button></div></div>'+
-    '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml tlabrow"><span id="tLab">'+(out?TRL[T.outTl||R.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+TRK[T.src]:''))+'</span><span class="vwrap">🔊 목소리 '+voiceSeg()+'</span></div><textarea class="i" id="tOut" rows="12">'+esc(T.out)+'</textarea>'+
+    '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml tlabrow"><span id="tLab">'+(out?TRL[T.outTl||R.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+(T.src==='es'?'스페인어':TRK[T.src]):''))+'</span><span class="vwrap">🔊 목소리 '+voiceSeg()+'</span></div><textarea class="i" id="tOut" rows="12">'+esc(T.out)+'</textarea>'+
     '<div class="row" style="gap:6px;margin-top:8px"><button class="btn spk tSpkBtn" id="tSpeak" type="button" aria-label="소리로 듣기">🔊</button><button class="btn grow" id="tCopy">📋 복사</button>'+(out?'<button class="btn line" id="tSave">📝 메모장에 저장</button>':'')+'</div></div>';
   $('#tBack').onclick=function(){ go('resv'); };
   v.querySelectorAll('#tDir button').forEach(function(b){ b.onclick=function(){ if(R.dir===b.dataset.d) return; R.dir=b.dataset.d; trSave(); renderTrans(); saveLoc(); }; });
@@ -705,7 +705,7 @@ function renderStats(){
 }
 var PGN={'/':'홈','/index':'홈','/slim-braid':'1mm 슬림 땋기','/color-point':'컬러 포인트','/black-color-cut':'블랙 컬러 컷','/restoration':'붙임머리 복원','/retouch':'리터치','/price':'가격','/review':'후기','/gallery':'갤러리','/care':'관리법','/course':'교육','/suggestion':'제안'};
 var CTN={KR:'한국',US:'미국',JP:'일본',CN:'중국',TW:'대만',HK:'홍콩',VN:'베트남',TH:'태국',ES:'스페인',AM:'아르메니아',IT:'이탈리아',GB:'영국',CA:'캐나다',AU:'호주',SG:'싱가포르',PH:'필리핀',MY:'말레이시아',ID:'인도네시아',FR:'프랑스',DE:'독일',RU:'러시아',MX:'멕시코','?':'알 수 없음'};
-function pageName(p){ var m=p.match(/^\/(en|ja|zh-tw|zh|vi|th|es|hy)(\/.*|$)/i), lang=m?m[1]:'', rest=m?(m[2]||'/'):p; var n=PGN[rest.replace(/\/$/,'')||'/']||PGN[rest]||rest; return n+(lang?' ('+(TRK[lang==='zh-tw'?'zh-TW':(lang==='zh'?'zh-CN':lang)]||lang)+')':''); }
+function pageName(p){ var m=p.match(/^\/(en|ja|zh-tw|zh|vi|th|es|hy)(\/.*|$)/i), lang=m?m[1]:'', rest=m?(m[2]||'/'):p; var n=PGN[rest.replace(/\/$/,'')||'/']||PGN[rest]||rest; return n+(lang?' ('+(lang==='es'?'스페인어':TRK[lang==='zh-tw'?'zh-TW':(lang==='zh'?'zh-CN':lang)]||lang)+')':''); }
 function renderVisitsPage(){
   var v=$('#view'), t=todayStr(), y=t.slice(0,4), m=t.slice(5,7), mStart=y+'-'+m+'-01', next=new Date(Date.UTC(+y,+m,1)).toISOString().slice(0,10), pm=new Date(Date.UTC(+y,+m-2,1)).toISOString().slice(0,10);
   var P={ today:[t,addDays(t,1),'오늘'], week:[weekStart(t),addDays(weekStart(t),7),'이번 주'], month:[mStart,next,'이번 달'], last:[pm,mStart,'지난 달'], year:[y+'-01-01',(+y+1)+'-01-01','올해'] };
@@ -736,7 +736,7 @@ function renderVisits(from,to){
     h+=hb('처음 들어온 페이지',d.entries||[],function(r){ return pageName(r.path); });
     if(d.flows&&d.flows.length) h+='<div class="card"><div class="sec-h"><h3>페이지 이동 경로</h3></div><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">어느 페이지를 보다가 어디로 넘어갔는지</p>'+d.flows.map(function(r){ return '<div class="flow"><span>'+esc(pageName(r.prev))+'</span><span class="fa">→</span><span><b>'+esc(pageName(r.path))+'</b></span><span class="fn">'+r.n+'</span></div>'; }).join('')+'</div>';
     h+=hb('방문 국가',d.countries,function(r){ return (CTN[r.k]||r.k); });
-    h+=hb('언어별 조회',d.langs,function(r){ return TRK[r.k==='zh'?'zh-CN':r.k]||r.k; });
+    h+=hb('언어별 조회',d.langs,function(r){ return r.k==='es'?'스페인어':(TRK[r.k==='zh'?'zh-CN':r.k]||r.k); });
     $('#vBody').innerHTML=h;
   }).catch(function(e){ if($('#vBody')) $('#vBody').innerHTML='<div class="card empty">방문자: '+esc(e.message)+'</div>'; });
 }
