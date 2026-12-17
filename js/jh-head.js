@@ -108,9 +108,60 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); } else { visAt=Date.now(); } });
  window.addEventListener('pagehide',function(){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); });
  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href],[onclick*="jhSendInquiry"]'); if(!a)return; var k='', h=a.getAttribute('href')||'', oc=a.getAttribute('onclick')||'';
-   var f=oc.match(/jhSendInquiry\(this,\s*'(\w+)'/); if(f) k='form_'+f[1];
+   var f=oc.match(/jhSendInquiry\(this,\s*'(\w+)'/); if(f){ if(window.jhInqNeedsGuide&&jhInqNeedsGuide(a,f[1])) return; k='form_'+f[1]; }
    else if(/pf\.kakao\.com|kakao\.com\/_/.test(h)) k='kakao'; else if(/line\.me/.test(h)) k='line'; else if(/^tel:/.test(h)) k='tel'; else if(/^sms:/.test(h)) k='sms';
    else if(/ig\.me/.test(h)) k='dm'; else if(/instagram\.com/.test(h)) k='insta'; else if(/place\.naver|map\.naver|naver\.me/.test(h)) k='place'; else if(/blog\.naver/.test(h)) k='blog';
    if(k) post({t:'click',k:k,p:location.pathname,l:l,sid:sid}); },true);
+ window.jhTrackClick=function(k){ post({t:'click',k:k,p:location.pathname,l:l,sid:sid}); };
  if(document.readyState==='complete')setTimeout(pv,300); else window.addEventListener('load',function(){ setTimeout(pv,300); });
+}catch(e){}})();
+/* 문의 양식 미작성 + '바로 상담하기' 미체크 상태에서 채팅 버튼을 누르면 안내 팝업 */
+(function(){try{
+ var CHAT={kakao:1,line:1,sms:1,instagram:1};
+ var ROLES=['name','phone','date','time','length','volume','color','desiredLength','style','note','route'];
+ var M={
+  ko:['문의 방법을 먼저 선택해 주세요','“문의 양식 작성없이 바로 상담하기”에 체크하거나, 문의 양식을 작성한 뒤 버튼을 눌러주세요.','☑ 바로 상담하기로 진행','✍ 문의 양식 작성하기'],
+  en:['Please choose how to inquire first','Check “Consult directly without filling out the form,” or fill out the inquiry form and then tap the button.','☑ Continue with quick consultation','✍ Fill out the form'],
+  ja:['まずお問い合わせ方法をお選びください','「フォームを入力せずにすぐ相談する」にチェックするか、お問い合わせフォームを入力してからボタンを押してください。','☑ すぐ相談するで進む','✍ フォームを入力する'],
+  zh:['请先选择咨询方式','请勾选“不填写表单直接咨询”，或填写咨询表单后再点击按钮。','☑ 直接咨询','✍ 填写咨询表单'],
+  'zh-TW':['請先選擇諮詢方式','請勾選「不填寫表單直接諮詢」，或填寫諮詢表單後再點擊按鈕。','☑ 直接諮詢','✍ 填寫諮詢表單'],
+  vi:['Vui lòng chọn cách liên hệ trước','Hãy tích vào “Tư vấn ngay không cần điền mẫu”, hoặc điền mẫu liên hệ rồi nhấn nút.','☑ Tiếp tục tư vấn ngay','✍ Điền mẫu liên hệ'],
+  th:['กรุณาเลือกวิธีสอบถามก่อน','ติ๊ก “ปรึกษาทันทีโดยไม่ต้องกรอกแบบฟอร์ม” หรือกรอกแบบฟอร์มแล้วกดปุ่ม','☑ ปรึกษาทันที','✍ กรอกแบบฟอร์ม'],
+  es:['Primero elige cómo consultar','Marca “Consultar directamente sin llenar el formulario”, o llena el formulario y luego toca el botón.','☑ Seguir con consulta rápida','✍ Llenar el formulario'],
+  hy:['Նախ ընտրեք հարցման եղանակը','Նշեք «Խորհրդակցել առանց ձևաթուղթը լրացնելու» կամ լրացրեք ձևաթուղթը և սեղմեք կոճակը։','☑ Շարունակել արագ խորհրդատվությամբ','✍ Լրացնել ձևաթուղթը']};
+ function lang(){ var l=document.documentElement.getAttribute('data-jhlang')||document.documentElement.lang||'ko'; return M[l]?l:(M[l.slice(0,2)]?l.slice(0,2):'ko'); }
+ function isEmpty(panel){
+  var q=panel.querySelector('[data-role="quickConsult"]'); if(!q||q.checked||q.style.display==='none') return false;
+  var dl=panel.querySelector('[data-role="dateLater"]'), nn=panel.querySelector('[data-role="noteNone"]');
+  if((dl&&dl.checked)||(nn&&nn.checked)) return false;
+  for(var i=0;i<ROLES.length;i++){ var el=panel.querySelector('[data-role="'+ROLES[i]+'"]'); if(el&&String(el.value||'').trim()) return false; }
+  return true; }
+ window.jhInqNeedsGuide=function(btn,type){ if(!CHAT[type]) return false; var p=btn&&btn.closest&&btn.closest('.jhInqFormPanel'); return !!(p&&isEmpty(p)); };
+ function css(){ if(document.getElementById('jhInqGuideCss')) return; var s=document.createElement('style'); s.id='jhInqGuideCss';
+  s.textContent='#jhInqGuide{position:fixed;inset:0;z-index:99999;background:rgba(30,10,20,.45);display:flex;align-items:center;justify-content:center;padding:22px}'+
+  '#jhInqGuide .gBox{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:24px 20px 18px;box-shadow:0 14px 40px rgba(0,0,0,.25);text-align:center;animation:jhGIn .18s ease-out}'+
+  '#jhInqGuide .gIc{font-size:34px;line-height:1;margin-bottom:8px}#jhInqGuide .gT{font-size:18px;font-weight:900;color:#c2185b;margin-bottom:8px;word-break:keep-all}'+
+  '#jhInqGuide .gD{font-size:15px;color:#4a4a55;line-height:1.55;margin-bottom:16px;word-break:keep-all}'+
+  '#jhInqGuide button{display:block;width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:800;margin-top:8px;cursor:pointer}'+
+  '#jhInqGuide .gQ{background:#ec4899;color:#fff;border:1px solid #d63384;box-shadow:0 4px 10px rgba(236,72,153,.3)}#jhInqGuide .gF{background:#fff;color:#c2185b;border:1px solid #f48fb1}'+
+  '@keyframes jhGIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}'+
+  '.jhQcPulse{animation:jhQcP 1s ease-in-out 3;border-radius:10px}@keyframes jhQcP{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,0)}50%{box-shadow:0 0 0 6px rgba(236,72,153,.35);background:#fff0f6}}';
+  document.head.appendChild(s); }
+ function close(){ var g=document.getElementById('jhInqGuide'); if(g) g.remove(); }
+ function show(btn,type,orig){
+  css(); close(); var t=M[lang()], panel=btn.closest('.jhInqFormPanel');
+  var g=document.createElement('div'); g.id='jhInqGuide';
+  g.innerHTML='<div class="gBox" role="dialog" aria-modal="true"><div class="gIc">💬</div><div class="gT"></div><div class="gD"></div><button type="button" class="gQ"></button><button type="button" class="gF"></button></div>';
+  g.querySelector('.gT').textContent=t[0]; g.querySelector('.gD').textContent=t[1]; g.querySelector('.gQ').textContent=t[2]; g.querySelector('.gF').textContent=t[3];
+  g.addEventListener('click',function(e){ if(e.target===g) close(); });
+  g.querySelector('.gQ').onclick=function(){ close(); var q=panel.querySelector('[data-role="quickConsult"]'); if(q){ q.checked=true; if(window.jhToggleQuickConsult) jhToggleQuickConsult(q); }
+   try{ window.jhTrackClick&&jhTrackClick('form_'+type); }catch(e){} orig.call(window,btn,type); };
+  g.querySelector('.gF').onclick=function(){ close(); var n=panel.querySelector('[data-role="name"]'); var lb=panel.querySelector('[data-role="quickConsult"]'); lb=lb&&(lb.closest('label')||lb.parentNode);
+   if(lb){ lb.classList.remove('jhQcPulse'); void lb.offsetWidth; lb.classList.add('jhQcPulse'); }
+   if(n){ var y=n.getBoundingClientRect().top+window.scrollY-200; window.scrollTo({top:y,behavior:'smooth'}); setTimeout(function(){ try{n.focus({preventScroll:true});}catch(e){} },450); } };
+  document.body.appendChild(g); }
+ function wrap(){ var o=window.jhSendInquiry; if(typeof o!=='function'||o.__jhG) return;
+  var w=function(btn,type){ if(window.jhInqNeedsGuide(btn,type)) return show(btn,type,o); return o.apply(this,arguments); }; w.__jhG=1; window.jhSendInquiry=w; }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrap); else wrap();
+ window.addEventListener('load',wrap);
 }catch(e){}})();
