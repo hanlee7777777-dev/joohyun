@@ -35,8 +35,8 @@ async function setUsage(q, visitId, items) {
 // ---------- 고객 등급 ----------
 const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
 // 번역. DEEPL_KEY 환경변수가 있으면 DeepL, 없으면 구글 번역(무료 공개 주소)을 사용
-const TR_LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'th', 'es', 'it', 'hy'];
-const DEEPL_TGT = { en: 'EN-US', ja: 'JA', 'zh-CN': 'ZH-HANS', 'zh-TW': 'ZH-HANT', es: 'ES', it: 'IT', ko: 'KO' };
+const TR_LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'th', 'es', 'es-MX', 'it', 'hy'];
+const DEEPL_TGT = { en: 'EN-US', ja: 'JA', 'zh-CN': 'ZH-HANS', 'zh-TW': 'ZH-HANT', es: 'ES', 'es-MX': 'ES-419', it: 'IT', ko: 'KO' };
 function fixBrand(t) { return String(t || '').replace(/Jay\s?Joo-?hyu?e?n|J\s?Joohyun|JJoohyun|Jejuhyun|Je-?ju-?hyeon/gi, 'J.JOOHYUN'); }
 async function translate(text, sl, tl) {
   sl = TR_LANGS.indexOf(sl) >= 0 ? sl : 'auto'; tl = TR_LANGS.indexOf(tl) >= 0 ? tl : 'en';
@@ -54,7 +54,7 @@ async function translate(text, sl, tl) {
       const j = await r.json(); const t = j.translations && j.translations[0] || {};
       return { text: fixBrand((t.text || '').trim()), src: String(t.detected_source_language || sl).toLowerCase() };
     }
-    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + encodeURIComponent(sl) + '&tl=' + encodeURIComponent(tl) + '&dt=t', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(src) });
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + encodeURIComponent(sl === 'es-MX' ? 'es' : sl) + '&tl=' + encodeURIComponent(tl === 'es-MX' ? 'es' : tl) + '&dt=t', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'q=' + encodeURIComponent(src) });
     if (!r.ok) throw new Error('번역 실패 (' + r.status + ')');
     const j = await r.json();
     const out = (Array.isArray(j && j[0]) ? j[0].map(x => (x && x[0]) || '').join('') : '').trim();
