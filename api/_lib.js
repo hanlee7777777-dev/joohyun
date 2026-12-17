@@ -77,6 +77,12 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS pageviews (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), day DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Seoul')::date, path TEXT NOT NULL, lang TEXT, ref TEXT, country TEXT, mobile BOOLEAN, uniq BOOLEAN NOT NULL DEFAULT false)`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day)`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS prev TEXT`);
+  await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS vid TEXT`);
+  await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS sid TEXT`);
+  await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS dur_ms INTEGER`);
+  await q(`CREATE INDEX IF NOT EXISTS pageviews_vid ON pageviews(vid)`);
+  await q(`CREATE TABLE IF NOT EXISTS page_clicks (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), day DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Seoul')::date, path TEXT, kind TEXT NOT NULL, lang TEXT, sid TEXT)`);
+  await q(`CREATE INDEX IF NOT EXISTS page_clicks_day ON page_clicks(day)`);
   await q(`CREATE TABLE IF NOT EXISTS push_subs (id SERIAL PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ`);
   await q(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS grade_manual TEXT`);

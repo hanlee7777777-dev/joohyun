@@ -33,6 +33,19 @@ module.exports = async (req, res) => {
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
     if (!b || typeof b !== 'object') b = {};
+    const idv = v => /^[a-z0-9]{6,24}$/.test(String(v || '')) ? String(v) : null;
+    if (b.t === 'dur') {
+      const vid = idv(b.vid), ms = Math.max(0, Math.min(3600000, parseInt(b.ms, 10) || 0));
+      if (vid && ms) { if (!ready) { await ensureTables(); ready = true; } const q = await db(); await q(`UPDATE pageviews SET dur_ms = GREATEST(COALESCE(dur_ms,0), $2) WHERE vid = $1 AND ts > now() - interval '1 day'`, [vid, ms]); }
+      res.statusCode = 204; return res.end();
+    }
+    if (b.t === 'click') {
+      const KINDS = ['kakao', 'line', 'tel', 'sms', 'dm', 'insta', 'place', 'blog', 'form_kakao', 'form_line', 'form_sms'];
+      const kind = KINDS.indexOf(String(b.k)) >= 0 ? String(b.k) : null;
+      let cp = String(b.p || '/').split('?')[0].slice(0, 120).replace(/\.html$/, '').replace(/\/index$/, '/');
+      if (kind && cp.startsWith('/') && !cp.startsWith('/admin')) { if (!ready) { await ensureTables(); ready = true; } const q = await db(); await q(`INSERT INTO page_clicks(path, kind, lang, sid) VALUES($1,$2,$3,$4)`, [cp, kind, LANGS.indexOf(String(b.l || '')) >= 0 ? String(b.l) : 'ko', idv(b.sid)]); }
+      res.statusCode = 204; return res.end();
+    }
     let path = String(b.p || '/').split('?')[0].split('#')[0].slice(0, 120) || '/';
     if (!path.startsWith('/') || path.startsWith('/admin') || path.startsWith('/api')) { res.statusCode = 204; return res.end(); }
     path = path.replace(/\.html$/, '').replace(/\/index$/, '/');
@@ -45,7 +58,7 @@ module.exports = async (req, res) => {
     const mobile = /mobile|android|iphone|ipad/i.test(ua);
     if (!ready) { await ensureTables(); ready = true; }
     const q = await db();
-    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq, prev) VALUES($1,$2,$3,$4,$5,$6,$7)`, [path, lang, ref, country, mobile, !!b.u, prev]);
+    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq, prev, vid, sid) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [path, lang, ref, country, mobile, !!b.u, prev, idv(b.vid), idv(b.sid)]);
   } catch (e) { /* 방문 기록 실패는 무시 */ }
   res.statusCode = 204; res.end();
 };
