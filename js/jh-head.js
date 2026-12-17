@@ -142,7 +142,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   '#jhInqGuide .gBox{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:24px 20px 18px;box-shadow:0 14px 40px rgba(0,0,0,.25);text-align:center;animation:jhGIn .18s ease-out}'+
   '#jhInqGuide .gIc{font-size:34px;line-height:1;margin-bottom:8px}#jhInqGuide .gT{font-size:18px;font-weight:900;color:#c2185b;margin-bottom:8px;word-break:keep-all}'+
   '#jhInqGuide .gD{font-size:15px;color:#4a4a55;line-height:1.55;margin-bottom:16px;word-break:keep-all}'+
-  '#jhInqGuide button{display:block;width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:800;margin-top:8px;cursor:pointer}'+
+  '#jhInqGuide .gBox{position:relative}#jhInqGuide .gX{position:absolute;top:10px;right:10px;width:34px!important;height:34px;padding:0!important;margin:0!important;border:0;border-radius:50%!important;background:#f5f0f3;color:#8a7a84;font-size:17px!important;font-weight:700;line-height:34px;text-align:center;box-shadow:none}#jhInqGuide button.gQ,#jhInqGuide button.gF{display:block;width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:800;margin-top:8px;cursor:pointer}'+
   '#jhInqGuide .gQ{background:#ec4899;color:#fff;border:1px solid #d63384;box-shadow:0 4px 10px rgba(236,72,153,.3)}#jhInqGuide .gF{background:#fff;color:#c2185b;border:1px solid #f48fb1}'+
   '@keyframes jhGIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}'+
   '.jhQcPulse{animation:jhQcP 1s ease-in-out 3;border-radius:10px}@keyframes jhQcP{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,0)}50%{box-shadow:0 0 0 6px rgba(236,72,153,.35);background:#fff0f6}}';
@@ -151,9 +151,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function show(btn,type,orig){
   css(); close(); var t=M[lang()], panel=btn.closest('.jhInqFormPanel');
   var g=document.createElement('div'); g.id='jhInqGuide';
-  g.innerHTML='<div class="gBox" role="dialog" aria-modal="true"><div class="gIc">💬</div><div class="gT"></div><div class="gD"></div><button type="button" class="gQ"></button><button type="button" class="gF"></button></div>';
+  g.innerHTML='<div class="gBox" role="dialog" aria-modal="true"><button type="button" class="gX" aria-label="close">✕</button><div class="gIc">💬</div><div class="gT"></div><div class="gD"></div><button type="button" class="gQ"></button><button type="button" class="gF"></button></div>';
   g.querySelector('.gT').textContent=t[0]; g.querySelector('.gD').textContent=t[1]; g.querySelector('.gQ').textContent=t[2]; g.querySelector('.gF').textContent=t[3];
-  g.addEventListener('click',function(e){ if(e.target===g) close(); });
+  g.addEventListener('click',function(e){ if(e.target===g) close(); }); g.querySelector('.gX').onclick=close;
   g.querySelector('.gQ').onclick=function(){ close(); var q=panel.querySelector('[data-role="quickConsult"]'); if(q){ q.checked=true; if(window.jhToggleQuickConsult) jhToggleQuickConsult(q); }
    try{ window.jhTrackClick&&jhTrackClick('form_'+type); }catch(e){} orig.call(window,btn,type); };
   g.querySelector('.gF').onclick=function(){ close(); var n=panel.querySelector('[data-role="name"]'); var lb=panel.querySelector('[data-role="quickConsult"]'); lb=lb&&(lb.closest('label')||lb.parentNode);
