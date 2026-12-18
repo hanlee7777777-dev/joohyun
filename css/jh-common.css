@@ -109,3 +109,4 @@ main.wrap{overflow-wrap:anywhere}
 #jhLb .jhLbUp{top:calc(env(safe-area-inset-top,0px) + 12px)}
 #jhLb .jhLbDown{bottom:calc(env(safe-area-inset-bottom,0px) + 46px)}
 #jhLb .jhLbUp span,#jhLb .jhLbDown span{display:inline-block;transform:rotate(90deg)}
+.jhVidCap6{top:64.2%;left:35%;right:1%;font-size:3.6cqw;font-weight:500;line-height:1.35;white-space:normal;}
