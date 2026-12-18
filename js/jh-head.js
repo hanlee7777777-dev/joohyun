@@ -173,3 +173,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrap); else wrap();
  window.addEventListener('load',wrap);
 }catch(e){}})();
+/* 영상 위 글자를 정해진 시간(data-t0초)부터만 보이기 */
+(function(){try{document.addEventListener('timeupdate',function(e){var v=e.target;if(!v||v.tagName!=='VIDEO'||!v.parentNode)return;var c=v.parentNode.querySelectorAll('[data-t0]');for(var i=0;i<c.length;i++){var on=v.currentTime>=parseFloat(c[i].getAttribute('data-t0'));if(on!==c[i].classList.contains('jhOn'))c[i].classList.toggle('jhOn',on);}},true);}catch(e){}})();
