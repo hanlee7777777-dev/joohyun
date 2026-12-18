@@ -102,4 +102,4 @@ main.wrap{overflow-wrap:anywhere}
 .bottom .bLine.jhDm,.subFoot3 .sLine.jhDm{background:linear-gradient(45deg,#f9a825,#e91e63 45%,#9c27b0)!important;color:#fff!important;border:1px solid rgba(0,0,0,.2)!important}
 .bottom .bLine.jhDm .jhBtnLineIcon,.subFoot3 .sLine.jhDm .jhBtnLineIcon{background:#fff!important}
 /* 사진·영상 보기 닫기 버튼: 오른쪽 아래 (예전 영상 크게보기 위치) */
-#jhLb .jhLbClose{top:auto!important;right:30px!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px)!important;background:rgba(0,0,0,.45)!important}
+#jhLb .jhLbClose{top:auto!important;right:16px!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 94px)!important;background:rgba(0,0,0,.45)!important}
