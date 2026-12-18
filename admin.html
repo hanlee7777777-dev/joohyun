@@ -108,7 +108,7 @@ textarea.i{min-height:80px;resize:vertical}
 .bars{display:flex;align-items:flex-end;gap:3px;height:140px;padding:6px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
 .bars .b{flex:1;min-width:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .bars .b i{display:block;width:100%;background:linear-gradient(180deg,#f48fb1,#c2185b);border-radius:4px 4px 0 0;min-height:2px}
-.bars .b span{font-size:10px;color:var(--mu);margin-top:3px;white-space:nowrap}
+.bars .b em.bv{font-style:normal;font-size:10.5px;font-weight:800;color:#c2185b;line-height:1;margin-bottom:2px;white-space:nowrap}.bars .b span{font-size:10px;color:var(--mu);margin-top:3px;white-space:nowrap;height:12px;line-height:12px;flex:0 0 12px}
 .hbar{margin:8px 0}
 .hbar .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
 .hbar .track{height:9px;background:#f6e6ed;border-radius:6px;overflow:hidden}
@@ -803,7 +803,7 @@ function renderVisits(from,to){
     if(!d.views){ $('#vBody').innerHTML=h+'<div class="card empty">아직 이 기간 방문 기록이 없어요<br><span class="muted">기록은 이 기능을 올린 날부터 쌓여요. 관리자로 로그인한 기기의 방문은 세지 않아요</span></div>'; return; }
     var map={}; d.days.forEach(function(x){ map[x.day]=x; }); var pts=[], n=0; for(var x=from;x<to&&n<400;x=addDays(x,1),n++) pts.push(x);
     if(pts.length>1&&pts.length<=62){ var mx=Math.max.apply(null,pts.map(function(p){ return map[p]?map[p].visitors:0; }).concat([1])), many=pts.length>15;
-      h+='<div class="card"><div class="sec-h"><h3>일별 방문자</h3></div><div class="bars">'+pts.map(function(p){ var v=map[p]?map[p].visitors:0, dd=+p.slice(8); return '<div class="b" title="'+v+'명"><i style="height:'+Math.round(v/mx*100)+'%"></i><span>'+((!many||dd===1||dd%5===0)?dd:'')+'</span></div>'; }).join('')+'</div></div>'; }
+      h+='<div class="card"><div class="sec-h"><h3>일별 방문자</h3></div><div class="bars">'+pts.map(function(p){ var v=map[p]?map[p].visitors:0, dd=+p.slice(8); return '<div class="b" title="'+v+'명">'+(v?'<em class="bv">'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*82)+'%"></i><span>'+((!many||dd===1||dd%5===0)?dd:'')+'</span></div>'; }).join('')+'</div></div>'; }
     function hb(title,rows,nameOf){ if(!rows.length) return ''; var tot=rows.reduce(function(a,r){ return a+r.n; },0)||1, m2=Math.max.apply(null,rows.map(function(r){return r.n;}).concat([1])); return '<div class="card"><div class="sec-h"><h3>'+title+'</h3></div>'+rows.map(function(r){ return '<div class="hbar"><div class="top"><span>'+esc(nameOf(r))+'</span><span style="white-space:nowrap"><b>'+r.n+'</b> <span class="muted">'+Math.round(r.n/tot*100)+'%</span></span></div><div class="track"><i style="width:'+Math.max(2,Math.round(r.n/m2*100))+'%"></i></div></div>'; }).join('')+'</div>'; }
     h+=hb('유입 경로',d.refs,function(r){ return r.k; });
     if(d.pages.length){ var pm=Math.max.apply(null,d.pages.map(function(r){return r.n;}).concat([1]));
