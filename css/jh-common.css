@@ -103,3 +103,4 @@ main.wrap{overflow-wrap:anywhere}
 .bottom .bLine.jhDm .jhBtnLineIcon,.subFoot3 .sLine.jhDm .jhBtnLineIcon{background:#fff!important}
 /* 사진·영상 보기 닫기 버튼: 오른쪽 아래 (예전 영상 크게보기 위치) */
 #jhLb .jhLbClose{top:auto!important;right:16px!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 94px)!important;background:rgba(0,0,0,.45)!important}
+.jhGgOv.jhGgOvV{top:34.5%;z-index:2}
