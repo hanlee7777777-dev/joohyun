@@ -102,5 +102,10 @@ main.wrap{overflow-wrap:anywhere}
 .bottom .bLine.jhDm,.subFoot3 .sLine.jhDm{background:linear-gradient(45deg,#f9a825,#e91e63 45%,#9c27b0)!important;color:#fff!important;border:1px solid rgba(0,0,0,.2)!important}
 .bottom .bLine.jhDm .jhBtnLineIcon,.subFoot3 .sLine.jhDm .jhBtnLineIcon{background:#fff!important}
 /* 사진·영상 보기 닫기 버튼: 오른쪽 아래 (예전 영상 크게보기 위치) */
-#jhLb .jhLbClose{top:auto!important;right:16px!important;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 94px)!important;background:rgba(0,0,0,.45)!important}
+#jhLb .jhLbClose{top:auto!important;left:auto!important;right:max(14px,calc((100vw - 650px) / 2 + 14px))!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;width:46px!important;height:46px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.7)!important;background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#ec4899!important;box-shadow:0 4px 14px rgba(194,24,91,.18)!important;font-size:22px!important;font-weight:700!important;line-height:46px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}
 .jhGgOv.jhGgOvV{top:34.5%;z-index:2}
+/* 사진·영상 보기 위아래 넘김 표시 */
+#jhLb .jhLbUp,#jhLb .jhLbDown{left:50%;margin-left:-22px}
+#jhLb .jhLbUp{top:calc(env(safe-area-inset-top,0px) + 12px)}
+#jhLb .jhLbDown{bottom:calc(env(safe-area-inset-bottom,0px) + 46px)}
+#jhLb .jhLbUp span,#jhLb .jhLbDown span{display:inline-block;transform:rotate(90deg)}
