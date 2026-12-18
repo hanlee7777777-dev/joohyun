@@ -108,7 +108,7 @@ textarea.i{min-height:80px;resize:vertical}
 .bars{display:flex;align-items:flex-end;gap:3px;height:140px;padding:6px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
 .bars .b{flex:1;min-width:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .bars .b i{display:block;width:100%;background:linear-gradient(180deg,#f48fb1,#c2185b);border-radius:4px 4px 0 0;min-height:2px}
-.vbarsC .b{cursor:pointer}.vbarsC .b:active i{filter:brightness(1.15)}.vday{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0 8px}.vday b{font-size:16px;color:#c2185b}.vday button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;font-weight:700;color:#6b5a64}.vday button:disabled{opacity:.35}.bars .b em.bv{font-style:normal;font-size:10.5px;font-weight:800;color:#c2185b;line-height:1;margin-bottom:2px;white-space:nowrap}.bars .b span{font-size:10px;color:var(--mu);margin-top:3px;white-space:nowrap;height:12px;line-height:12px;flex:0 0 12px}
+.sec-title.vst{display:flex;align-items:center;justify-content:space-between;gap:8px}.vdBtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;color:#c2185b;white-space:nowrap}.vdRow{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;text-align:left}.vdD{font-size:14px;font-weight:700;color:#3a2f36;white-space:nowrap}.vdD.sun{color:#e53935}.vdD.sat{color:#1e66c9}.vdD em{font-style:normal;font-size:11px;background:#c2185b;color:#fff;border-radius:6px;padding:1px 5px;margin-left:2px}.vdT{height:8px;background:#fbe9f1;border-radius:6px;overflow:hidden}.vdT i{display:block;height:100%;background:linear-gradient(90deg,#f48fb1,#c2185b);border-radius:6px}.vdN{font-size:13px;white-space:nowrap}.vdN b{font-size:15px;color:#c2185b}.vbarsC .b{cursor:pointer}.vbarsC .b:active i{filter:brightness(1.15)}.vday{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0 8px}.vday b{font-size:16px;color:#c2185b}.vday button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;font-weight:700;color:#6b5a64}.vday button:disabled{opacity:.35}.bars .b em.bv{font-style:normal;font-size:10.5px;font-weight:800;color:#c2185b;line-height:1;margin-bottom:2px;white-space:nowrap}.bars .b span{font-size:10px;color:var(--mu);margin-top:3px;white-space:nowrap;height:12px;line-height:12px;flex:0 0 12px}
 .hbar{margin:8px 0}
 .hbar .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
 .hbar .track{height:9px;background:#f6e6ed;border-radius:6px;overflow:hidden}
@@ -795,14 +795,28 @@ function renderVisitsPage(){
   $('#hsub').textContent=P[S.visP][2];
   renderVisits(P[S.visP][0],P[S.visP][1]);
 }
+function vDailyBind(from,to){ var b=$('#vDaily'); if(!b) return; b.onclick=function(){ vDailySheet(from,to); }; }
+function vDailySheet(from,to){
+  var t=todayStr(), end=addDays(t,1); if(to<end) end=to; var start=from; if(addDays(start,1)>=end) start=addDays(end,-30);
+  var bg=sheet('<div class="sec-h" style="margin-bottom:6px"><h3>📅 일별 방문자</h3><button class="btn sm gray" id="vdX" type="button">닫기</button></div><p class="muted" style="margin:0 0 8px;font-size:12.5px">날짜를 누르면 그날 분석을 볼 수 있어요</p><div id="vdList"><div class="empty">불러오는 중…</div></div>');
+  bg.querySelector('#vdX').onclick=bg.close;
+  api('visits.stats',{from:start,to:end}).then(function(d){
+    var map={}; (d.days||[]).forEach(function(x){ map[x.day]=x; }); var pts=[]; for(var x=addDays(end,-1),n=0;x>=start&&n<400;x=addDays(x,-1),n++) pts.push(x);
+    var mx=Math.max.apply(null,pts.map(function(p){ return map[p]?map[p].visitors:0; }).concat([1]));
+    var L=bg.querySelector('#vdList'); if(!L) return;
+    L.innerHTML=pts.map(function(p){ var r=map[p]||{visitors:0,views:0}, dw='일월화수목금토'.charAt(new Date(p+'T00:00:00Z').getUTCDay());
+      return '<button type="button" class="vdRow" data-d="'+p+'"><span class="vdD'+(dw==='일'?' sun':dw==='토'?' sat':'')+'">'+(+p.slice(5,7))+'/'+(+p.slice(8))+' ('+dw+')'+(p===t?' <em>오늘</em>':'')+'</span><span class="vdT"><i style="width:'+Math.max(r.visitors?3:0,Math.round(r.visitors/mx*100))+'%"></i></span><span class="vdN"><b>'+r.visitors+'</b>명 <span class="muted">'+r.views+'회</span></span></button>'; }).join('');
+    L.querySelectorAll('.vdRow').forEach(function(b){ b.onclick=function(){ bg.close(); if(S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=b.dataset.d; renderVisitsPage(); window.scrollTo(0,0); }; });
+  }).catch(function(e){ var L=bg.querySelector('#vdList'); if(L) L.innerHTML='<div class="empty">불러오지 못했어요</div>'; fail(e); });
+}
 function fmtDur(ms){ ms=+ms||0; var sec=Math.round(ms/1000); if(sec<60) return sec+'초'; var m=Math.floor(sec/60), r2=sec%60; return m+'분'+(r2?' '+r2+'초':''); }
 function renderVisits(from,to){
   var box=$('#vBody'); if(!box) return; box.innerHTML='<div class="card empty">방문자 불러오는 중…</div>';
   api('visits.stats',{from:from,to:to}).then(function(d){
     if(!$('#vBody')) return;
-    var h='<div class="sec-title">🌐 홈페이지 방문자</div><div class="kpi"><div><span>방문자</span><b>'+d.visitors+'명</b></div><div><span>페이지 조회</span><b>'+d.views+'회</b></div><div><span>휴대폰 방문</span><b>'+(d.visitors?Math.round(d.mobile/d.visitors*100):0)+'%</b></div><div><span>외국어로 본 방문</span><b>'+d.foreign_lang+'명</b></div>'+
+    var h='<div class="sec-title vst"><span>🌐 홈페이지 방문자</span><button type="button" class="vdBtn" id="vDaily">📅 일별 방문자 ›</button></div><div class="kpi"><div><span>방문자</span><b>'+d.visitors+'명</b></div><div><span>페이지 조회</span><b>'+d.views+'회</b></div><div><span>휴대폰 방문</span><b>'+(d.visitors?Math.round(d.mobile/d.visitors*100):0)+'%</b></div><div><span>외국어로 본 방문</span><b>'+d.foreign_lang+'명</b></div>'+
       (d.sess&&d.sess.sessions?'<div><span>평균 머문 시간</span><b>'+fmtDur(d.sess.avg_ms)+'</b></div><div><span>1회 방문당 페이지</span><b>'+d.sess.avg_pages+'쪽</b></div><div><span>문의 버튼 누른 방문</span><b>'+(d.contact||0)+'회</b></div><div><span>문의 전환율</span><b>'+Math.round((d.contact||0)/d.sess.sessions*100)+'%</b></div>':'')+'</div>';
-    if(!d.views){ $('#vBody').innerHTML=h+'<div class="card empty">아직 이 기간 방문 기록이 없어요<br><span class="muted">기록은 이 기능을 올린 날부터 쌓여요. 관리자로 로그인한 기기의 방문은 세지 않아요</span></div>'; return; }
+    if(!d.views){ $('#vBody').innerHTML=h+'<div class="card empty">아직 이 기간 방문 기록이 없어요<br><span class="muted">기록은 이 기능을 올린 날부터 쌓여요. 관리자로 로그인한 기기의 방문은 세지 않아요</span></div>'; vDailyBind(from,to); return; }
     var map={}; d.days.forEach(function(x){ map[x.day]=x; }); var pts=[], n=0; for(var x=from;x<to&&n<400;x=addDays(x,1),n++) pts.push(x);
     if(pts.length>1&&pts.length<=62){ var mx=Math.max.apply(null,pts.map(function(p){ return map[p]?map[p].visitors:0; }).concat([1])), many=pts.length>15;
       h+='<div class="card"><div class="sec-h"><h3>일별 방문자</h3><span class="muted" style="font-size:12px">막대를 누르면 그날만 보여요</span></div><div class="bars vbarsC">'+pts.map(function(p){ var v=map[p]?map[p].visitors:0, dd=+p.slice(8); return '<div class="b" data-vday="'+p+'" title="'+v+'명">'+(v?'<em class="bv">'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*82)+'%"></i><span>'+((!many||dd===1||dd%5===0)?dd:'')+'</span></div>'; }).join('')+'</div></div>'; }
@@ -816,7 +830,7 @@ function renderVisits(from,to){
     if(d.flows&&d.flows.length) h+='<div class="card"><div class="sec-h"><h3>페이지 이동 경로</h3></div><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">어느 페이지를 보다가 어디로 넘어갔는지</p>'+d.flows.map(function(r){ return '<div class="flow"><span>'+esc(pageName(r.prev))+'</span><span class="fa">→</span><span><b>'+esc(pageName(r.path))+'</b></span><span class="fn">'+r.n+'</span></div>'; }).join('')+'</div>';
     h+=hb('방문 국가',d.countries,function(r){ return (CTN[r.k]||r.k); });
     h+=hb('언어별 조회',d.langs,function(r){ return r.k==='es'?'스페인어':(TRK[r.k==='zh'?'zh-CN':r.k]||r.k); });
-    $('#vBody').innerHTML=h; $('#vBody').querySelectorAll('.vbarsC .b').forEach(function(b){ b.onclick=function(){ if(S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=b.dataset.vday; renderVisitsPage(); window.scrollTo(0,0); }; });
+    $('#vBody').innerHTML=h; vDailyBind(from,to); $('#vBody').querySelectorAll('.vbarsC .b').forEach(function(b){ b.onclick=function(){ if(S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=b.dataset.vday; renderVisitsPage(); window.scrollTo(0,0); }; });
   }).catch(function(e){ if($('#vBody')) $('#vBody').innerHTML='<div class="card empty">방문자: '+esc(e.message)+'</div>'; });
 }
 
