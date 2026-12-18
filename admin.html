@@ -108,7 +108,7 @@ textarea.i{min-height:80px;resize:vertical}
 .bars{display:flex;align-items:flex-end;gap:3px;height:140px;padding:6px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
 .bars .b{flex:1;min-width:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .bars .b i{display:block;width:100%;background:linear-gradient(180deg,#f48fb1,#c2185b);border-radius:4px 4px 0 0;min-height:2px}
-.bars .b em.bv{font-style:normal;font-size:10.5px;font-weight:800;color:#c2185b;line-height:1;margin-bottom:2px;white-space:nowrap}.bars .b span{font-size:10px;color:var(--mu);margin-top:3px;white-space:nowrap;height:12px;line-height:12px;flex:0 0 12px}
+.vbarsC .b{cursor:pointer}.vbarsC .b:active i{filter:brightness(1.15)}.vday{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0 8px}.vday b{font-size:16px;color:#c2185b}.vday button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;font-weight:700;color:#6b5a64}.vday button:disabled{opacity:.35}.bars .b em.bv{font-style:normal;font-size:10.5px;font-weight:800;color:#c2185b;line-height:1;margin-bottom:2px;white-space:nowrap}.bars .b span{font-size:10px;color:var(--mu);margin-top:3px;white-space:nowrap;height:12px;line-height:12px;flex:0 0 12px}
 .hbar{margin:8px 0}
 .hbar .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
 .hbar .track{height:9px;background:#f6e6ed;border-radius:6px;overflow:hidden}
@@ -787,9 +787,11 @@ function renderVisitsPage(){
   var v=$('#view'), t=todayStr(), y=t.slice(0,4), m=t.slice(5,7), mStart=y+'-'+m+'-01', next=new Date(Date.UTC(+y,+m,1)).toISOString().slice(0,10), pm=new Date(Date.UTC(+y,+m-2,1)).toISOString().slice(0,10);
   var P={ today:[t,addDays(t,1),'오늘'], week:[weekStart(t),addDays(weekStart(t),7),'이번 주'], month:[mStart,next,'이번 달'], last:[pm,mStart,'지난 달'], year:[y+'-01-01',(+y+1)+'-01-01','올해'] };
   if(!S.visP) S.visP='today';
-  v.innerHTML='<div class="seg" id="vp" style="margin-bottom:6px">'+Object.keys(P).map(function(k){ return '<button data-k="'+k+'" class="'+(S.visP===k?'on':'')+'">'+P[k][2]+'</button>'; }).join('')+'</div><div id="vBody"></div>'+
+  var isDay=S.visP==='day'&&S.visDay; if(isDay){ var dw='일월화수목금토'.charAt(new Date(S.visDay+'T00:00:00Z').getUTCDay()); P.day=[S.visDay,addDays(S.visDay,1),(+S.visDay.slice(5,7))+'월 '+(+S.visDay.slice(8))+'일 ('+dw+')']; } else if(S.visP==='day') S.visP='today';
+  v.innerHTML='<div class="seg" id="vp" style="margin-bottom:6px">'+Object.keys(P).filter(function(k){ return k!=='day'; }).map(function(k){ return '<button data-k="'+k+'" class="'+(S.visP===k?'on':'')+'">'+P[k][2]+'</button>'; }).join('')+'</div>'+(isDay?'<div class="vday"><button type="button" id="vDPrev">‹ 전날</button><b>📅 '+P.day[2]+'</b><button type="button" id="vDNext"'+(S.visDay>=t?' disabled':'')+'>다음날 ›</button></div><button type="button" class="btn sm gray" id="vDBack" style="margin-bottom:8px">‹ '+(P[S.visPrev]?P[S.visPrev][2]:'이번 달')+'로 돌아가기</button>':'')+'<div id="vBody"></div>'+
     '<a class="card vaLink" href="https://vercel.com/kaglass/joohyun/analytics?environment=all" target="_blank" rel="noopener"><span class="vaIco">📈</span><span class="grow"><b>Vercel 방문자 분석</b><br><span class="muted">더 자세한 분석 (Vercel 로그인 필요)</span></span><span class="vaGo">›</span></a>';
   v.querySelectorAll('#vp button').forEach(function(b){ b.onclick=function(){ S.visP=b.dataset.k; renderVisitsPage(); }; });
+  if(isDay){ $('#vDPrev').onclick=function(){ S.visDay=addDays(S.visDay,-1); renderVisitsPage(); }; $('#vDNext').onclick=function(){ if(S.visDay<t){ S.visDay=addDays(S.visDay,1); renderVisitsPage(); } }; $('#vDBack').onclick=function(){ S.visP=P[S.visPrev]?S.visPrev:'month'; renderVisitsPage(); }; }
   $('#hsub').textContent=P[S.visP][2];
   renderVisits(P[S.visP][0],P[S.visP][1]);
 }
@@ -803,7 +805,7 @@ function renderVisits(from,to){
     if(!d.views){ $('#vBody').innerHTML=h+'<div class="card empty">아직 이 기간 방문 기록이 없어요<br><span class="muted">기록은 이 기능을 올린 날부터 쌓여요. 관리자로 로그인한 기기의 방문은 세지 않아요</span></div>'; return; }
     var map={}; d.days.forEach(function(x){ map[x.day]=x; }); var pts=[], n=0; for(var x=from;x<to&&n<400;x=addDays(x,1),n++) pts.push(x);
     if(pts.length>1&&pts.length<=62){ var mx=Math.max.apply(null,pts.map(function(p){ return map[p]?map[p].visitors:0; }).concat([1])), many=pts.length>15;
-      h+='<div class="card"><div class="sec-h"><h3>일별 방문자</h3></div><div class="bars">'+pts.map(function(p){ var v=map[p]?map[p].visitors:0, dd=+p.slice(8); return '<div class="b" title="'+v+'명">'+(v?'<em class="bv">'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*82)+'%"></i><span>'+((!many||dd===1||dd%5===0)?dd:'')+'</span></div>'; }).join('')+'</div></div>'; }
+      h+='<div class="card"><div class="sec-h"><h3>일별 방문자</h3><span class="muted" style="font-size:12px">막대를 누르면 그날만 보여요</span></div><div class="bars vbarsC">'+pts.map(function(p){ var v=map[p]?map[p].visitors:0, dd=+p.slice(8); return '<div class="b" data-vday="'+p+'" title="'+v+'명">'+(v?'<em class="bv">'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*82)+'%"></i><span>'+((!many||dd===1||dd%5===0)?dd:'')+'</span></div>'; }).join('')+'</div></div>'; }
     function hb(title,rows,nameOf){ if(!rows.length) return ''; var tot=rows.reduce(function(a,r){ return a+r.n; },0)||1, m2=Math.max.apply(null,rows.map(function(r){return r.n;}).concat([1])); return '<div class="card"><div class="sec-h"><h3>'+title+'</h3></div>'+rows.map(function(r){ return '<div class="hbar"><div class="top"><span>'+esc(nameOf(r))+'</span><span style="white-space:nowrap"><b>'+r.n+'</b> <span class="muted">'+Math.round(r.n/tot*100)+'%</span></span></div><div class="track"><i style="width:'+Math.max(2,Math.round(r.n/m2*100))+'%"></i></div></div>'; }).join('')+'</div>'; }
     h+=hb('유입 경로',d.refs,function(r){ return r.k; });
     if(d.pages.length){ var pm=Math.max.apply(null,d.pages.map(function(r){return r.n;}).concat([1]));
@@ -814,7 +816,7 @@ function renderVisits(from,to){
     if(d.flows&&d.flows.length) h+='<div class="card"><div class="sec-h"><h3>페이지 이동 경로</h3></div><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">어느 페이지를 보다가 어디로 넘어갔는지</p>'+d.flows.map(function(r){ return '<div class="flow"><span>'+esc(pageName(r.prev))+'</span><span class="fa">→</span><span><b>'+esc(pageName(r.path))+'</b></span><span class="fn">'+r.n+'</span></div>'; }).join('')+'</div>';
     h+=hb('방문 국가',d.countries,function(r){ return (CTN[r.k]||r.k); });
     h+=hb('언어별 조회',d.langs,function(r){ return r.k==='es'?'스페인어':(TRK[r.k==='zh'?'zh-CN':r.k]||r.k); });
-    $('#vBody').innerHTML=h;
+    $('#vBody').innerHTML=h; $('#vBody').querySelectorAll('.vbarsC .b').forEach(function(b){ b.onclick=function(){ if(S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=b.dataset.vday; renderVisitsPage(); window.scrollTo(0,0); }; });
   }).catch(function(e){ if($('#vBody')) $('#vBody').innerHTML='<div class="card empty">방문자: '+esc(e.message)+'</div>'; });
 }
 
