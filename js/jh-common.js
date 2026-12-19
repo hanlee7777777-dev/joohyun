@@ -41,23 +41,27 @@ window.addEventListener('load',function(){setTimeout(go,50);setTimeout(go,400);}
 /* 아이폰에서도 누르는 동안 확대(:active)가 작동하도록 */
 /* jhActiveTouch */document.addEventListener("touchstart",function(){},{passive:true});
 
-/* 자동차 문구 애니메이션 — 차가 먼저 빠르게 지나간 뒤 글자가 한 글자씩 나타남 (메인·서브·PC·모바일 동일) */
+/* 자동차 문구 애니메이션 동기화 — 차가 지나가면 바로 뒤에서 글자가 따라 나타남 (메인·서브·PC·모바일 동일) */
 (function(){
-  var CYCLE=14000, RUN=3800, GAP=250, STEP=110;
+  var CYCLE=13000, RUN=8000;
   if(!document.querySelector('.runningDogWrap')) return;
   document.documentElement.classList.add('jhCarSync');
   var t0=performance.now();
+  function cx(el){var r=el.getBoundingClientRect();return r.left+r.width/2;}
   function frame(now){
     var t=(now-t0)%CYCLE, p=Math.min(t/RUN,1);
     var wraps=document.querySelectorAll('.runningDogWrap');
     for(var i=0;i<wraps.length;i++){
       var w=wraps[i]; if(!w.offsetParent) continue;
+      var wr=w.getBoundingClientRect(), W=wr.width;
       var car=w.querySelector('.runningDog'); if(!car) continue;
       var leftPct=-15+120*p; car.style.left=leftPct+'%'; car.style.transform='scaleX(-1)';
+      var carX=wr.left+W*leftPct/100+car.offsetWidth*0.5;   /* 차 중앙 */
+      var carRear=wr.left+W*leftPct/100;   /* 차 뒤쪽 */
       var path=w.querySelector('.carTrailSvg path');
-      if(path){var f=Math.max(0,Math.min(1,(leftPct+8)/100));path.style.strokeDashoffset=(100-100*f)+'';}
+      if(path){var f=Math.max(0,Math.min(1,(carX-wr.left)/W));path.style.strokeDashoffset=(100-100*f)+'';}
       var root=w.parentNode, letters=root.querySelectorAll('.carLetter,.wLetter');
-      for(var k=0;k<letters.length;k++){letters[k].style.opacity=(t>=RUN+GAP+k*STEP)?'1':'0';}
+      for(var k=0;k<letters.length;k++){var L=letters[k];var on=(t<RUN+50&&p<1)?(carRear>=cx(L)):true;L.style.opacity=on?'1':'0';}
     }
     requestAnimationFrame(frame);
   }
