@@ -115,3 +115,8 @@ main.wrap{overflow-wrap:anywhere}
 .welcomeProof{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:360px;padding:0 10px}
 .welcomeProof span{background:#fff;border:1px solid #f8bbd0;color:#c2185b;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(194,24,91,.08);white-space:nowrap}
 .welcomeGold{display:flex;justify-content:center;margin:14px 0 0}.welcomeGold>div{display:inline-flex;align-items:center;gap:10px;padding:9px 20px 9px 12px;border-radius:999px;background:linear-gradient(135deg,#fff6d6,#ffe08a);border:1px solid #e9c14a;box-shadow:0 4px 12px rgba(201,150,20,.25);max-width:calc(100% - 24px)}.welcomeGold .gm{font-size:26px;line-height:1}.welcomeGold .gt{line-height:1.25;text-align:center}.welcomeGold .gt b{display:block;color:#8a5a00;font-size:14.5px}.welcomeGold .gt span{display:block;font-size:12px;color:#a07a1e;font-weight:700}
+/* 히어로 문구 20px, 배지 확대 */
+.welcomeWrap .welcomeText{font-size:20px;line-height:1.5}
+.welcomeWrap .welcomeProof{gap:6px;max-width:none;padding:0;margin-left:-6px;margin-right:-6px}
+.welcomeWrap .welcomeProof span{font-size:14.5px;padding:6px 10px}
+.welcomeWrap .welcomeGold .gt b{font-size:17px}.welcomeWrap .welcomeGold .gt span{font-size:13.5px}.welcomeWrap .welcomeGold .gm{font-size:30px}.welcomeWrap .welcomeGold>div{padding:11px 22px 11px 14px}
