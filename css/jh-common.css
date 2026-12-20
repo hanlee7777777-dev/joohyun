@@ -169,7 +169,8 @@ main.wrap{overflow-wrap:anywhere}
 .jhWP .wpCard{cursor:pointer}
 .jhWP .wpMore{position:absolute;top:18px;right:16px;font-size:13px;font-weight:800;color:#c2185b;text-decoration:none;background:#fff;border:1.5px solid #f48fb1;border-radius:999px;padding:5px 11px;box-shadow:0 3px 8px rgba(194,24,91,.15)}
 .jhWP .wpMore:after{content:" ›"}
-.jhWD{padding-top:14px;padding-bottom:30px}
+html body main.wrap.jhWD{margin-top:0!important}
+.jhWD{padding-top:22px;padding-bottom:30px}
 .jhWD .wdHero{position:relative;border-radius:22px;padding:24px 18px 20px;background:radial-gradient(circle at 100% 0,#ffc2da 0,rgba(255,194,218,0) 45%),linear-gradient(160deg,#fff5f9 0%,#ffe4ef 55%,#fcd3e4 100%);border:1.5px solid #f8c6da;box-shadow:0 10px 26px rgba(236,72,153,.18)}
 .jhWD .wdTag{display:inline-block;background:#c2185b;color:#fff;font-weight:800;font-size:12px;letter-spacing:.5px;padding:5px 12px;border-radius:999px}
 .jhWD .wdInds{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -202,3 +203,4 @@ main.wrap{overflow-wrap:anywhere}
 .jhWP .wpSimple .wpInds{justify-content:center;margin-top:14px}
 .jhWP .wpSimple .wpCta{margin-top:18px}
 .qBtn.jhWdBtn .qLine1:before{content:"💻 "}
+.jhWD .wdQ{margin:34px -4px 0}
