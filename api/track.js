@@ -26,6 +26,12 @@ function refGroup(r, self) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && /[?&]cfg=1/.test(req.url || '')) {
+    // 홈페이지 설정(공개): 홈 팝업 표시 여부만 알려줌
+    let webPop = true;
+    try { if (!ready) { await ensureTables(); ready = true; } const q = await db(); const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`); const c = JSON.parse(r[0] ? r[0].value : '{}') || {}; webPop = c.webPop !== false; } catch (e) {}
+    res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ webPop }));
+  }
   if (req.method !== 'POST') { res.statusCode = 204; return res.end(); }
   try {
     const ua = String(req.headers['user-agent'] || '');
