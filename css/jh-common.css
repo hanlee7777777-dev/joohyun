@@ -165,3 +165,40 @@ main.wrap{overflow-wrap:anywhere}
 .jhWP .wpExcl b{color:#c2185b;font-weight:900}
 .jhWP .wpExcl+.wpCta{margin-top:10px}
 .jhVidCap7{top:33.6%;font-size:5cqw;font-weight:500}
+
+.jhWP .wpCard{cursor:pointer}
+.jhWP .wpMore{position:absolute;top:18px;right:16px;font-size:13px;font-weight:800;color:#c2185b;text-decoration:none;background:#fff;border:1.5px solid #f48fb1;border-radius:999px;padding:5px 11px;box-shadow:0 3px 8px rgba(194,24,91,.15)}
+.jhWP .wpMore:after{content:" ›"}
+.jhWD{padding-top:14px;padding-bottom:30px}
+.jhWD .wdHero{position:relative;border-radius:22px;padding:24px 18px 20px;background:radial-gradient(circle at 100% 0,#ffc2da 0,rgba(255,194,218,0) 45%),linear-gradient(160deg,#fff5f9 0%,#ffe4ef 55%,#fcd3e4 100%);border:1.5px solid #f8c6da;box-shadow:0 10px 26px rgba(236,72,153,.18)}
+.jhWD .wdTag{display:inline-block;background:#c2185b;color:#fff;font-weight:800;font-size:12px;letter-spacing:.5px;padding:5px 12px;border-radius:999px}
+.jhWD .wdInds{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.jhWD .wdInds span{font-size:15px;font-weight:900;color:#2a1520;background:#fff;border:1.5px solid #f3b6cf;border-radius:10px;padding:4px 10px;letter-spacing:-.3px}
+.jhWD .wdH{margin-top:10px;font-size:38px;font-weight:900;color:#e0337f;letter-spacing:-1px;line-height:1.2}
+.jhWD .wdSub{margin:8px 0 0;font-size:16px;line-height:1.55;color:#6b4a5a;font-weight:500}
+.jhWD .wdSub b{color:#c2185b;font-weight:800}
+.jhWD .wdCta{display:flex;align-items:center;justify-content:center;margin-top:18px;height:54px;border-radius:999px;background:linear-gradient(135deg,#ec4899,#c2185b);color:#fff;font-size:18px;font-weight:900;text-decoration:none;box-shadow:0 8px 18px rgba(194,24,91,.32)}
+.jhWD .wdCta:after{content:"›";margin-left:8px}
+.jhWD .wdSecT{margin:30px 2px 12px;font-size:20px;font-weight:900;color:#2a1520;letter-spacing:-.5px}
+.jhWD .wdList{display:flex;flex-direction:column;gap:9px}
+.jhWD .wdF{display:flex;align-items:center;gap:13px;background:#fff;border:1.5px solid #f8c6da;border-radius:16px;padding:13px 14px;box-shadow:0 4px 12px rgba(236,72,153,.08)}
+.jhWD .wdF i{flex:0 0 44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#ec4899,#c2185b);font-style:normal;font-size:21px;display:flex;align-items:center;justify-content:center}
+.jhWD .wdF b{display:block;font-size:17px;color:#2a1520;font-weight:800;line-height:1.3;letter-spacing:-.4px}
+.jhWD .wdF span{display:block;font-size:14px;color:#8a6274;margin-top:3px;line-height:1.4}
+.jhWD .wdExcl{margin-top:20px;text-align:center;font-size:16px;font-weight:700;color:#7a2b4f;background:#fff;border:1.5px dashed #e7a3c2;border-radius:14px;padding:13px 12px;line-height:1.45}
+.jhWD .wdExcl b{color:#c2185b;font-weight:900}
+.jhWD .wdDemo{margin-top:20px;text-align:center;background:#fff5f9;border-radius:16px;padding:18px 14px}
+.jhWD .wdDemo b{display:block;font-size:17px;font-weight:900;color:#2a1520}
+.jhWD .wdDemo span{display:block;margin-top:6px;font-size:14px;color:#6b4a5a;line-height:1.5}
+.jhWD .wdDemo a{display:inline-block;margin-top:12px;font-size:15px;font-weight:800;color:#c2185b;text-decoration:none;border:1.5px solid #f48fb1;border-radius:999px;padding:8px 16px;background:#fff}
+.jhWD .wdDemo a:after{content:" ›"}
+.jhWD .wdCtaB{margin-top:20px}
+.subFoot3.wdFoot{grid-template-columns:1fr!important}
+.subFoot3.wdFoot .sKakao{font-size:19px!important}
+
+.jhWP .wpSimple{text-align:center;padding:24px 18px 20px}
+.jhWP .wpSimple .wpH{font-size:34px;margin-top:10px}
+.jhWP .wpSimple .wpSub{font-size:15px;margin-top:8px}
+.jhWP .wpSimple .wpInds{justify-content:center;margin-top:14px}
+.jhWP .wpSimple .wpCta{margin-top:18px}
+.qBtn.jhWdBtn .qLine1:before{content:"💻 "}
