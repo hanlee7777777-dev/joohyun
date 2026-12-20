@@ -133,3 +133,4 @@ main.wrap{overflow-wrap:anywhere}
 @keyframes jhHeroShine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
 @keyframes jhGoldShine{0%{left:-60%}45%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.welcomeWrap.jhHeroOn *{animation:none!important}}
+.welcomeWrap .welcomeText{margin-top:16px}
