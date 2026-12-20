@@ -205,5 +205,5 @@ html body main.wrap.jhWD{margin-top:0!important}
 .qBtn.jhWdBtn .qLine1:before{content:"💻 "}
 .jhWD .wdQ{margin:34px -4px 0}
 
-.jhWD .wdHero{border:2px solid #f48fb1;box-shadow:0 12px 28px rgba(194,24,91,.22),0 2px 6px rgba(194,24,91,.12)}
-.jhWD .wdDemo{border:2px solid #f48fb1;background:#fff;box-shadow:0 12px 28px rgba(194,24,91,.18),0 2px 6px rgba(194,24,91,.10)}
+.jhWD .wdHero{border:1px solid #f48fb1;box-shadow:0 12px 28px rgba(194,24,91,.22),0 2px 6px rgba(194,24,91,.12)}
+.jhWD .wdDemo{border:1px solid #f48fb1;background:#fff;box-shadow:0 12px 28px rgba(194,24,91,.18),0 2px 6px rgba(194,24,91,.10)}
