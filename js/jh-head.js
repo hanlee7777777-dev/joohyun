@@ -177,3 +177,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){try{document.addEventListener('timeupdate',function(e){var v=e.target;if(!v||v.tagName!=='VIDEO'||!v.parentNode)return;var c=v.parentNode.querySelectorAll('[data-t0]');for(var i=0;i<c.length;i++){var on=v.currentTime>=parseFloat(c[i].getAttribute('data-t0'));if(on!==c[i].classList.contains('jhOn'))c[i].classList.toggle('jhOn',on);}},true);}catch(e){}})();
 /* 히어로가 화면에 보이면 부드럽게 등장 */
 (function(){try{function go(){var ws=document.querySelectorAll('.welcomeWrap');if(!ws.length)return;if(!('IntersectionObserver' in window)){ws.forEach(function(w){w.classList.add('jhHeroOn');});return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('jhHeroOn');io.unobserve(e.target);}});},{threshold:.25});ws.forEach(function(w){io.observe(w);});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();
+/* 홈페이지 제작 팝업 (index만) */
+(function(){try{function go(){var p=document.getElementById('jhWebPop');if(!p)return;var k='jhWebPopHide',d=new Date(),t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();try{if(localStorage.getItem(k)===t)return;}catch(e){}
+function close(){p.hidden=true;document.documentElement.style.overflow='';}
+setTimeout(function(){p.hidden=false;},1200);
+document.getElementById('wpClose').onclick=close;
+document.getElementById('wpHide').onclick=function(){try{localStorage.setItem(k,t);}catch(e){}close();};
+p.addEventListener('click',function(e){if(e.target===p)close();});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();
