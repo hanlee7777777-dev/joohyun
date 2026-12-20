@@ -69,7 +69,8 @@
   "care",
   "suggestion",
   "review",
-  "gallery"
+  "gallery",
+  "web-design"
  ],
  "meta": {
   "en": {
@@ -120,6 +121,10 @@
    "gallery": [
     "K-Beauty Hair Extension Gallery | Seoul",
     "K-beauty hair extension photos: color, 1mm braid-in and bleach work in Seoul."
+   ],
+   "web-design": [
+    "Beauty & Clinic Website Design | J.JOOHYUN",
+    "Websites for salons and clinics: 8-language translation, booking, CRM, SEO."
    ]
   },
   "ja": {
@@ -170,6 +175,10 @@
    "gallery": [
     "エクステ施術ギャラリー | J.JOOHYUN",
     "カラー・ポイント、1mmスリム編み込み、黒染め落とし・ブリーチなど、ジュヒョン院長の施術写真。"
+   ],
+   "web-design": [
+    "美容室・クリニックのホームページ制作",
+    "美容室・クリニック向けサイト制作。8言語翻訳、予約・顧客管理、検索対策。"
    ]
   },
   "zh": {
@@ -220,6 +229,10 @@
    "gallery": [
     "接发作品集 | J.JOOHYUN",
     "院长作品：彩色挑染、1mm纤细编织、去黑漂发接发照片。"
+   ],
+   "web-design": [
+    "美容院·诊所网站制作 | J.JOOHYUN",
+    "美容院与诊所网站制作：8种语言翻译、预约与客户管理、搜索优化。"
    ]
   },
   "zh-TW": {
@@ -270,6 +283,10 @@
    "gallery": [
     "接髮作品集 | J.JOOHYUN",
     "院長作品：彩色挑染、1mm纖細編織、去黑漂髮接髮照片。"
+   ],
+   "web-design": [
+    "美容院·診所網站製作 | J.JOOHYUN",
+    "美容院與診所網站製作：8種語言翻譯、預約與客戶管理、搜尋優化。"
    ]
   },
   "vi": {
@@ -320,6 +337,10 @@
    "gallery": [
     "Bộ sưu tập nối tóc | J.JOOHYUN",
     "Tác phẩm của Giám đốc Joohyun: màu & highlight, tết mảnh 1mm, tẩy đen và tẩy tóc nối."
+   ],
+   "web-design": [
+    "Thiết kế website salon & phòng khám",
+    "Website cho salon, phòng khám: dịch 8 ngôn ngữ, đặt lịch, quản lý khách, SEO."
    ]
   },
   "th": {
@@ -370,6 +391,10 @@
    "gallery": [
     "แกลเลอรีผลงานต่อผม | J.JOOHYUN",
     "ผลงานของผู้อำนวยการจูฮยอน: ต่อผมสี ไฮไลต์ ถักสลิม 1 มม. ล้างสีดำและฟอกสี"
+   ],
+   "web-design": [
+    "รับทำเว็บไซต์ร้านเสริมสวยและคลินิก",
+    "เว็บไซต์ร้านเสริมสวยและคลินิก แปล 8 ภาษา จองคิว จัดการลูกค้า ติดอันดับค้นหา"
    ]
   },
   "es": {
@@ -420,6 +445,10 @@
    "gallery": [
     "Galería de extensiones | J.JOOHYUN",
     "Fotos de extensiones coreanas: color, trenzado de 1 mm y decoloración en Seúl."
+   ],
+   "web-design": [
+    "Diseño web para salones y clínicas",
+    "Webs para salones y clínicas: traducción a 8 idiomas, reservas, clientes y SEO."
    ]
   },
   "hy": {
@@ -470,6 +499,10 @@
    "gallery": [
     "Երկարացման պատկերասրահ | Սեուլ",
     "Երկարացման լուսանկարներ՝ գույն, 1 մմ հյուսք և բաց անել, Գանգնամ, Սեուլ։"
+   ],
+   "web-design": [
+    "Կայքեր գեղեցկության սրահների համար",
+    "Կայքեր սրահների և կլինիկաների համար՝ 8 լեզու, ամրագրում, հաճախորդներ, SEO։"
    ]
   }
  },
