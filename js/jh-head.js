@@ -175,3 +175,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }catch(e){}})();
 /* 영상 위 글자를 정해진 시간(data-t0초)부터만 보이기 */
 (function(){try{document.addEventListener('timeupdate',function(e){var v=e.target;if(!v||v.tagName!=='VIDEO'||!v.parentNode)return;var c=v.parentNode.querySelectorAll('[data-t0]');for(var i=0;i<c.length;i++){var on=v.currentTime>=parseFloat(c[i].getAttribute('data-t0'));if(on!==c[i].classList.contains('jhOn'))c[i].classList.toggle('jhOn',on);}},true);}catch(e){}})();
+/* 히어로가 화면에 보이면 부드럽게 등장 */
+(function(){try{function go(){var ws=document.querySelectorAll('.welcomeWrap');if(!ws.length)return;if(!('IntersectionObserver' in window)){ws.forEach(function(w){w.classList.add('jhHeroOn');});return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('jhHeroOn');io.unobserve(e.target);}});},{threshold:.25});ws.forEach(function(w){io.observe(w);});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();
