@@ -120,3 +120,5 @@ main.wrap{overflow-wrap:anywhere}
 .welcomeWrap .welcomeProof{gap:6px;max-width:none;padding:0;margin-left:-6px;margin-right:-6px}
 .welcomeWrap .welcomeProof span{font-size:14.5px;padding:6px 10px}
 .welcomeWrap .welcomeGold .gt b{font-size:17px}.welcomeWrap .welcomeGold .gt span{font-size:13.5px}.welcomeWrap .welcomeGold .gm{font-size:30px}.welcomeWrap .welcomeGold>div{padding:11px 22px 11px 14px}
+.welcomeWrap .welcomeText{font-size:21px}
+.welcomeWrap .welcomeGold{margin-top:26px}
