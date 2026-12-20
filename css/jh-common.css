@@ -122,3 +122,14 @@ main.wrap{overflow-wrap:anywhere}
 .welcomeWrap .welcomeGold .gt b{font-size:17px}.welcomeWrap .welcomeGold .gt span{font-size:13.5px}.welcomeWrap .welcomeGold .gm{font-size:30px}.welcomeWrap .welcomeGold>div{padding:11px 22px 11px 14px}
 .welcomeWrap .welcomeText{font-size:21px}
 .welcomeWrap .welcomeGold{margin-top:26px}
+/* 히어로 부드러운 움직임 */
+.welcomeWrap .welcomeText{background:linear-gradient(100deg,#ec4899 0%,#ec4899 40%,#ffb3d4 50%,#ec4899 60%,#ec4899 100%);background-size:250% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ec4899}
+.welcomeWrap.jhHeroOn .welcomeText{animation:jhHeroUp .9s cubic-bezier(.2,.7,.2,1) both,jhHeroShine 4.5s ease-in-out 1.2s infinite}
+.welcomeWrap.jhHeroOn .welcomeGold{animation:jhHeroUp .9s cubic-bezier(.2,.7,.2,1) .25s both}
+.welcomeWrap.jhHeroOn .welcomeProof{animation:jhHeroUp .9s cubic-bezier(.2,.7,.2,1) .45s both}
+.welcomeWrap .welcomeGold>div{position:relative;overflow:hidden}
+.welcomeWrap.jhHeroOn .welcomeGold>div::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:jhGoldShine 4.5s ease-in-out 1.6s infinite;pointer-events:none}
+@keyframes jhHeroUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes jhHeroShine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@keyframes jhGoldShine{0%{left:-60%}45%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.welcomeWrap.jhHeroOn *{animation:none!important}}
