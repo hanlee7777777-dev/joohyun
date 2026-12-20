@@ -1,0 +1,167 @@
+/* 제이주현 공통 스타일 — 모든 페이지에 적용. 전체 사이트에 한 번에 넣을 스타일은 여기에 추가 */
+
+/* 홍보 사진 번역 박스 — 외국어일 때만 사진 아래에 표시 */
+.jhPromoTr{display:block;margin:12px 0 0;padding:16px 18px 14px;background:#fff;border:1px solid #f48fb1;border-radius:14px;box-shadow:0 6px 16px rgba(194,24,91,.12);color:#444;font-size:15px;line-height:1.6;text-align:left;}
+.jhPromoTr .jhPtT{display:block;color:#c2185b;font-size:18px;font-weight:800;line-height:1.35;}
+.jhPromoTr .jhPtS{display:block;margin-top:4px;color:#ad1457;font-size:14px;font-weight:600;}
+.jhPromoTr p{margin:8px 0 6px;}
+.jhPromoTr ul{margin:0;padding-left:18px;}
+.jhPromoTr li{margin:2px 0;}
+
+/* 갤러리 시술 설명 박스 */
+.jhGalDesc{margin:0 0 18px!important;break-inside:avoid;}
+.jhPromoTr ul.jhChk{list-style:none;padding-left:0;}
+.jhPromoTr ul.jhChk li::before{content:"✔ ";color:#c2185b;font-weight:800;}
+.jhPromoTr b{color:#c2185b;}
+
+/* 갤러리: 글자 박스 누르는 동안 확대 */
+body[data-jhpage="gallery"] .sect .item,body[data-jhpage="gallery"] .jhPromoTr{transition:transform .18s ease;transform-origin:center;-webkit-tap-highlight-color:transparent;position:relative;}
+body[data-jhpage="gallery"] .sect .item:active,body[data-jhpage="gallery"] .jhPromoTr:active{transform:scale(1.08);z-index:5;}
+
+/* 글자 박스 누르는 동안 확대 (손 떼면 원래대로) */
+.jhPromoTr,.jhZoomTxt{transition:transform .2s ease;-webkit-tap-highlight-color:transparent;cursor:pointer;}
+.jhPromoTr:active,.jhZoomTxt:active{transform:scale(1.12);position:relative;z-index:5;}
+
+/* 갤럭시 폴드·태블릿(가로 601~1023px): 서브페이지 본문·사진·박스를 화면 폭에 꽉 차게 */
+@media (min-width:601px) and (max-width:1023px){
+  #subPage .wrap,[id^="subPage"] .wrap{max-width:100%!important;}
+  [id^="subPage"] .nav{max-width:100%!important;}
+  .subFoot3{max-width:100%!important;}
+  .jhBtnSec{max-width:100%!important;}
+}
+
+/* 사진 위 글자를 모든 언어에서 표시 (한국어 포함) */
+.jhGalT.jhGalTAll{display:block!important;position:absolute;transform:translate(-50%,-50%);color:#fff;text-align:center;line-height:1.3;pointer-events:none;z-index:2;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6);}
+
+/* 자동차 문구 애니메이션: 차는 항상 선 위, 글자는 차가 지나간 직후 나타남 (jh-common.js가 위치 계산) */
+.runningDogWrap .runningDog{top:auto!important;bottom:10px!important;line-height:0!important;font-size:0!important;height:20px!important;}
+.runningDogWrap .runningDog svg{display:block!important;}
+html.jhCarSync .runningDog,html.jhCarSync .carLetter,html.jhCarSync .wLetter,html.jhCarSync .carTrailSvg path{animation:none!important;}
+html.jhCarSync .carLetter,html.jhCarSync .wLetter{transition:opacity .35s ease;}
+
+/* 갤럭시 탭 등 태블릿 가로 화면: 아래로 스크롤하면 상단·하단 바(카톡·라인) 숨김, 위로 올리면 다시 표시 */
+@media (orientation:landscape) and (pointer:coarse) and (min-width:1024px){
+  .top,[id^="subPage"] .nav,.bottom,.subFoot3{transition:translate .3s ease,transform .3s ease!important;}
+  html.jhBarsHideT .top,html.jhBarsHideT [id^="subPage"] .nav{translate:0 -110%;}
+  html.jhBarsHideT .bottom,html.jhBarsHideT .subFoot3{translate:0 110%;}
+}
+
+/* 아르메니아어: 상단 제목이 길어 국기가 밀리지 않게 */
+html[data-jhlang="hy"] header.top .logo{min-width:0;}
+html[data-jhlang="hy"] header.top .logoText b{font-size:14px!important;}
+html[data-jhlang="hy"] header.top .logoText [data-i18n-html="heroSlogan"]{font-size:17px!important;letter-spacing:-0.02em;}
+
+/* 스페인어·아르메니아어: 히어로 서명이 분홍 박스에 겹치지 않게 위로 */
+html[data-jhlang="es"] section.hero .heroSignatureImg{translate:0 -36px;}
+html[data-jhlang="hy"] section.hero .heroSignatureImg{translate:0 -64px;}
+html[data-jhlang="en"] section.hero .heroSignatureImg{translate:0 -30px;}
+html[data-jhlang="hy"] [data-i18n="rt_n4ba"]{font-size:3.5cqw!important;}
+html[data-jhlang="en"] .jhUsOnly,html[data-jhlang="es"] .jhUsOnly,html[data-jhlang="hy"] .jhUsOnly{display:block!important;}
+html[data-jhlang]:not([data-jhlang="ko"]) .jhKoBrand{display:none!important;}
+body.subOpen .top{position:sticky!important;top:0!important;left:auto!important;transform:none!important;margin-left:auto!important;margin-right:auto!important;}
+body.subOpen [id^="subPage"] .nav{top:72px!important;}
+html.barsAutoHide body.subOpen .top{transform:translateY(-100%)!important;}
+body.subOpen .top{transition:translate .25s ease!important;}
+body.subOpen [id^="subPage"] .nav{transition:top .25s ease,transform .3s ease!important;}
+html.jhHdrHide body.subOpen .top{translate:0 -100%!important;}
+html.jhHdrHide body.subOpen [id^="subPage"] .nav{top:0!important;}
+body.jhSubPage header.top{position:sticky!important;top:0!important;transition:translate .25s ease!important;}
+body.jhSubPage > .nav{top:var(--jhHdrH,78px)!important;transition:top .25s ease,transform .3s ease!important;}
+html.jhHdrHide body.jhSubPage header.top{translate:0 -100%!important;}
+html.jhHdrHide body.jhSubPage > .nav{top:0!important;}
+
+.jhPhTtl{display:block;color:#c2185b;font-size:17px;font-weight:700;line-height:1.45;margin:0 4px 12px;padding-top:16px;text-align:left;word-break:keep-all;}
+.jhPhTtl[data-i18n-html="faq_n9_desc_ttl"] ~ .jhPromoTr[data-i18n-html="faq_n9_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="cr_k1_desc_ttl"] ~ .jhPromoTr[data-i18n-html="cr_k1_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="cp_rb_desc_ttl"] ~ .jhPromoTr[data-i18n-html="cp_rb_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="crs_k1_desc_ttl"] ~ .jhPromoTr[data-i18n-html="crs_k1_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="rs_n_desc_ttl"] ~ .jhPromoTr[data-i18n-html="rs_n_desc"] .jhPtT{display:none;}
+.jhPhTtl[data-i18n-html="rt_n4_desc_ttl"] ~ .jhPromoTr[data-i18n-html="rt_n4_desc"] .jhPtT{display:none;}
+.jhPhTtl + .jhCapWrap{margin-top:0!important;}
+.jhPhTtl[data-i18n-html="gl_n9_desc_ttl"] ~ .jhPromoTr[data-i18n-html="gl_n9_desc"] .jhPtT{display:none;}
+body[data-jhpage="gallery"] #subPage .sect, body[data-jhpage="gallery"] .sect{margin-top:22px!important;}
+.jhPromoTr p,.jhPromoTr li{font-size:17px!important;line-height:1.62!important;}
+.jhPhTtl[data-i18n-html="mix_ttl"] ~ .jhPromoTr[data-i18n-html="mix_desc"] .jhPtT{display:none;}
+.jhPromoTr .jhPtT{font-size:17px!important;font-weight:700!important;line-height:1.45!important;}
+.jhPromoTr .jhPtS{font-size:16px!important;font-weight:600!important;line-height:1.5!important;margin-top:6px!important;}
+.jhPhTtl[data-i18n-html="rs_vid_ttl"] ~ .jhPromoTr[data-i18n-html="rs_vid_desc"] .jhPtT{display:none;}
+.jhVidWrap{position:relative;container-type:inline-size;}.jhVidCap{position:absolute;left:0;right:0;top:28.44%;transform:translateY(-50%);text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.6);font-size:4.4cqw;font-weight:500;line-height:1.2;white-space:nowrap;pointer-events:none;}
+html[data-jhlang="hy"] .jhVidCap{font-size:3.7cqw;}
+.jhVidCap2{top:69.9%;font-size:6.2cqw;font-weight:700;line-height:1.38;transition:opacity .2s;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 2px 6px rgba(0,0,0,.5);}html[data-jhlang="en"] .jhVidCap2,html[data-jhlang="es"] .jhVidCap2,html[data-jhlang="vi"] .jhVidCap2,html[data-jhlang="th"] .jhVidCap2{font-size:4.9cqw;}html[data-jhlang="hy"] .jhVidCap2{font-size:4.3cqw;}
+.jhPhTtl[data-i18n-html="gg_ttl"] ~ .jhPromoTr[data-i18n-html="gg_desc"] .jhPtT{display:none;}.jhNpBadge{position:absolute;left:6%;top:5%;padding:1.5cqw 4cqw;border-radius:999px;background:rgba(194,24,91,.92);color:#fff;font-size:8cqw;font-weight:700;line-height:1.25;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none;}.jhGgOv{position:absolute;left:3%;right:3%;top:31%;transform:translateY(-50%);text-align:center;color:#fff;font-size:4.3cqw;font-weight:600;line-height:1.55;word-break:keep-all;text-shadow:0 1px 4px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);pointer-events:none;}
+html[data-jhlang="hy"] .jhGgOv,html[data-jhlang="vi"] .jhGgOv,html[data-jhlang="es"] .jhGgOv{font-size:3.7cqw;}
+
+/* ja/zh: 띄어쓰기 없는 언어는 keep-all 해제 (가로 넘침 방지) */
+html:lang(ja) body *,html:lang(zh) body *{word-break:normal !important;line-break:strict}
+main.wrap{overflow-wrap:anywhere}
+.jhVidCap3{top:30%;font-size:5.9cqw;font-weight:700;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);}html[data-jhlang]:not([data-jhlang="ko"]) .jhVidCap3{font-size:4.8cqw;white-space:normal;left:6%;right:6%;}
+.qBtn .qSubLine{display:block;font-size:.95em;font-weight:800;margin-top:3px;letter-spacing:-.2px;}
+.jhVidCap4{top:33.6%;font-size:5cqw;font-weight:600;line-height:1.35;white-space:normal;left:5%;right:5%;}html[data-jhlang]:not([data-jhlang="ko"]) .jhVidCap4{font-size:4.6cqw;}
+.jhVidCap5{top:83.5%;font-size:5cqw;font-weight:600;line-height:1.3;white-space:normal;left:6%;right:6%;}html[data-jhlang]:not([data-jhlang="ko"]) .jhVidCap5{font-size:4.4cqw;}
+/* 하단 고정바 LINE → 인스타 DM */
+.bottom .bLine.jhDm,.subFoot3 .sLine.jhDm{background:linear-gradient(45deg,#f9a825,#e91e63 45%,#9c27b0)!important;color:#fff!important;border:1px solid rgba(0,0,0,.2)!important}
+.bottom .bLine.jhDm .jhBtnLineIcon,.subFoot3 .sLine.jhDm .jhBtnLineIcon{background:#fff!important}
+/* 사진·영상 보기 닫기 버튼: 오른쪽 아래 (예전 영상 크게보기 위치) */
+#jhLb .jhLbClose{top:auto!important;left:auto!important;right:max(14px,calc((100vw - 650px) / 2 + 14px))!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;width:46px!important;height:46px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.7)!important;background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#ec4899!important;box-shadow:0 4px 14px rgba(194,24,91,.18)!important;font-size:22px!important;font-weight:700!important;line-height:46px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}
+.jhGgOv.jhGgOvV{top:34.5%;z-index:2}
+/* 사진·영상 보기 위아래 넘김 표시 */
+#jhLb .jhLbUp,#jhLb .jhLbDown{left:50%;margin-left:-22px}
+#jhLb .jhLbUp{top:calc(env(safe-area-inset-top,0px) + 12px)}
+#jhLb .jhLbDown{bottom:calc(env(safe-area-inset-bottom,0px) + 46px)}
+#jhLb .jhLbUp span,#jhLb .jhLbDown span{display:inline-block;transform:rotate(90deg)}
+.jhVidCap6{top:64.2%;left:35%;right:1%;font-size:3.6cqw;font-weight:500;line-height:1.35;white-space:normal;}
+.jhVidCap[data-t0]{opacity:0;transition:opacity .3s}.jhVidCap[data-t0].jhOn{opacity:1}
+/* 히어로 신뢰 배지 */
+.welcomeProof{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:360px;padding:0 10px}
+.welcomeProof span{background:#fff;border:1px solid #f8bbd0;color:#c2185b;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(194,24,91,.08);white-space:nowrap}
+.welcomeGold{display:flex;justify-content:center;margin:14px 0 0}.welcomeGold>div{display:inline-flex;align-items:center;gap:10px;padding:9px 20px 9px 12px;border-radius:999px;background:linear-gradient(135deg,#fff6d6,#ffe08a);border:1px solid #e9c14a;box-shadow:0 4px 12px rgba(201,150,20,.25);max-width:calc(100% - 24px)}.welcomeGold .gm{font-size:26px;line-height:1}.welcomeGold .gt{line-height:1.25;text-align:center}.welcomeGold .gt b{display:block;color:#8a5a00;font-size:14.5px}.welcomeGold .gt span{display:block;font-size:12px;color:#a07a1e;font-weight:700}
+/* 히어로 문구 20px, 배지 확대 */
+.welcomeWrap .welcomeText{font-size:20px;line-height:1.5}
+.welcomeWrap .welcomeProof{gap:6px;max-width:none;padding:0;margin-left:-6px;margin-right:-6px}
+.welcomeWrap .welcomeProof span{font-size:14.5px;padding:6px 10px}
+.welcomeWrap .welcomeGold .gt b{font-size:17px}.welcomeWrap .welcomeGold .gt span{font-size:13.5px}.welcomeWrap .welcomeGold .gm{font-size:30px}.welcomeWrap .welcomeGold>div{padding:11px 22px 11px 14px}
+.welcomeWrap .welcomeText{font-size:21px}
+.welcomeWrap .welcomeGold{margin-top:26px}
+/* 히어로 부드러운 움직임 */
+.welcomeWrap .welcomeText{background:linear-gradient(100deg,#ec4899 0%,#ec4899 40%,#ffb3d4 50%,#ec4899 60%,#ec4899 100%);background-size:250% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ec4899}
+.welcomeWrap.jhHeroOn .welcomeText{animation:jhHeroUp .9s cubic-bezier(.2,.7,.2,1) both,jhHeroShine 4.5s ease-in-out 1.2s infinite}
+.welcomeWrap.jhHeroOn .welcomeGold{animation:jhHeroUp .9s cubic-bezier(.2,.7,.2,1) .25s both}
+.welcomeWrap.jhHeroOn .welcomeProof{animation:jhHeroUp .9s cubic-bezier(.2,.7,.2,1) .45s both}
+.welcomeWrap .welcomeGold>div{position:relative;overflow:hidden}
+.welcomeWrap.jhHeroOn .welcomeGold>div::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:jhGoldShine 4.5s ease-in-out 1.6s infinite;pointer-events:none}
+@keyframes jhHeroUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes jhHeroShine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@keyframes jhGoldShine{0%{left:-60%}45%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.welcomeWrap.jhHeroOn *{animation:none!important}}
+.welcomeWrap .welcomeText{margin-top:16px}
+.welcomeWrap .welcomeText{background-image:linear-gradient(100deg,#c2185b 0%,#c2185b 40%,#f48fb1 50%,#c2185b 60%,#c2185b 100%);color:#c2185b;font-weight:700}
+.welcomeWrap .welcomeText{font-weight:600}
+.welcomeWrap .welcomeText{background-image:linear-gradient(100deg,#ec4899 0%,#ec4899 40%,#ffb3d4 50%,#ec4899 60%,#ec4899 100%);color:#ec4899}
+.welcomeWrap .welcomeText{font-weight:700}
+/* 홈페이지 제작 팝업 */
+.jhWP{position:fixed;inset:0;z-index:99990;background:rgba(20,5,12,.55);display:flex;align-items:center;justify-content:center;padding:16px;animation:wpFade .25s ease}
+.jhWP[hidden]{display:none}
+.jhWP .wpBox{width:100%;max-width:370px;max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.35);animation:wpUp .35s cubic-bezier(.2,.7,.2,1)}
+.jhWP .wpCard{position:relative;padding:20px 16px 18px;background:radial-gradient(circle at 100% 0,#ffc2da 0,rgba(255,194,218,0) 45%),linear-gradient(160deg,#fff5f9 0%,#ffe4ef 55%,#fcd3e4 100%)}
+.jhWP .wpTag{display:inline-block;background:#c2185b;color:#fff;font-weight:800;font-size:11px;letter-spacing:.5px;padding:5px 11px;border-radius:999px}
+.jhWP .wpInds{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.jhWP .wpInds span{font-size:13.5px;font-weight:900;color:#2a1520;background:#fff;border:1.5px solid #f3b6cf;border-radius:9px;padding:3px 8px;letter-spacing:-.3px}
+.jhWP .wpH{margin-top:6px;font-size:32px;font-weight:900;color:#e0337f;letter-spacing:-1px;line-height:1.2}
+.jhWP .wpSub{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#6b4a5a;font-weight:500}
+.jhWP .wpSub b{color:#c2185b;font-weight:800}
+.jhWP .wpGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.jhWP .wpF{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.88);border:1px solid #f8c6da;border-radius:12px;padding:7px 7px;min-height:52px}
+.jhWP .wpW{grid-column:1/3}
+.jhWP .wpF i{flex:0 0 28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#ec4899,#c2185b);font-style:normal;font-size:14px;display:flex;align-items:center;justify-content:center}
+.jhWP .wpF b{display:block;font-size:12.5px;color:#2a1520;font-weight:800;line-height:1.25;letter-spacing:-.4px}
+.jhWP .wpF span{display:block;font-size:10.5px;color:#8a6274;margin-top:2px;line-height:1.3;letter-spacing:-.3px}
+.jhWP .wpCta{display:flex;align-items:center;justify-content:center;margin-top:14px;height:48px;border-radius:999px;background:linear-gradient(135deg,#ec4899,#c2185b);color:#fff;font-size:17px;font-weight:900;text-decoration:none;box-shadow:0 8px 18px rgba(194,24,91,.32)}
+.jhWP .wpCta:after{content:"›";margin-left:8px;font-size:15px}
+.jhWP .wpBtns{display:flex;border-top:1px solid #eee}
+.jhWP .wpBtns button{flex:1;padding:13px 0;border:0;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#777}
+.jhWP .wpBtns button+button{border-left:1px solid #eee;color:#c2185b}
+@keyframes wpFade{from{opacity:0}to{opacity:1}}@keyframes wpUp{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.jhWP .wpExcl{margin-top:12px;text-align:center;font-size:13px;font-weight:700;color:#7a2b4f;background:#fff;border:1.5px dashed #e7a3c2;border-radius:12px;padding:8px 10px;line-height:1.4}
+.jhWP .wpExcl b{color:#c2185b;font-weight:900}
+.jhWP .wpExcl+.wpCta{margin-top:10px}
+.jhVidCap7{top:33.6%;font-size:5cqw;font-weight:500}
