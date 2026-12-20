@@ -136,3 +136,5 @@ main.wrap{overflow-wrap:anywhere}
 .welcomeWrap .welcomeText{margin-top:16px}
 .welcomeWrap .welcomeText{background-image:linear-gradient(100deg,#c2185b 0%,#c2185b 40%,#f48fb1 50%,#c2185b 60%,#c2185b 100%);color:#c2185b;font-weight:700}
 .welcomeWrap .welcomeText{font-weight:600}
+.welcomeWrap .welcomeText{background-image:linear-gradient(100deg,#ec4899 0%,#ec4899 40%,#ffb3d4 50%,#ec4899 60%,#ec4899 100%);color:#ec4899}
+.welcomeWrap .welcomeText{font-weight:700}
