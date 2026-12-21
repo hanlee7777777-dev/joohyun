@@ -176,3 +176,4 @@ function build() {
 }
 build();
 try { require("./build-sitemap.js")(); } catch (e) { console.log("[build-sitemap] 건너뜀: " + e.message); }
+try { require("./build-video-pages.js")(); } catch (e) { console.log("[video-pages] 건너뜀: " + e.message); }

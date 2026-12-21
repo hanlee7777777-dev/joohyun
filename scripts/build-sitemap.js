@@ -65,6 +65,11 @@ function videosIn(seg) {
   return out;
 }
 
+const DURF = path.join(__dirname, 'video-durations.json');
+const DUR = fs.existsSync(DURF) ? JSON.parse(fs.readFileSync(DURF, 'utf8')) : {};
+const durOf = src => DUR[String(src).split('?')[0].split('/').pop()];
+const iso = sec => { const t = Math.max(1, Math.round(sec)); const m = Math.floor(t / 60); return 'PT' + (m ? m + 'M' : '') + (t % 60) + 'S'; };
+
 function run() {
   const srcMap = path.join(ROOT, 'sitemap.xml');
   if (!fs.existsSync(srcMap)) return;
@@ -93,6 +98,7 @@ function run() {
         '      <video:title>' + xe(v.title) + '</video:title>\n' +
         '      <video:description>' + xe(v.desc) + '</video:description>\n' +
         '      <video:content_loc>' + xe(BASE + v.src) + '</video:content_loc>\n' +
+        (durOf(v.src) ? '      <video:duration>' + Math.max(1, Math.round(durOf(v.src))) + '</video:duration>\n' : '') +
         '      <video:publication_date>' + v.date + 'T00:00:00+09:00</video:publication_date>\n' +
         '      <video:family_friendly>yes</video:family_friendly>\n' +
         '    </video:video>\n';
@@ -106,6 +112,7 @@ function run() {
         const ld = vids.map(v => '<script type="application/ld+json">' + JSON.stringify({
           '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.desc,
           thumbnailUrl: [BASE + v.poster], contentUrl: BASE + v.src, uploadDate: v.date + 'T00:00:00+09:00',
+          ...(durOf(v.src) ? { duration: iso(durOf(v.src)) } : {}),
         }).replace(/</g, '\\u003c') + '</script>\n').join('');
         page = page.replace('</head>', ld + '</head>');
         fs.writeFileSync(f, page);
