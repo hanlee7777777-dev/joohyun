@@ -873,7 +873,6 @@ function jhSendInquiry(btn, type){
   if(!desiredLength){ jhShowInqError(panel, jhValMsg('desiredLength')); return; }
   if(!style){ jhShowInqError(panel, jhValMsg('style')); return; }
   if(!(noteNone && noteNone.checked) && !note){ jhShowInqError(panel, jhValMsg('note')); return; }
-  if(!route){ jhShowInqError(panel, jhValMsg('route')); return; }
 
   var na = function(v){ return v || '미입력'; };
   var text = '[제이주현 붙임머리 예약 문의]\n' + jhInqLangLine()
@@ -886,7 +885,6 @@ function jhSendInquiry(btn, type){
     + '현재 머리 컬러: ' + na(color) + '\n'
     + '원하시는 기장: ' + na(desiredLength) + '\n'
     + '원하시는 스타일: ' + na(style) + '\n'
-    + '방문 경로: ' + na(route) + '\n'
     + '추가로 남기실 말: ' + na(note);
 
   jhShowAccountModal(type, text);

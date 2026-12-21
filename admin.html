@@ -145,6 +145,7 @@ textarea.i{min-height:80px;resize:vertical}
 .mgrid button.on{background:var(--pk)}
 .mgrid button.on b{color:#fff!important}
 .mgrid button.on .dot{background:#fff;color:var(--pk)}
+.iqg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.iqb{border-radius:14px;padding:12px;position:relative}.iqb span{display:block;font-size:12.5px;font-weight:700;color:#555}.iqb b{display:block;font-size:24px;margin-top:4px}.iqb b small{font-size:13px;font-weight:600;margin-left:2px}.iqb em{font-style:normal;font-weight:800;font-size:13px;margin-left:6px}.iqF{background:#fff1f7;border:1px solid #f8bbd0}.iqF em{color:#c2185b}.iqD{background:#eef5ff;border:1px solid #c9dcf7}.iqD em{color:#2a5da8}.iqs{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}.iqc{font-size:12px;background:#fff;border-radius:8px;padding:3px 7px;color:#444}.iqc b{display:inline;font-size:12px;margin:0}
 </style>
 </head>
 <body>
@@ -825,7 +826,18 @@ function renderVisits(from,to){
     if(d.pages.length){ var pm=Math.max.apply(null,d.pages.map(function(r){return r.n;}).concat([1]));
       h+='<div class="card"><div class="sec-h"><h3>많이 본 페이지</h3></div><p class="muted" style="margin:-4px 0 10px;font-size:12.5px"><span class="lg lgE"></span>바로 들어옴(검색·인스타·링크로 그 페이지에 처음 도착) <span class="lg lgI"></span>사이트 안에서 이동</p>'+d.pages.map(function(r){ var e=r.entry||0, i=r.inner||0; return '<div class="hbar"><div class="top"><span>'+esc(pageName(r.path))+'</span><span style="white-space:nowrap"><b>'+r.n+'</b></span></div><div class="track split"><i class="e" style="width:'+(e/pm*100)+'%"></i><i class="in" style="width:'+(i/pm*100)+'%"></i></div><div class="muted" style="font-size:12px;margin-top:3px">바로 들어옴 '+e+' · 사이트 안 이동 '+i+(r.n?' ('+Math.round(i/r.n*100)+'%)':'')+(r.tracked?'<br>평균 '+(r.avg_ms!=null?fmtDur(r.avg_ms):'-')+' 머묾 · 여기서 나감 <b style="color:#c2185b">'+Math.round(r.exits/r.tracked*100)+'%</b>':'')+'</div></div>'; }).join('')+'</div>'; }
     var CKN={kakao:'카카오톡',line:'라인',tel:'전화',sms:'문자',dm:'인스타 DM',insta:'인스타그램 보기',place:'네이버 플레이스',blog:'네이버 블로그',form_kakao:'문의폼 → 카톡 전송',form_line:'문의폼 → 라인 전송',form_sms:'문의폼 → 문자 전송'};
-    if(d.clicks&&d.clicks.length){ h+=hb('연락·문의 버튼 클릭',d.clicks,function(r){ return CKN[r.k]||r.k; }); h+=hb('어느 페이지에서 문의했나',d.clickPages||[],function(r){ return pageName(r.path); }); }
+    if(d.clicks&&d.clicks.length){
+      var CH={kakao:'카카오톡',line:'라인',tel:'전화',sms:'문자',dm:'인스타 DM'}, fm=[], dr=[], etc=[];
+      d.clicks.forEach(function(r){ var k=r.k; if(/^form_/.test(k)){ fm.push({k:k.slice(5),n:r.n}); } else if(CH[k]){ dr.push(r); } else etc.push(r); });
+      var fT=fm.reduce(function(a,r){return a+r.n;},0), dT=dr.reduce(function(a,r){return a+r.n;},0), aT=(fT+dT)||1;
+      function sub(rows){ return rows.map(function(r){ return '<span class="iqc">'+esc(CH[r.k]||r.k)+' <b>'+r.n+'</b></span>'; }).join('')||'<span class="muted">없음</span>'; }
+      if(fT+dT) h+='<div class="card"><div class="sec-h"><h3>문의 방법</h3></div><div class="iqg">'+
+        '<div class="iqb iqF"><span>📝 문의폼 작성</span><b>'+fT+'<small>회</small><em>'+Math.round(fT/aT*100)+'%</em></b><div class="iqs">'+sub(fm)+'</div></div>'+
+        '<div class="iqb iqD"><span>💬 문의폼 미작성</span><b>'+dT+'<small>회</small><em>'+Math.round(dT/aT*100)+'%</em></b><div class="iqs">'+sub(dr)+'</div></div>'+
+        '</div><p class="muted" style="margin:10px 0 0;font-size:12px">문의폼 작성 = 날짜·시술 등을 적고 보낸 문의 · 미작성 = 하단·본문 버튼으로 바로 연 문의</p></div>';
+      h+=hb('어느 페이지에서 문의했나',d.clickPages||[],function(r){ return pageName(r.path); });
+      h+=hb('기타 버튼 클릭',etc,function(r){ return CKN[r.k]||r.k; });
+    }
     h+=hb('처음 들어온 페이지',d.entries||[],function(r){ return pageName(r.path); });
     if(d.flows&&d.flows.length) h+='<div class="card"><div class="sec-h"><h3>페이지 이동 경로</h3></div><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">어느 페이지를 보다가 어디로 넘어갔는지</p>'+d.flows.map(function(r){ return '<div class="flow"><span>'+esc(pageName(r.prev))+'</span><span class="fa">→</span><span><b>'+esc(pageName(r.path))+'</b></span><span class="fn">'+r.n+'</span></div>'; }).join('')+'</div>';
     h+=hb('방문 국가',d.countries,function(r){ return (CTN[r.k]||r.k); });
