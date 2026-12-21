@@ -103,7 +103,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var sid=sessionStorage.getItem('jhSid'); if(!sid){ sid=rid(); sessionStorage.setItem('jhSid',sid); }
  var vid=rid(), shown=Date.now(), visMs=0, visAt=document.visibilityState==='visible'?Date.now():0, durSent=0;
  function post(o){ var d=JSON.stringify(o); try{ if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([d],{type:'text/plain'})))return; }catch(e){} try{ fetch('/api/track',{method:'POST',body:d,keepalive:true,headers:{'Content-Type':'text/plain'}}); }catch(e){} }
- function pv(){ post({p:location.pathname,l:l,r:document.referrer||'',u:u,vid:vid,sid:sid}); }
+ var src=(location.search.match(/[?&]src=([\w-]{1,30})/)||[])[1]||''; if(src){ try{ var cu=new URL(location.href); cu.searchParams.delete('src'); history.replaceState(history.state,'',cu.pathname+cu.search+cu.hash); }catch(e){} }
+ function pv(){ var o={p:location.pathname,l:l,r:document.referrer||'',u:u,vid:vid,sid:sid}; if(src){o.s=src;src='';} post(o); }
  function dur(){ var ms=visMs+(visAt?Date.now()-visAt:0); if(ms-durSent<1000) return; durSent=ms; post({t:'dur',vid:vid,ms:Math.round(ms)}); }
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); } else { visAt=Date.now(); } });
  window.addEventListener('pagehide',function(){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); });
