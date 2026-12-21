@@ -44,6 +44,7 @@ function head(title, desc, canon, poster, ld) {
 <header class="top"><a href="/"><small>티 나지 않는 자연스러움,</small><b>제이주현 <em>제이바비</em> 붙임머리</b></a></header>`;
 }
 const FOOT = `<nav class="foot"><a class="k" href="${KAKAO}" target="_blank" rel="noopener">카카오톡 상담</a><a class="d" href="${DM}" target="_blank" rel="noopener">인스타 DM</a></nav>
+<script>document.querySelectorAll("video").forEach(function(v){v.muted=true;v.addEventListener("pause",function(){if(!document.hidden)v.play().catch(function(){});});v.addEventListener("click",function(e){e.preventDefault();});var p=v.play();if(p)p.catch(function(){});});document.addEventListener("visibilitychange",function(){if(!document.hidden)document.querySelectorAll("video").forEach(function(v){v.play().catch(function(){});});});</script>
 <script src="/js/jh-head.js" defer></script></body></html>`;
 
 function run() {
@@ -70,7 +71,7 @@ function run() {
     const others = items.filter(o => o.slug !== it.slug).slice(0, 6);
     const html = head(it.title, it.desc, canon, it.poster, ldTag) + `
 <main class="wrap"><h1>${xe(it.name)}</h1>
-<video src="${it.src}" poster="${it.poster}" width="540" height="960" controls muted playsinline preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate" oncontextmenu="return false"></video>
+<video src="${it.src}" poster="${it.poster}" width="540" height="960" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback oncontextmenu="return false"></video>
 <div class="desc"><p>${xe(it.body || it.desc)}</p></div>
 <a class="more" href="/${it.page === 'index' ? '' : it.page}">${xe(PAGE_NAME[it.page] || '제이주현 붙임머리')} 더 보기 ›</a>
 <h2>다른 시술 영상</h2><div class="grid">${others.map(card).join('')}</div>
