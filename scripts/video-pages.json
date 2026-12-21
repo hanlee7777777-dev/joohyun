@@ -82,5 +82,61 @@
   "page": "color-point",
   "title": "컬러 포인트 붙임머리 영상 | 제이주현",
   "desc": "좋아하는 컬러를 하나만 고르지 마세요. 멀티 컬러 포인트 붙임머리 영상."
+ },
+ {
+  "slug": "why-retouch-hair-extensions",
+  "file": "hair-extension-why-retouch-silent.mp4",
+  "page": "retouch",
+  "title": "붙임머리 리터치가 필요한 이유 | 제이주현",
+  "desc": "내려온 매듭, 왜 리터치가 필요할까요? 붙임머리 리터치 안내 영상."
+ },
+ {
+  "slug": "rainbow-point-hair-extensions",
+  "file": "rainbow-point-hair-extensions-lovely-silent.mp4",
+  "page": "color-point",
+  "title": "레인보우 포인트 붙임머리 영상 | 제이주현",
+  "desc": "러블리 그 자체. 탈색 없이 레인보우 포인트 붙임머리 시술 영상."
+ },
+ {
+  "slug": "custom-color-hair-extensions",
+  "file": "custom-color-hair-extensions-dyeing-silent.mp4",
+  "page": "gallery",
+  "title": "맞춤 컬러 붙임머리 제작 영상 | 제이주현",
+  "desc": "원하는 색을 직접 만들어요. 맞춤 컬러 붙임머리 피스 제작 영상."
+ },
+ {
+  "slug": "hair-extension-consultation",
+  "file": "director-hair-extension-consultation-silent.mp4",
+  "page": "gallery",
+  "title": "붙임머리 원장 1:1 상담 영상 | 제이주현",
+  "desc": "모발 상태부터 원하는 스타일까지. 원장 1:1 붙임머리 상담 영상."
+ },
+ {
+  "slug": "returning-client-hair-extensions",
+  "file": "returning-client-long-hair-extensions-silent.mp4",
+  "page": "gallery",
+  "title": "단골 고객 붙임머리 시술 영상 | 제이주현",
+  "desc": "숏컷과 긴머리를 오가며 다시 찾는 단골 고객님의 붙임머리 시술 영상."
+ },
+ {
+  "slug": "blonde-bob-hair-extensions-review",
+  "file": "blonde-bob-hair-extensions-review-silent.mp4",
+  "page": "gallery",
+  "title": "금발 단발 붙임머리 후기 영상 | 제이주현",
+  "desc": "단발머리에 맞춘 컬러 붙임머리와 고객님이 직접 남긴 후기 영상."
+ },
+ {
+  "slug": "hush-cut-bob",
+  "file": "long-to-bob-hush-cut-hair-silent.mp4",
+  "page": "gallery",
+  "title": "긴머리 단발 허쉬컷 영상 | 제이주현",
+  "desc": "아깝지만 과감하게 단발로. 긴머리 허쉬컷 커트 영상."
+ },
+ {
+  "slug": "chatting-during-hair-extensions",
+  "file": "hair-extension-chatting-while-installing-silent.mp4",
+  "page": "suggestion",
+  "title": "붙임머리 시술 현장 영상 | 제이주현",
+  "desc": "긴 시술 시간도 즐겁게. 원장과 이야기 나누며 받는 붙임머리 현장 영상."
  }
 ]
