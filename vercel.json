@@ -14,6 +14,16 @@
       ],
       "destination": "https://www.joo92.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/a",
+      "destination": "/?src=ig1",
+      "permanent": false
+    },
+    {
+      "source": "/b",
+      "destination": "/?src=ig2",
+      "permanent": false
     }
   ],
   "regions": [
