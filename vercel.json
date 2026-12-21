@@ -16,12 +16,12 @@
       "permanent": true
     },
     {
-      "source": "/a",
+      "source": "/1",
       "destination": "/?src=ig1",
       "permanent": false
     },
     {
-      "source": "/b",
+      "source": "/2",
       "destination": "/?src=ig2",
       "permanent": false
     }
