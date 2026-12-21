@@ -57,7 +57,10 @@ module.exports = async (req, res) => {
     path = path.replace(/\.html$/, '').replace(/\/index$/, '/');
     const lang = LANGS.indexOf(String(b.l || '')) >= 0 ? String(b.l) : 'ko';
     const host = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/^www\./, '');
-    const ref = refGroup(String(b.r || '').slice(0, 300), host);
+    // 링크에 붙인 꼬리표(?src=ig1 등)로 어느 계정·채널에서 왔는지 구분
+    const SRC = { ig1: '인스타 j._.joohyun', ig2: '인스타 j.joohyun_extensions' };
+    const s = String(b.s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    const ref = s ? (SRC[s] || ('링크 ' + s)) : refGroup(String(b.r || '').slice(0, 300), host);
     let prev = null;
     if (ref === null) { try { const u = new URL(String(b.r)); prev = (u.pathname || '/').replace(/\.html$/, '').replace(/\/index$/, '/').slice(0, 120); if (prev.startsWith('/admin') || prev === path) prev = null; } catch (e) {} }
     const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase() || null;
