@@ -186,3 +186,22 @@ document.getElementById('wpClose').onclick=close;
 document.getElementById('wpHide').onclick=function(){try{localStorage.setItem(k,t);}catch(e){}close();};
 p.addEventListener('click',function(e){if(e.target===p)close();});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();
+
+/* 사진·영상 크게 보기: 영상일 때 2배속(2X) 버튼 */
+(function(){try{
+  function init(){
+    var lb=document.getElementById('jhLb'); if(!lb||lb.__spd) return; lb.__spd=1;
+    var st=lb.querySelector('.jhLbStage'); if(!st) return;
+    var b=document.createElement('button'); b.type='button'; b.className='jhLbSpd'; b.setAttribute('aria-label','2x speed'); b.textContent='2X'; b.hidden=true;
+    lb.appendChild(b);
+    var fast=false;
+    function vids(){ return st.querySelectorAll('video'); }
+    function apply(){ var v=vids(); b.hidden=!v.length; b.classList.toggle('on',fast); for(var i=0;i<v.length;i++){ try{ v[i].playbackRate=fast?2:1; }catch(e){} } }
+    ['click','touchstart','touchend','pointerdown','pointerup','mousedown'].forEach(function(ev){ b.addEventListener(ev,function(e){ e.stopPropagation(); if(ev==='click'){ e.preventDefault(); fast=!fast; apply(); } },true); });
+    new MutationObserver(function(){ apply(); }).observe(st,{childList:true,subtree:true});
+    new MutationObserver(function(){ if(!lb.classList.contains('open')){ fast=false; document.querySelectorAll('video').forEach(function(v){ try{ v.playbackRate=1; }catch(e){} }); b.hidden=true; b.classList.remove('on'); } else apply(); }).observe(lb,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('ratechange',function(e){ if(fast&&lb.classList.contains('open')&&st.contains(e.target)&&e.target.playbackRate!==2){ try{e.target.playbackRate=2;}catch(_){} } },true);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  setTimeout(init,1500);
+}catch(e){}})();
