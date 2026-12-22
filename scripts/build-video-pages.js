@@ -38,6 +38,11 @@ function ldOf(folder, page) {
   while ((m = re.exec(h))) { try { out.push(JSON.parse(m[1])); } catch (e) {} }
   return out;
 }
+const strip = s => String(s).replace(/<br\s*\/?>/g, ' ').replace(/<\/p>\s*<p>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const DICT = {};
+function dictOf(name) { if (DICT[name]) return DICT[name]; const f = path.join(ROOT, 'i18n', name + '.js'); let o = {};
+  try { const vm = require('vm'); const c = { window: {} }; vm.runInNewContext(fs.readFileSync(f, 'utf8'), c); o = c.window[Object.keys(c.window)[0]] || {}; } catch (e) {}
+  return (DICT[name] = o); }
 function block(h, startStr) { // startStr 로 시작하는 div 전체 [시작, 끝)
   const s = h.indexOf(startStr); if (s < 0) return null;
   const re = /<(\/?)div\b/g; re.lastIndex = s; let d = 0, m;
@@ -91,7 +96,11 @@ function run() {
     for (const c of cfg) {
       const ld = ldOf(L.folder, c.page).find(o => String(o.contentUrl || '').split('?')[0].endsWith('/' + c.file));
       if (!ld) continue;
-      items.push({ ...c, name: ld.name, body: ld.description, poster: String((ld.thumbnailUrl || [])[0] || '').replace(BASE, ''), date: ld.uploadDate, src: '/images/site/' + c.file, dur: DUR[c.file] });
+      let nm = ld.name, bd = ld.description;
+      if (L.code === 'ko' && c.koName) { nm = c.koName; bd = c.koBody || bd; }
+      else if (c.i18n) { const d = dictOf(c.i18n.file)[L.code]; const v = d && d[c.i18n.key];
+        if (v) { const m = /<strong[^>]*>([\s\S]*?)<\/strong>/.exec(v); if (m) nm = strip(m[1]); bd = strip(v.replace(/<strong[^>]*>[\s\S]*?<\/strong>/, '')); } }
+      items.push({ ...c, name: nm, body: bd, poster: String((ld.thumbnailUrl || [])[0] || '').replace(BASE, ''), date: ld.uploadDate, src: '/images/site/' + c.file, dur: DUR[c.file] });
     }
     if (!items.length) continue;
     fs.mkdirSync(path.join(OUT, L.folder || '', 'video'), { recursive: true });
