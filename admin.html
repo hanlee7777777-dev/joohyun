@@ -831,10 +831,10 @@ function renderVisits(from,to){
       d.clicks.forEach(function(r){ var k=r.k; if(/^form_/.test(k)){ fm.push({k:k.slice(5),n:r.n}); } else if(CH[k]){ dr.push(r); } else etc.push(r); });
       var fT=fm.reduce(function(a,r){return a+r.n;},0), dT=dr.reduce(function(a,r){return a+r.n;},0), aT=(fT+dT)||1;
       function sub(rows){ return rows.map(function(r){ return '<span class="iqc">'+esc(CH[r.k]||r.k)+' <b>'+r.n+'</b></span>'; }).join('')||'<span class="muted">없음</span>'; }
-      if(fT+dT) h+='<div class="card"><div class="sec-h"><h3>문의 방법</h3></div><div class="iqg">'+
+      if(fT+dT) h+='<div class="card"><div class="sec-h"><h3>문의 버튼 클릭 <small style="font-size:12px;font-weight:600;color:#9a8a92">(채팅창 열림 기준)</small></h3></div><div class="iqg">'+
         '<div class="iqb iqF"><span>📝 문의폼 작성</span><b>'+fT+'<small>회</small><em>'+Math.round(fT/aT*100)+'%</em></b><div class="iqs">'+sub(fm)+'</div></div>'+
         '<div class="iqb iqD"><span>💬 문의폼 미작성</span><b>'+dT+'<small>회</small><em>'+Math.round(dT/aT*100)+'%</em></b><div class="iqs">'+sub(dr)+'</div></div>'+
-        '</div><p class="muted" style="margin:10px 0 0;font-size:12px">문의폼 작성 = 날짜·시술 등을 적고 보낸 문의 · 미작성 = 하단·본문 버튼으로 바로 연 문의</p></div>';
+        '</div><p class="muted" style="margin:10px 0 0;font-size:12px">문의폼 작성 = 날짜·시술 등을 적고 보내기 버튼을 눌러 채팅창이 열린 횟수 · 미작성 = 하단·본문 버튼으로 채팅창만 연 횟수<br>※ 카톡·라인 등에서 실제 메시지를 보냈는지는 사이트에서 알 수 없어요</p></div>';
       h+=hb('어느 페이지에서 문의했나',d.clickPages||[],function(r){ return pageName(r.path); });
       h+=hb('기타 버튼 클릭',etc,function(r){ return CKN[r.k]||r.k; });
     }
