@@ -116,7 +116,7 @@ function run() {
       const main = `<div class="jhPhTtl" style="margin:6px 0 10px">${xe(it.name)}</div>` +
         `<video class="vdV" src="${it.src}" poster="${it.poster}" width="540" height="960" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback oncontextmenu="return false" aria-label="${xe(it.name)}"></video>` +
         `<div class="jhPromoTr" style="margin:12px 0 0"><p>${xe(it.body || '')}</p></div>` +
-        `<a class="vdMore" href="${P}/${it.page === 'index' ? '' : it.page}">${xe(U.more)} ›</a>` +
+        `<a class="vdMore" href="${P}/${it.page === 'index' ? '' : it.page}?v=${encodeURIComponent(it.file.replace(/\.mp4$/,''))}">${xe(U.more)} ›</a>` +
         `<div class="vdH2">${xe(U.others)}</div><div class="vdGrid">${others.map(card).join('')}</div>` +
         `<a class="vdMore" href="${P}/video">${xe(U.all)} ›</a>`;
       fs.writeFileSync(path.join(OUT, L.folder || '', 'video', it.slug + '.html'), makePage(L, tpl, foot, 'video/' + it.slug, title, desc, it.name, main, ldTag, it.poster));
