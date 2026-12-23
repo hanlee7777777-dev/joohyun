@@ -205,3 +205,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
   setTimeout(init,1500);
 }catch(e){}})();
+
+/* 영상 페이지 '관련 페이지 더 보기' → 해당 영상 위치로 이동 (?v=파일명) */
+(function(){try{
+  var u=new URL(location.href),k=u.searchParams.get('v'); if(!k) return;
+  u.searchParams.delete('v'); try{history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch(e){}
+  function find(){var vs=document.querySelectorAll('video.jhVid');for(var i=0;i<vs.length;i++){var v=vs[i],s=(v.getAttribute('data-src')||v.getAttribute('src')||'')+(v.getAttribute('poster')||'');if(s.indexOf(k)>-1&&v.offsetParent)return v;}return null;}
+  function go(){var v=find();if(!v)return false;var box=v.closest('.jhVidBox')||v;var hd=document.querySelector('header');var off=(hd?hd.getBoundingClientRect().height:70)+12;window.scrollTo({top:box.getBoundingClientRect().top+window.pageYOffset-off,behavior:'auto'});return true;}
+  var n=0,user=false;['touchstart','wheel','keydown'].forEach(function(e){window.addEventListener(e,function(){user=true;},{once:true,passive:true});});
+  function tick(){if(user)return;go();if(++n<8)setTimeout(tick,n<3?250:500);}
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tick,100);});else setTimeout(tick,100);
+  window.addEventListener('load',function(){if(!user)setTimeout(go,50);});
+}catch(e){}})();
