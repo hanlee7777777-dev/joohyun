@@ -286,3 +286,8 @@ html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3.jhEP3 .e3T b{font-size:25px}
 .jhEP3.e3In .e3D{bottom:36px}
 .jhEP3 .e3P .wpInds,html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds{left:52%;right:18px;top:20px}
 }
+/* 팝업이 떠 있는 동안 뒤 화면 스크롤 막기 */
+html.jhLock{overflow:hidden!important}
+.jhWP.jhEP3{touch-action:none;overscroll-behavior:contain}
+.jhWP.jhEP3 .e3Tr,.jhWP.jhEP3 .e3Tr *{touch-action:pan-x}
+.jhWP.jhEP3 .e3Tr{overscroll-behavior:contain}
