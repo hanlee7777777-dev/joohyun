@@ -219,8 +219,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('load',function(){if(!user)setTimeout(go,50);});
 }catch(e){}})();
 
-/* 홈 팝업(이벤트·홈페이지 제작): 사진 카드 넘기기 (점 표시·자동 넘김·끝없이 반복) */
-(function(){try{function init(){['jhEvtPop','jhWebPop'].forEach(function(id){run(document.getElementById(id));});}
+/* 홈 팝업·홈페이지 제작 페이지: 사진 카드 넘기기 (점 표시·자동 넘김·끝없이 반복) */
+(function(){try{function init(){document.querySelectorAll('.jhEP3').forEach(run);}
 function run(p){var t=p&&p.querySelector('.e3Tr');if(!t||t.__on)return;t.__on=1;
 var ds=p.querySelectorAll('.e3D i'),n=ds.length,cf=t.firstElementChild.cloneNode(true),cl=t.lastElementChild.cloneNode(true);[cf,cl].forEach(function(c){c.setAttribute('aria-hidden','true');c.tabIndex=-1;});t.appendChild(cf);t.insertBefore(cl,t.firstElementChild);
 var c=t.children,user=false,tm=0,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
