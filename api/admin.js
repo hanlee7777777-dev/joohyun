@@ -139,14 +139,17 @@ const A = {
   async 'site.get'(q) {
     const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`);
     let c = {}; try { c = JSON.parse(r[0] ? r[0].value : '{}') || {}; } catch (e) { c = {}; }
-    return { webPop: c.webPop !== false };
+    const pop = ['web','event','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
+    return { pop, webPop: pop === 'web' };
   },
   async 'site.set'(q, b) {
     const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`);
     let c = {}; try { c = JSON.parse(r[0] ? r[0].value : '{}') || {}; } catch (e) { c = {}; }
-    if ('webPop' in b) c.webPop = !!b.webPop;
+    if ('webPop' in b) { c.webPop = !!b.webPop; c.pop = b.webPop ? 'web' : 'off'; }
+    if (['web','event','off'].includes(b.pop)) { c.pop = b.pop; c.webPop = b.pop === 'web'; }
     await q(`INSERT INTO settings(key, value) VALUES('site_cfg', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(c)]);
-    return { webPop: c.webPop !== false };
+    const pop = ['web','event','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
+    return { pop, webPop: pop === 'web' };
   },
   async 'memo.list'(q) {
     const r = await q(`SELECT value FROM settings WHERE key='memos'`);
