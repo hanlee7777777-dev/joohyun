@@ -222,7 +222,7 @@ html body main.wrap.jhWD{margin-top:0!important}
 #jhLb .jhLbSpd[hidden]{display:none!important}
 #jhLb .jhLbSpd.on{background:#ec4899!important;color:#fff!important;border-color:#ec4899!important}
 .jhWP.jhEP3{align-items:flex-end;padding:0 0 calc(18px + env(safe-area-inset-bottom));background:rgba(20,5,12,.62)}
-.jhEP3 .e3Box{--g:22px;width:100%;max-width:430px;animation:wpUp .35s cubic-bezier(.2,.7,.2,1)}
+.jhEP3 .e3Box{position:relative;--g:22px;width:100%;max-width:430px;animation:wpUp .35s cubic-bezier(.2,.7,.2,1)}
 .jhEP3 .e3Top{display:flex;justify-content:space-between;padding:0 calc(var(--g) - 8px) 6px}
 .jhEP3 .e3Top button{border:0;background:none;color:#fff;font:inherit;font-size:16px;font-weight:600;padding:10px 8px;text-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
 .jhEP3 .e3Tr{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 var(--g);scroll-padding:0 var(--g);-webkit-overflow-scrolling:touch}
@@ -231,18 +231,14 @@ html body main.wrap.jhWD{margin-top:0!important}
 .jhEP3 .e3S img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .jhEP3 .e3S:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to bottom,rgba(216,27,114,0),rgba(206,24,106,.72) 48%,rgba(176,16,88,.95))}
 .jhEP3 .e3B{position:absolute;z-index:2;top:14px;left:14px;background:#ec4899;color:#fff;font-weight:900;font-size:12px;letter-spacing:2px;padding:6px 12px 6px 14px;border-radius:999px}
-.jhEP3 .e3T{position:absolute;z-index:2;left:18px;right:18px;bottom:20px;color:#fff;text-align:left;word-break:keep-all}
+.jhEP3 .e3T{position:absolute;z-index:2;left:18px;right:74px;bottom:36px;color:#fff;text-align:left;word-break:keep-all}
 .jhEP3 .e3T b{display:block;font-size:27px;font-weight:900;letter-spacing:-1px;line-height:1.22;text-shadow:0 2px 8px rgba(110,5,50,.4)}
 .jhEP3 .e3T small{display:block;margin-top:6px;font-size:15.5px;font-weight:600;line-height:1.4;opacity:.96}
-.jhEP3 .e3D{display:flex;justify-content:center;gap:6px;padding:11px 0 12px}
+.jhEP3 .e3D{position:absolute;left:0;right:0;bottom:13px;z-index:3;pointer-events:none;display:flex;justify-content:center;gap:6px}
 .jhEP3 .e3D i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.5);transition:width .25s}
 .jhEP3 .e3D i.on{width:20px;background:#fff}
-.jhEP3 .e3Go{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 var(--g);height:54px;border-radius:12px;background:#fff;color:#1d1218;font-size:17.5px;font-weight:800;text-decoration:none}
-.jhEP3 .e3Go:after{content:"";width:8px;height:8px;border:solid #1d1218;border-width:2px 2px 0 0;transform:rotate(45deg)}
 html[lang^="hy"] .jhEP3 .e3T b{font-size:21px;letter-spacing:-.5px}
 html[lang^="hy"] .jhEP3 .e3T small{font-size:14px}
-html[lang^="hy"] .jhEP3 .e3Go{font-size:15px;padding:0 14px}
-.jhEP3 .e3Go:active{background:#ffe4ef}
 .jhEP3 .e3P{background:radial-gradient(circle at 85% 5%,#fff 0,rgba(255,255,255,0) 45%),linear-gradient(150deg,#ffeaf3,#ffb3d3 60%,#f472b0)}
 .jhEP3 .e3P .wpInds{position:absolute;z-index:2;left:18px;right:16px;top:22px;margin:0;gap:8px}
 .jhEP3 .e3P .wpInds span{font-size:15px;padding:6px 12px;border-width:1px;border-radius:999px;color:#7a2b4f}
@@ -251,7 +247,11 @@ html[lang^="hy"] .jhEP3 .e3Go{font-size:15px;padding:0 14px}
 @media (max-width:380px){.jhEP3 .e3P .wpInds{top:18px;gap:6px}.jhEP3 .e3P .wpInds span{font-size:13px;padding:5px 10px}.jhEP3 .e3T b{font-size:24px}}
 html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds{top:18px;gap:5px}
 html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds span{font-size:12px;padding:3px 9px}
-html[data-jhlang]:not([data-jhlang="ko"]) #jhWebPop .e3T b{font-size:23px;letter-spacing:-.5px}
+html[data-jhlang]:not([data-jhlang="ko"]) .jhWP.jhEP3 .e3T b{font-size:23px;letter-spacing:-.5px}
 html[data-jhlang][data-jhlang="hy"] .jhEP3 .e3P .wpInds span{font-size:10px;padding:2px 6px;letter-spacing:-.4px}
 html[data-jhlang][data-jhlang="hy"] .jhEP3 .e3P .wpInds span:nth-child(n+8):not(.indEtc){display:none}
 html[data-jhlang][data-jhlang="hy"] #jhWebPop .e3T b{font-size:19px}
+.jhEP3 .e3S:before{content:"";position:absolute;z-index:3;right:16px;bottom:34px;width:46px;height:46px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d81b72' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 4px 12px rgba(110,5,50,.3)}
+.jhEP3 .e3S:active:before{background-color:#ffe4ef}
+.jhEP3 .e3T b{text-wrap:balance}
+@media (max-width:380px){html[data-jhlang]:not([data-jhlang="ko"]) .jhWP.jhEP3 .e3T b{font-size:19px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3T small{font-size:13.5px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds{gap:4px;top:14px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds span{font-size:10.5px;padding:2px 7px}}
