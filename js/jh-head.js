@@ -179,12 +179,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 히어로가 화면에 보이면 부드럽게 등장 */
 (function(){try{function go(){var ws=document.querySelectorAll('.welcomeWrap');if(!ws.length)return;if(!('IntersectionObserver' in window)){ws.forEach(function(w){w.classList.add('jhHeroOn');});return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('jhHeroOn');io.unobserve(e.target);}});},{threshold:.25});ws.forEach(function(w){io.observe(w);});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();
 /* 홈페이지 제작 팝업 (index만) */
-(function(){try{function go(){var p=document.getElementById('jhWebPop');if(!p)return;var cd=p.querySelector('.wpCard'),mr=document.getElementById('wpMore');if(cd&&mr)cd.addEventListener('click',function(e){if(e.target.closest('a,button'))return;location.href=mr.href;});var k='jhWebPopHide',d=new Date(),t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();try{if(localStorage.getItem(k)===t)return;}catch(e){}
+(function(){try{function go(){var P={web:['jhWebPop','wpMore','wpHide','wpClose','jhWebPopHide'],event:['jhEvtPop','epMore','epHide','epClose','jhEvtPopHide']};if(!document.getElementById('jhWebPop')&&!document.getElementById('jhEvtPop'))return;var d=new Date(),t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),which=null,tm=false,done=false;
+function show(){if(done||!tm||!which)return;done=true;var c=P[which];if(!c)return;var p=document.getElementById(c[0]);if(!p)return;try{if(localStorage.getItem(c[4])===t)return;}catch(e){}
+var cd=p.querySelector('.wpCard'),mr=document.getElementById(c[1]);if(cd&&mr)cd.addEventListener('click',function(e){if(e.target.closest('a,button'))return;location.href=mr.href;});
 function close(){p.hidden=true;document.documentElement.style.overflow='';}
-var ok=null,tm=false;function sh(){if(ok&&tm)p.hidden=false;}fetch('/api/track?cfg=1',{cache:'no-store'}).then(function(r){return r.json();}).then(function(c){ok=c.webPop!==false;sh();}).catch(function(){ok=true;sh();});setTimeout(function(){tm=true;sh();},1200);
-document.getElementById('wpClose').onclick=close;
-document.getElementById('wpHide').onclick=function(){try{localStorage.setItem(k,t);}catch(e){}close();};
-p.addEventListener('click',function(e){if(e.target===p)close();});}
+document.getElementById(c[3]).onclick=close;document.getElementById(c[2]).onclick=function(){try{localStorage.setItem(c[4],t);}catch(e){}close();};p.addEventListener('click',function(e){if(e.target===p)close();});p.hidden=false;}
+fetch('/api/track?cfg=1',{cache:'no-store'}).then(function(r){return r.json();}).then(function(c){which=c.pop||(c.webPop!==false?'web':'off');show();}).catch(function(){});setTimeout(function(){tm=true;show();},1200);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}})();
 
 /* 사진·영상 크게 보기: 영상일 때 2배속(2X) 버튼 */
