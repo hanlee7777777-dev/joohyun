@@ -228,7 +228,7 @@ html body main.wrap.jhWD{margin-top:0!important}
 .jhEP3 .e3Tr{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 var(--g);scroll-padding:0 var(--g);-webkit-overflow-scrolling:touch}
 .jhEP3 .e3Tr::-webkit-scrollbar{display:none}
 .jhEP3 .e3S{position:relative;flex:0 0 100%;aspect-ratio:1/.96;max-height:62vh;border-radius:12px;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.jhEP3 .e3S img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.jhEP3 .e3S img{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .jhEP3 .e3S:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to bottom,rgba(216,27,114,0),rgba(206,24,106,.72) 48%,rgba(176,16,88,.95))}
 .jhEP3 .e3B{position:absolute;z-index:2;top:14px;left:14px;background:#ec4899;color:#fff;font-weight:900;font-size:12px;letter-spacing:2px;padding:6px 12px 6px 14px;border-radius:999px}
 .jhEP3 .e3T{position:absolute;z-index:2;left:18px;right:74px;bottom:36px;color:#fff;text-align:left;word-break:keep-all}
@@ -265,3 +265,24 @@ html[data-jhlang][data-jhlang="hy"] .jhEP3.e3Web .e3T b{font-size:19px}
 .jhEP3 .e3P .wpInds{display:flex;flex-wrap:wrap}
 .jhEP3 .e3P .wpInds span{font-weight:800;background:#fff;border-style:solid;border-color:#f3b6cf;letter-spacing:-.3px;line-height:1.45;white-space:nowrap}
 .jhEP3 .e3P .wpInds .indEtc{background:#fff5f9;border-style:dashed;border-color:#e0337f}
+/* 휴대폰 가로보기: 넓은 배너형 카드 (글 왼쪽 · 사진 오른쪽) */
+@media (orientation:landscape) and (max-height:560px){
+.jhWP.jhEP3{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+.jhWP.jhEP3 .e3Box{--g:max(30px,env(safe-area-inset-left),env(safe-area-inset-right));max-width:none}
+.jhEP3 .e3Top button{padding:6px 8px}
+.jhEP3 .e3Tr{gap:14px}
+.jhEP3.jhEP3 .e3S{flex:0 0 100%;aspect-ratio:auto;height:min(62vh,300px);max-height:none;background:linear-gradient(120deg,#c2185b,#e0337f 60%,#f06aa6)}
+.jhEP3 .e3S img{left:auto;right:0;width:50%;-webkit-mask-image:linear-gradient(to right,transparent,#000 26%);mask-image:linear-gradient(to right,transparent,#000 26%)}
+.jhEP3.e3Web .e3S img{object-position:50% 0}
+html[data-jhlang][data-jhlang="hy"] .jhEP3.jhEP3.jhEP3 .e3T b{font-size:20px}
+.jhEP3.jhEP3 .e3S:after{display:none}
+.jhEP3 .e3B{top:18px;left:28px}
+.jhEP3 .e3T{left:28px;right:51%;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.jhEP3 .e3T b{font-size:30px}
+.jhEP3 .e3T small{font-size:16px;margin-top:8px}
+html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3.jhEP3 .e3T b{font-size:25px}
+.jhEP3 .e3S:before{bottom:18px;right:18px}
+.jhEP3 .e3D,.jhEP3.e3In .e3D{right:auto;left:calc(var(--g) + 28px);bottom:18px;justify-content:flex-start}
+.jhEP3.e3In .e3D{bottom:36px}
+.jhEP3 .e3P .wpInds,html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds{left:52%;right:18px;top:20px}
+}
