@@ -242,16 +242,26 @@ html[lang^="hy"] .jhEP3 .e3T small{font-size:14px}
 .jhEP3 .e3P{background:radial-gradient(circle at 85% 5%,#fff 0,rgba(255,255,255,0) 45%),linear-gradient(150deg,#ffeaf3,#ffb3d3 60%,#f472b0)}
 .jhEP3 .e3P .wpInds{position:absolute;z-index:2;left:18px;right:16px;top:22px;margin:0;gap:8px}
 .jhEP3 .e3P .wpInds span{font-size:15px;padding:6px 12px;border-width:1px;border-radius:999px;color:#7a2b4f}
-#jhWebPop .e3S:after{height:56%;background:linear-gradient(to bottom,rgba(216,27,114,0),rgba(200,22,102,.86) 46%,rgba(176,16,88,.97))}
-#jhWebPop .e3P:after{height:46%}
+.jhEP3.e3Web .e3S:after{height:56%;background:linear-gradient(to bottom,rgba(216,27,114,0),rgba(200,22,102,.86) 46%,rgba(176,16,88,.97))}
+.jhEP3.e3Web .e3P:after{height:46%}
 @media (max-width:380px){.jhEP3 .e3P .wpInds{top:18px;gap:6px}.jhEP3 .e3P .wpInds span{font-size:13px;padding:5px 10px}.jhEP3 .e3T b{font-size:24px}}
 html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds{top:18px;gap:5px}
 html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds span{font-size:12px;padding:3px 9px}
-html[data-jhlang]:not([data-jhlang="ko"]) .jhWP.jhEP3 .e3T b{font-size:23px;letter-spacing:-.5px}
+html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3.jhEP3 .e3T b{font-size:23px;letter-spacing:-.5px}
 html[data-jhlang][data-jhlang="hy"] .jhEP3 .e3P .wpInds span{font-size:10px;padding:2px 6px;letter-spacing:-.4px}
 html[data-jhlang][data-jhlang="hy"] .jhEP3 .e3P .wpInds span:nth-child(n+8):not(.indEtc){display:none}
-html[data-jhlang][data-jhlang="hy"] #jhWebPop .e3T b{font-size:19px}
+html[data-jhlang][data-jhlang="hy"] .jhEP3.e3Web .e3T b{font-size:19px}
 .jhEP3 .e3S:before{content:"";position:absolute;z-index:3;right:16px;bottom:34px;width:46px;height:46px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d81b72' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 4px 12px rgba(110,5,50,.3)}
 .jhEP3 .e3S:active:before{background-color:#ffe4ef}
 .jhEP3 .e3T b{text-wrap:balance}
-@media (max-width:380px){html[data-jhlang]:not([data-jhlang="ko"]) .jhWP.jhEP3 .e3T b{font-size:19px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3T small{font-size:13.5px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds{gap:4px;top:14px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds span{font-size:10.5px;padding:2px 7px}}
+@media (max-width:380px){html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3.jhEP3 .e3T b{font-size:19px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3T small{font-size:13.5px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds{gap:4px;top:14px}html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3 .e3P .wpInds span{font-size:10.5px;padding:2px 7px}}
+.jhEP3.e3In{margin:0 0 6px;padding:0}
+.jhEP3.e3In .e3Box{--g:15px;width:auto;max-width:none;margin:0 -15px;animation:none}
+.jhEP3.e3In .e3Tr{padding-top:4px;padding-bottom:18px}
+.jhEP3.e3In .e3S{border-radius:20px;box-shadow:0 8px 18px rgba(194,24,91,.2)}
+.jhEP3.e3In .e3D{bottom:31px}
+@media (min-width:600px){.jhEP3.e3In .e3S{flex-basis:430px}}
+.jhEP3 .e3T b,.jhEP3 .e3T small{color:#fff!important}
+.jhEP3 .e3P .wpInds{display:flex;flex-wrap:wrap}
+.jhEP3 .e3P .wpInds span{font-weight:800;background:#fff;border-style:solid;border-color:#f3b6cf;letter-spacing:-.3px;line-height:1.45;white-space:nowrap}
+.jhEP3 .e3P .wpInds .indEtc{background:#fff5f9;border-style:dashed;border-color:#e0337f}
