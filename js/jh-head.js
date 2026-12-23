@@ -218,3 +218,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(tick,100);});else setTimeout(tick,100);
   window.addEventListener('load',function(){if(!user)setTimeout(go,50);});
 }catch(e){}})();
+
+/* 홈 팝업(이벤트·홈페이지 제작): 사진 카드 넘기기 (점 표시·자동 넘김·끝없이 반복) */
+(function(){try{function init(){['jhEvtPop','jhWebPop'].forEach(function(id){run(document.getElementById(id));});}
+function run(p){var t=p&&p.querySelector('.e3Tr');if(!t||t.__on)return;t.__on=1;
+var ds=p.querySelectorAll('.e3D i'),n=ds.length,cf=t.firstElementChild.cloneNode(true),cl=t.lastElementChild.cloneNode(true);[cf,cl].forEach(function(c){c.setAttribute('aria-hidden','true');c.tabIndex=-1;});t.appendChild(cf);t.insertBefore(cl,t.firstElementChild);
+var c=t.children,user=false,tm=0,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function step(){return c[1].offsetLeft-c[0].offsetLeft;}
+function at(){return Math.round(t.scrollLeft/step());}
+function dots(){var k=(at()-1+n)%n;for(var i=0;i<n;i++)ds[i].classList.toggle('on',i===k);}
+function jump(i){t.scrollTo({left:step()*i,behavior:'instant'});}
+function settle(){var i=at();if(i===0)jump(n);else if(i===n+1)jump(1);dots();}
+t.addEventListener('scroll',function(){dots();clearTimeout(tm);tm=setTimeout(settle,130);},{passive:true});
+['touchstart','pointerdown','wheel'].forEach(function(e){t.addEventListener(e,function(){user=true;},{passive:true});});
+function open(){if(!p.hidden){jump(1);dots();}}
+new MutationObserver(open).observe(p,{attributes:true,attributeFilter:['hidden']});open();window.addEventListener('resize',open);
+if(!still)setInterval(function(){if(p.hidden||user||document.hidden)return;t.scrollTo({left:step()*(at()+1),behavior:'smooth'});},3500);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}catch(e){}})();
