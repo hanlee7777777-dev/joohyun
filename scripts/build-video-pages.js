@@ -92,6 +92,9 @@ function run() {
     const rs = fs.existsSync(rsF) ? fs.readFileSync(rsF, 'utf8') : '';
     const rb = block(rs, '<div class="foot subFoot3">'); const foot = rb ? rs.slice(rb[0], rb[1]) : '';
     const P = pre(L.folder), U = UI[L.code] || UI.en;
+    // 다른 페이지 맨 아래에 있는 바로가기 버튼 묶음을 영상 페이지에도 넣음
+    const qb = block(tpl, '<div class="wdQ">'); const quick = qb ? tpl.slice(qb[0], qb[1]).replace(/href="\/video"/g, 'href="' + P + '/video"') : '';
+    const quickList = quick.replace(/\s*<a class="qBtn[^"]*jhVidBtn"[\s\S]*?<\/a>/, '');
     const items = [];
     for (const c of cfg) {
       const ld = ldOf(L.folder, c.page).find(o => String(o.contentUrl || '').split('?')[0].endsWith('/' + c.file));
@@ -118,12 +121,12 @@ function run() {
         `<div class="jhPromoTr" style="margin:12px 0 0"><p>${xe(it.body || '')}</p></div>` +
         `<a class="vdMore" href="${P}/${it.page === 'index' ? '' : it.page}?v=${encodeURIComponent(it.file.replace(/\.mp4$/,''))}">${xe(U.more)} ›</a>` +
         `<div class="vdH2">${xe(U.others)}</div><div class="vdGrid">${others.map(card).join('')}</div>` +
-        `<a class="vdMore" href="${P}/video">${xe(U.all)} ›</a>`;
+        `<a class="vdMore" href="${P}/video">${xe(U.all)} ›</a>` + quick;
       fs.writeFileSync(path.join(OUT, L.folder || '', 'video', it.slug + '.html'), makePage(L, tpl, foot, 'video/' + it.slug, title, desc, it.name, main, ldTag, it.poster));
       made++;
       sm.push({ loc: canon, it });
     }
-    const listMain = `<div class="jhPhTtl" style="margin:6px 0 12px">${xe(U.nav)}</div><div class="vdGrid">${items.map(card).join('')}</div>`;
+    const listMain = `<div class="jhPhTtl" style="margin:6px 0 12px">${xe(U.nav)}</div><div class="vdGrid">${items.map(card).join('')}</div>` + quickList;
     fs.writeFileSync(path.join(OUT, L.folder || '', 'video', 'index.html'), makePage(L, tpl, foot, 'video', U.nav + ' | J.JOOHYUN', U.listDesc, U.nav, listMain, '', items[0].poster));
     sm.push({ loc: BASE + P + '/video' });
     // 같은 언어 페이지들의 영상 링크를 그 언어 주소로
