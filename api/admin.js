@@ -274,7 +274,7 @@ const A = {
     const from = /^\d{4}-\d{2}-\d{2}$/.test(b.from || '') ? b.from : null, to = /^\d{4}-\d{2}-\d{2}$/.test(b.to || '') ? b.to : null;
     if (!from || !to) throw new Error('기간이 올바르지 않아요');
     const P = [from, to], W = `day >= $1::date AND day < $2::date`;
-    const [tot] = await q(`SELECT COUNT(*)::int AS views, COUNT(*) FILTER (WHERE uniq)::int AS visitors, COUNT(*) FILTER (WHERE uniq AND mobile)::int AS mobile, COUNT(*) FILTER (WHERE uniq AND lang<>'ko')::int AS foreign_lang FROM pageviews WHERE ${W}`, P);
+    const [tot] = await q(`SELECT COUNT(*)::int AS views, COUNT(*) FILTER (WHERE uniq)::int AS visitors, COUNT(*) FILTER (WHERE uniq AND mobile AND device IS DISTINCT FROM 'tablet')::int AS phone, COUNT(*) FILTER (WHERE uniq AND device='tablet')::int AS tablet, COUNT(*) FILTER (WHERE uniq AND mobile IS NOT TRUE)::int AS pc, COUNT(*) FILTER (WHERE uniq AND device IS NULL)::int AS dev_old, COUNT(*) FILTER (WHERE uniq AND lang<>'ko')::int AS foreign_lang FROM pageviews WHERE ${W}`, P);
     const days = await q(`SELECT day::text AS day, COUNT(*)::int AS views, COUNT(*) FILTER (WHERE uniq)::int AS visitors FROM pageviews WHERE ${W} GROUP BY day ORDER BY day`, P);
     const pages = await q(`WITH v AS (SELECT path, ref, sid, dur_ms, ROW_NUMBER() OVER (PARTITION BY sid ORDER BY ts DESC) AS rn FROM pageviews WHERE ${W})
       SELECT path, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE ref IS NOT NULL)::int AS entry, COUNT(*) FILTER (WHERE ref IS NULL)::int AS inner,
@@ -289,8 +289,9 @@ const A = {
     const flows = await q(`SELECT prev, path, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND prev IS NOT NULL GROUP BY prev, path ORDER BY n DESC LIMIT 15`, P);
     const refs = await q(`SELECT ref AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND ref IS NOT NULL GROUP BY ref ORDER BY n DESC LIMIT 10`, P);
     const countries = await q(`SELECT COALESCE(country,'?') AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq GROUP BY 1 ORDER BY n DESC LIMIT 10`, P);
+    const hours = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY 1 ORDER BY 1`, P);
     const langs = await q(`SELECT lang AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY lang ORDER BY n DESC`, P);
-    return { ...tot, days, pages, entries, flows, refs, countries, langs, clicks, clickPages, sess, contact: ct.contact_sessions };
+    return { ...tot, days, hours, pages, entries, flows, refs, countries, langs, clicks, clickPages, sess, contact: ct.contact_sessions };
   },
   async 'stats.summary'(q, b) {
     const from = b.from, to = b.to; // to는 포함하지 않음

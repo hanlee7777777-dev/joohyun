@@ -64,10 +64,13 @@ module.exports = async (req, res) => {
     let prev = null;
     if (ref === null) { try { const u = new URL(String(b.r)); prev = (u.pathname || '/').replace(/\.html$/, '').replace(/\/index$/, '/').slice(0, 120); if (prev.startsWith('/admin') || prev === path) prev = null; } catch (e) {} }
     const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase() || null;
-    const mobile = /mobile|android|iphone|ipad/i.test(ua);
+    // 기기 구분: phone / tablet / pc (아이패드·갤럭시탭은 PC처럼 접속하기도 해서 브라우저가 알려준 값(b.d)을 함께 봄)
+    let device = /ipad|tablet|playbook|silk|sm-t\d|sm-x\d/i.test(ua) || (/android/i.test(ua) && !/mobile/i.test(ua)) ? 'tablet' : /mobile|android|iphone|ipod/i.test(ua) ? 'phone' : 'pc';
+    if (device === 'pc' && (b.d === 'tablet' || b.d === 'phone')) device = b.d;
+    const mobile = device !== 'pc';
     if (!ready) { await ensureTables(); ready = true; }
     const q = await db();
-    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq, prev, vid, sid) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [path, lang, ref, country, mobile, !!b.u, prev, idv(b.vid), idv(b.sid)]);
+    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq, prev, vid, sid, device) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [path, lang, ref, country, mobile, !!b.u, prev, idv(b.vid), idv(b.sid), device]);
   } catch (e) { /* 방문 기록 실패는 무시 */ }
   res.statusCode = 204; res.end();
 };
