@@ -139,17 +139,18 @@ const A = {
   async 'site.get'(q) {
     const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`);
     let c = {}; try { c = JSON.parse(r[0] ? r[0].value : '{}') || {}; } catch (e) { c = {}; }
-    const pop = ['web','event','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
-    return { pop, webPop: pop === 'web' };
+    const pop = ['web','event','auto','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
+    return { pop, webPop: pop === 'web', popMin: [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60 };
   },
   async 'site.set'(q, b) {
     const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`);
     let c = {}; try { c = JSON.parse(r[0] ? r[0].value : '{}') || {}; } catch (e) { c = {}; }
     if ('webPop' in b) { c.webPop = !!b.webPop; c.pop = b.webPop ? 'web' : 'off'; }
-    if (['web','event','off'].includes(b.pop)) { c.pop = b.pop; c.webPop = b.pop === 'web'; }
+    if (['web','event','auto','off'].includes(b.pop)) { c.pop = b.pop; c.webPop = b.pop === 'web'; }
+    if ([30, 60, 180, 360, 720, 1440].includes(Number(b.popMin))) c.popMin = Number(b.popMin);
     await q(`INSERT INTO settings(key, value) VALUES('site_cfg', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(c)]);
-    const pop = ['web','event','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
-    return { pop, webPop: pop === 'web' };
+    const pop = ['web','event','auto','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
+    return { pop, webPop: pop === 'web', popMin: [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60 };
   },
   async 'memo.list'(q) {
     const r = await q(`SELECT value FROM settings WHERE key='memos'`);

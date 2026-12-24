@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET' && /[?&]cfg=1/.test(req.url || '')) {
     // 홈페이지 설정(공개): 홈 팝업 표시 여부만 알려줌
     let webPop = true, pop = 'web';
-    try { if (!ready) { await ensureTables(); ready = true; } const q = await db(); const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`); const c = JSON.parse(r[0] ? r[0].value : '{}') || {}; pop = ['web','event','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off'); webPop = pop === 'web'; } catch (e) {}
+    try { if (!ready) { await ensureTables(); ready = true; } const q = await db(); const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`); const c = JSON.parse(r[0] ? r[0].value : '{}') || {}; pop = ['web','event','auto','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off'); if (pop === 'auto') { /* 정한 시간마다 번갈아 (한국시간 0시 기준) */ const m = [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60; pop = Math.floor((Date.now() + 32400000) / (m * 60000)) % 2 ? 'web' : 'event'; } webPop = pop === 'web'; } catch (e) {}
     res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ webPop, pop }));
   }
   if (req.method !== 'POST') { res.statusCode = 204; return res.end(); }
