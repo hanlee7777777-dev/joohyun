@@ -291,3 +291,35 @@ html.jhLock{overflow:hidden!important}
 .jhWP.jhEP3{touch-action:none;overscroll-behavior:contain}
 .jhWP.jhEP3 .e3Tr,.jhWP.jhEP3 .e3Tr *{touch-action:pan-x}
 .jhWP.jhEP3 .e3Tr{overscroll-behavior:contain}
+/* 홈페이지 제작 페이지: 세로로 긴 상세 카드 */
+.lg .e3Tr{align-items:stretch}
+.jhEP3.jhEP3.lg .lgS{aspect-ratio:auto;height:auto;max-height:none;min-height:590px;display:flex;flex-direction:column;background:#b01058;border:1.5px solid #ec4899;box-shadow:0 8px 18px rgba(194,24,91,.2);cursor:default}
+.lg .lgS:before,.lg .lgS:after{display:none!important}
+.lg .lgV{position:relative;flex:1 1 0;min-height:190px;overflow:hidden}
+.lg .lgV:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:70px;background:linear-gradient(to bottom,rgba(217,42,125,0),#d92a7d)}
+.lg .lgS .lgV img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.lg .lgC{background:radial-gradient(circle at 85% 5%,#fff 0,rgba(255,255,255,0) 45%),linear-gradient(150deg,#ffeaf3,#ffb3d3 60%,#f472b0)}
+.lg .lgC .wpInds{position:absolute;left:18px;right:14px;top:26px;gap:10px 8px;display:flex;flex-wrap:wrap}
+.lg .lgC .wpInds span{font-size:15.5px;font-weight:800;padding:8px 13px;border-radius:999px;background:#fff;border:1px solid #f3b6cf;color:#7a2b4f;white-space:nowrap;line-height:1.4}
+.lg .lgC .wpInds .indEtc{border-style:dashed;border-color:#e0337f;background:#fff5f9}
+.lg .lgB{background:linear-gradient(to bottom,#d92a7d,#b01058);position:relative;z-index:2;padding:6px 16px 40px;color:#fff;word-break:keep-all;text-align:left}
+.lg .lgH{font-size:25px;font-weight:900;letter-spacing:-.9px;line-height:1.25;text-wrap:balance;color:#fff}
+.lg .lgP{margin-top:5px;font-size:15.5px;font-weight:600;line-height:1.4;color:#fff}
+.lg ul{list-style:none;margin:13px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.lg li{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:13px;padding:8px 11px}
+.lg li i{flex:0 0 32px;height:32px;border-radius:10px;background:#fff;font-style:normal;font-size:17px;display:flex;align-items:center;justify-content:center}
+.lg li b{display:block;color:#fff!important;font-size:15.5px;font-weight:800;line-height:1.3;letter-spacing:-.3px}
+.lg li span{display:block;color:#fff;font-size:13px;line-height:1.4;margin-top:1px;opacity:.95}
+.jhEP3.jhEP3.e3In.lg .e3D{left:0;right:0;bottom:34px;justify-content:center}
+.lg .lgS .lgV img{left:0;right:0;-webkit-mask-image:none!important;mask-image:none!important}
+@media (min-width:600px){.jhEP3.jhEP3.lg .lgS{flex:0 0 430px}}
+html[data-jhlang]:not([data-jhlang="ko"]) .lg .lgH{font-size:22px;letter-spacing:-.4px}
+html[data-jhlang]:not([data-jhlang="ko"]) .lg .lgP{font-size:14.5px}
+html[data-jhlang]:not([data-jhlang="ko"]) .lg li b{font-size:14.5px}
+html[data-jhlang]:not([data-jhlang="ko"]) .lg .lgC{min-height:215px}
+html[data-jhlang]:not([data-jhlang="ko"]) .lg .lgC .wpInds{gap:7px 6px;top:20px}
+html[data-jhlang]:not([data-jhlang="ko"]) .lg .lgC .wpInds span{font-size:12.5px;padding:4px 10px}
+html[data-jhlang][data-jhlang="hy"] .lg .lgH{font-size:19px}
+html[data-jhlang][data-jhlang="hy"] .lg .lgC .wpInds span{font-size:11px;padding:3px 8px}
+.lg .lgV img{pointer-events:none}
+.lg .lgSm{position:absolute;z-index:2;right:14px;top:14px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:2px;color:#c2185b;background:#fff;border-radius:99px;padding:5px 9px 5px 11px}
