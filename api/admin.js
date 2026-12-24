@@ -289,9 +289,10 @@ const A = {
     const flows = await q(`SELECT prev, path, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND prev IS NOT NULL GROUP BY prev, path ORDER BY n DESC LIMIT 15`, P);
     const refs = await q(`SELECT ref AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND ref IS NOT NULL GROUP BY ref ORDER BY n DESC LIMIT 10`, P);
     const countries = await q(`SELECT COALESCE(country,'?') AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq GROUP BY 1 ORDER BY n DESC LIMIT 10`, P);
-    const hours = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY 1 ORDER BY 1`, P);
+    const hours = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE uniq)::int AS u FROM pageviews WHERE ${W} GROUP BY 1 ORDER BY 1`, P);
+    const hourClicks = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n FROM page_clicks WHERE ${W} AND kind IN ('kakao','line','tel','sms','dm','form_kakao','form_line','form_sms') GROUP BY 1 ORDER BY 1`, P);
     const langs = await q(`SELECT lang AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY lang ORDER BY n DESC`, P);
-    return { ...tot, days, hours, pages, entries, flows, refs, countries, langs, clicks, clickPages, sess, contact: ct.contact_sessions };
+    return { ...tot, days, hours, hourClicks, pages, entries, flows, refs, countries, langs, clicks, clickPages, sess, contact: ct.contact_sessions };
   },
   async 'stats.summary'(q, b) {
     const from = b.from, to = b.to; // to는 포함하지 않음
