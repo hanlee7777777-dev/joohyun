@@ -104,7 +104,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var vid=rid(), shown=Date.now(), visMs=0, visAt=document.visibilityState==='visible'?Date.now():0, durSent=0;
  function post(o){ var d=JSON.stringify(o); try{ if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([d],{type:'text/plain'})))return; }catch(e){} try{ fetch('/api/track',{method:'POST',body:d,keepalive:true,headers:{'Content-Type':'text/plain'}}); }catch(e){} }
  var src=(location.search.match(/[?&]src=([\w-]{1,30})/)||[])[1]||''; if(src){ try{ var cu=new URL(location.href); cu.searchParams.delete('src'); history.replaceState(history.state,'',cu.pathname+cu.search+cu.hash); }catch(e){} }
- function pv(){ var o={p:location.pathname,l:l,r:document.referrer||'',u:u,vid:vid,sid:sid}; if(src){o.s=src;src='';} post(o); }
+ /* PC처럼 접속하는 아이패드·갤럭시탭 구분: 손가락 터치 + 맥/리눅스 표시 */
+ function dev(){ var n=navigator, a=n.userAgent||''; if((n.maxTouchPoints||0)>1&&/Macintosh|X11; Linux/i.test(a)&&!/CrOS/.test(a)) return Math.min(screen.width,screen.height)>=600?'tablet':'phone'; return ''; }
+ function pv(){ var o={p:location.pathname,l:l,r:document.referrer||'',u:u,vid:vid,sid:sid,d:dev()}; if(src){o.s=src;src='';} post(o); }
  function dur(){ var ms=visMs+(visAt?Date.now()-visAt:0); if(ms-durSent<1000) return; durSent=ms; post({t:'dur',vid:vid,ms:Math.round(ms)}); }
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); } else { visAt=Date.now(); } });
  window.addEventListener('pagehide',function(){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); });
