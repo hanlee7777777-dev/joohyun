@@ -169,5 +169,16 @@
   "page": "suggestion",
   "title": "붙임머리 시술 현장 영상 | 제이주현",
   "desc": "긴 시술 시간도 즐겁게. 원장과 이야기 나누며 받는 붙임머리 현장 영상."
+ },
+ {
+  "slug": "custom-rainbow-hair-extensions",
+  "file": "rainbow-hair-extensions-custom-made-silent.mp4",
+  "page": "color-point",
+  "i18n": {
+   "file": "common",
+   "key": "cp_rb_desc"
+  },
+  "title": "자체 제작 레인보우 붙임머리 영상 | 제이주현",
+  "desc": "레인보우 붙임머리 창시자 제이주현이 직접 디자인하고 제작하는 레인보우 컬러 영상."
  }
 ]
