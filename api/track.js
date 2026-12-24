@@ -64,13 +64,17 @@ module.exports = async (req, res) => {
     let prev = null;
     if (ref === null) { try { const u = new URL(String(b.r)); prev = (u.pathname || '/').replace(/\.html$/, '').replace(/\/index$/, '/').slice(0, 120); if (prev.startsWith('/admin') || prev === path) prev = null; } catch (e) {} }
     const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase() || null;
+    // 지역: 인터넷 회선 위치로 추정한 시·도 코드와 도시 이름만 저장 (IP는 저장 안 함)
+    const region = String(req.headers['x-vercel-ip-country-region'] || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 5).toUpperCase() || null;
+    let city = String(req.headers['x-vercel-ip-city'] || ''); try { city = decodeURIComponent(city); } catch (e) {}
+    city = city.replace(/[<>"&]/g, '').trim().slice(0, 60) || null;
     // 기기 구분: phone / tablet / pc (아이패드·갤럭시탭은 PC처럼 접속하기도 해서 브라우저가 알려준 값(b.d)을 함께 봄)
     let device = /ipad|tablet|playbook|silk|sm-t\d|sm-x\d/i.test(ua) || (/android/i.test(ua) && !/mobile/i.test(ua)) ? 'tablet' : /mobile|android|iphone|ipod/i.test(ua) ? 'phone' : 'pc';
     if (device === 'pc' && (b.d === 'tablet' || b.d === 'phone')) device = b.d;
     const mobile = device !== 'pc';
     if (!ready) { await ensureTables(); ready = true; }
     const q = await db();
-    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq, prev, vid, sid, device) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [path, lang, ref, country, mobile, !!b.u, prev, idv(b.vid), idv(b.sid), device]);
+    await q(`INSERT INTO pageviews(path, lang, ref, country, mobile, uniq, prev, vid, sid, device, region, city) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, [path, lang, ref, country, mobile, !!b.u, prev, idv(b.vid), idv(b.sid), device, region, city]);
   } catch (e) { /* 방문 기록 실패는 무시 */ }
   res.statusCode = 204; res.end();
 };

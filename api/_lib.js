@@ -81,6 +81,8 @@ async function ensureTables() {
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS sid TEXT`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS dur_ms INTEGER`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS device TEXT`);
+  await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS region TEXT`);
+  await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS city TEXT`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_vid ON pageviews(vid)`);
   await q(`CREATE TABLE IF NOT EXISTS page_clicks (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), day DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Seoul')::date, path TEXT, kind TEXT NOT NULL, lang TEXT, sid TEXT)`);
   await q(`CREATE INDEX IF NOT EXISTS page_clicks_day ON page_clicks(day)`);
