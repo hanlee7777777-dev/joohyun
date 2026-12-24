@@ -113,6 +113,8 @@ textarea.i{min-height:80px;resize:vertical}
 .hbar .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
 .hbar .track{height:9px;background:#f6e6ed;border-radius:6px;overflow:hidden}
 .hbar .track i{display:block;height:100%;background:linear-gradient(90deg,#f48fb1,#c2185b);border-radius:6px}
+.bars.hrs{border-bottom:0;gap:2px;height:160px;overflow:hidden}.hrs .b{min-width:0!important}.hrs .b i{opacity:.55}.hrs .b.mx i{opacity:1}.hrs em{font-style:normal;font-size:9.5px;font-weight:700;color:#8a7a86;margin-bottom:2px;white-space:nowrap}.hrs .mx em{color:#c2185b;font-size:11.5px}.hrs .b span{white-space:nowrap}
+.dvBar{display:flex;gap:3px;height:16px;border-radius:999px;overflow:hidden}.dvBar i{display:block;min-width:4px}.dvG{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.dvG div{border:1.5px solid;border-radius:14px;padding:10px 4px;text-align:center;background:#fff}.dvG svg{display:block;width:28px;height:28px;margin:0 auto 4px}.dvG span{display:block;font-size:13px;font-weight:700;color:var(--tx)}.dvG b{display:block;font-size:20px;line-height:1.25}.dvG small{font-size:12.5px;color:var(--mu)}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
 .kpi b{display:block;font-size:19px;color:var(--pk);margin-top:2px}
@@ -811,17 +813,34 @@ function vDailySheet(from,to){
   }).catch(function(e){ var L=bg.querySelector('#vdList'); if(L) L.innerHTML='<div class="empty">불러오지 못했어요</div>'; fail(e); });
 }
 function fmtDur(ms){ ms=+ms||0; var sec=Math.round(ms/1000); if(sec<60) return sec+'초'; var m=Math.floor(sec/60), r2=sec%60; return m+'분'+(r2?' '+r2+'초':''); }
+function hourCard(d,from,to){
+  var m=[],i; for(i=0;i<24;i++) m.push(0); (d.hours||[]).forEach(function(r){ m[r.h]=r.n; });
+  var mx=Math.max.apply(null,m); if(!mx) return ''; var top=m.indexOf(mx), one=addDays(from,1)===to;
+  var lb=one?(from===new Date(Date.now()+324e5).toISOString().slice(0,10)?'오늘':(+from.slice(5,7))+'월 '+(+from.slice(8))+'일'):'이 기간 합계';
+  return '<div class="card"><div class="sec-h"><h3>시간대별 조회 <small style="font-size:12.5px;font-weight:600;color:#9a8a92">'+lb+'</small></h3></div><div class="bars hrs">'+m.map(function(v,h){ return '<div class="b'+(v===mx?' mx':'')+'" title="'+h+'시 '+v+'회">'+(v&&(mx<100||v===mx)?'<em>'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*76)+'%"></i><span>'+(h%3===0?h:'&nbsp;')+'</span></div>'; }).join('')+'</div><p class="muted" style="margin:8px 0 0;font-size:12px">아래 숫자 = 시(0~23시) · 가장 많은 시간 <b style="color:#c2185b">'+top+'시~'+(top+1)+'시</b> ('+mx+'회)</p></div>';
+}
+function devCard(d){
+  var L=[['휴대폰',d.phone||0,'#c2185b','<rect x="7" y="2" width="10" height="20" rx="2.4"/><path d="M11 18.6h2"/>'],['태블릿',d.tablet||0,'#7e57c2','<rect x="4" y="2.5" width="16" height="19" rx="2.2"/><path d="M11 18.4h2"/>'],['PC',d.pc||0,'#1e88a8','<rect x="2.5" y="4" width="19" height="12.5" rx="1.8"/><path d="M8.5 20.5h7M12 16.5v4"/>']];
+  var T=L[0][1]+L[1][1]+L[2][1]; if(!T) return '';
+  var ps=L.map(function(x){ return Math.floor(x[1]/T*100); }), rm=100-ps[0]-ps[1]-ps[2];
+  L.map(function(x,i){ return [x[1]/T*100-ps[i],i]; }).sort(function(a,b){ return b[0]-a[0]; }).slice(0,rm).forEach(function(x){ ps[x[1]]++; });
+  return '<div class="card"><div class="sec-h"><h3>휴대폰 · 태블릿 · PC</h3></div><div class="dvBar">'+L.map(function(x){ return x[1]?'<i style="flex:'+x[1]+' 0 0;background:'+x[2]+'"></i>':''; }).join('')+'</div><div class="dvG">'+
+    L.map(function(x,i){ return '<div style="border-color:'+x[2]+'"><svg viewBox="0 0 24 24" fill="none" stroke="'+x[2]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+x[3]+'</svg><span>'+x[0]+'</span><b style="color:'+x[2]+'">'+ps[i]+'%</b><small>'+x[1]+'명</small></div>'; }).join('')+
+    '</div><p class="muted" style="margin:10px 0 0;font-size:12px;line-height:1.55">태블릿 = 아이패드·갤럭시탭 등'+(d.dev_old?'<br>태블릿 구분은 새로 넣은 기능이라, 그 전에 온 '+d.dev_old+'명은 태블릿이 휴대폰이나 PC에 섞여 있어요':'')+'</p></div>';
+}
 function renderVisits(from,to){
   var box=$('#vBody'); if(!box) return; box.innerHTML='<div class="card empty">방문자 불러오는 중…</div>';
   api('visits.stats',{from:from,to:to}).then(function(d){
     if(!$('#vBody')) return;
-    var h='<div class="sec-title vst"><span>🌐 홈페이지 방문자</span><button type="button" class="vdBtn" id="vDaily">📅 일별 방문자 ›</button></div><div class="kpi"><div><span>방문자</span><b>'+d.visitors+'명</b></div><div><span>페이지 조회</span><b>'+d.views+'회</b></div><div><span>휴대폰 방문</span><b>'+(d.visitors?Math.round(d.mobile/d.visitors*100):0)+'%</b></div><div><span>외국어로 본 방문</span><b>'+d.foreign_lang+'명</b></div>'+
+    var h='<div class="sec-title vst"><span>🌐 홈페이지 방문자</span><button type="button" class="vdBtn" id="vDaily">📅 일별 방문자 ›</button></div><div class="kpi"><div><span>방문자</span><b>'+d.visitors+'명</b></div><div><span>페이지 조회</span><b>'+d.views+'회</b></div><div><span>휴대폰 방문</span><b>'+(d.visitors?Math.round(d.phone/d.visitors*100):0)+'%</b></div><div><span>외국어로 본 방문</span><b>'+d.foreign_lang+'명</b></div>'+
       (d.sess&&d.sess.sessions?'<div><span>평균 머문 시간</span><b>'+fmtDur(d.sess.avg_ms)+'</b></div><div><span>1회 방문당 페이지</span><b>'+d.sess.avg_pages+'쪽</b></div><div><span>문의 버튼 누른 방문</span><b>'+(d.contact||0)+'회</b></div><div><span>문의 전환율</span><b>'+Math.round((d.contact||0)/d.sess.sessions*100)+'%</b></div>':'')+'</div><p class="muted" style="margin:8px 2px 0;font-size:12px;line-height:1.55">ℹ️ 방문자 = 기기(브라우저) 1대당 하루 1명 (한국시간 0시 기준) · IP로 세지 않아요<br>· 같은 날 다시 들어오면 조회수만 올라가요<br>· 같은 와이파이라도 폰이 다르면 각각 1명<br>· 한 사람이 폰·PC, 인스타 앱·크롬, 시크릿 모드로 들어오면 따로 세져요<br>· 관리자 기기와 검색 로봇은 세지 않아요</p>';
     if(!d.views){ $('#vBody').innerHTML=h+'<div class="card empty">아직 이 기간 방문 기록이 없어요<br><span class="muted">기록은 이 기능을 올린 날부터 쌓여요. 관리자로 로그인한 기기의 방문은 세지 않아요</span></div>'; vDailyBind(from,to); return; }
     var map={}; d.days.forEach(function(x){ map[x.day]=x; }); var pts=[], n=0; for(var x=from;x<to&&n<400;x=addDays(x,1),n++) pts.push(x);
     if(pts.length>1&&pts.length<=62){ var mx=Math.max.apply(null,pts.map(function(p){ return map[p]?map[p].visitors:0; }).concat([1])), many=pts.length>15;
       h+='<div class="card"><div class="sec-h"><h3>일별 방문자</h3><span class="muted" style="font-size:12px">막대를 누르면 그날만 보여요</span></div><div class="bars vbarsC">'+pts.map(function(p){ var v=map[p]?map[p].visitors:0, dd=+p.slice(8); return '<div class="b" data-vday="'+p+'" title="'+v+'명">'+(v?'<em class="bv">'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*82)+'%"></i><span>'+((!many||dd===1||dd%5===0)?dd:'')+'</span></div>'; }).join('')+'</div></div>'; }
     function hb(title,rows,nameOf){ if(!rows.length) return ''; var tot=rows.reduce(function(a,r){ return a+r.n; },0)||1, m2=Math.max.apply(null,rows.map(function(r){return r.n;}).concat([1])); return '<div class="card"><div class="sec-h"><h3>'+title+'</h3></div>'+rows.map(function(r){ return '<div class="hbar"><div class="top"><span>'+esc(nameOf(r))+'</span><span style="white-space:nowrap"><b>'+r.n+'</b> <span class="muted">'+Math.round(r.n/tot*100)+'%</span></span></div><div class="track"><i style="width:'+Math.max(2,Math.round(r.n/m2*100))+'%"></i></div></div>'; }).join('')+'</div>'; }
+    h+=hourCard(d,from,to);
+    h+=devCard(d);
     h+=hb('유입 경로',d.refs,function(r){ return r.k; });
     if(d.pages.length){ var pm=Math.max.apply(null,d.pages.map(function(r){return r.n;}).concat([1]));
       h+='<div class="card"><div class="sec-h"><h3>많이 본 페이지</h3></div><p class="muted" style="margin:-4px 0 10px;font-size:12.5px"><span class="lg lgE"></span>바로 들어옴(검색·인스타·링크로 그 페이지에 처음 도착) <span class="lg lgI"></span>사이트 안에서 이동</p>'+d.pages.map(function(r){ var e=r.entry||0, i=r.inner||0; return '<div class="hbar"><div class="top"><span>'+esc(pageName(r.path))+'</span><span style="white-space:nowrap"><b>'+r.n+'</b></span></div><div class="track split"><i class="e" style="width:'+(e/pm*100)+'%"></i><i class="in" style="width:'+(i/pm*100)+'%"></i></div><div class="muted" style="font-size:12px;margin-top:3px">바로 들어옴 '+e+' · 사이트 안 이동 '+i+(r.n?' ('+Math.round(i/r.n*100)+'%)':'')+(r.tracked?'<br>평균 '+(r.avg_ms!=null?fmtDur(r.avg_ms):'-')+' 머묾 · 여기서 나감 <b style="color:#c2185b">'+Math.round(r.exits/r.tracked*100)+'%</b>':'')+'</div></div>'; }).join('')+'</div>'; }
