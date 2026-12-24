@@ -113,6 +113,7 @@ textarea.i{min-height:80px;resize:vertical}
 .hbar .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
 .hbar .track{height:9px;background:#f6e6ed;border-radius:6px;overflow:hidden}
 .hbar .track i{display:block;height:100%;background:linear-gradient(90deg,#f48fb1,#c2185b);border-radius:6px}
+.hrT{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:6px}.hrT button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 4px;font:inherit;color:var(--tx);text-align:center}.hrT span{display:block;font-size:12.5px;font-weight:700}.hrT b{display:block;font-size:17px;color:var(--pk);margin-top:1px}.hrT .on{background:var(--pk);border-color:var(--pk);color:#fff}.hrT .on b{color:#fff}
 .bars.hrs{border-bottom:0;gap:2px;height:160px;overflow:hidden}.hrs .b{min-width:0!important}.hrs .b i{opacity:.55}.hrs .b.mx i{opacity:1}.hrs em{font-style:normal;font-size:9.5px;font-weight:700;color:#8a7a86;margin-bottom:2px;white-space:nowrap}.hrs .mx em{color:#c2185b;font-size:11.5px}.hrs .b span{white-space:nowrap}
 .dvBar{display:flex;gap:3px;height:16px;border-radius:999px;overflow:hidden}.dvBar i{display:block;min-width:4px}.dvG{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.dvG div{border:1.5px solid;border-radius:14px;padding:10px 4px;text-align:center;background:#fff}.dvG svg{display:block;width:28px;height:28px;margin:0 auto 4px}.dvG span{display:block;font-size:13px;font-weight:700;color:var(--tx)}.dvG b{display:block;font-size:20px;line-height:1.25}.dvG small{font-size:12.5px;color:var(--mu)}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
@@ -814,11 +815,17 @@ function vDailySheet(from,to){
 }
 function fmtDur(ms){ ms=+ms||0; var sec=Math.round(ms/1000); if(sec<60) return sec+'초'; var m=Math.floor(sec/60), r2=sec%60; return m+'분'+(r2?' '+r2+'초':''); }
 function hourCard(d,from,to){
-  var m=[],i; for(i=0;i<24;i++) m.push(0); (d.hours||[]).forEach(function(r){ m[r.h]=r.n; });
-  var mx=Math.max.apply(null,m); if(!mx) return ''; var top=m.indexOf(mx), one=addDays(from,1)===to;
+  if(!(d.hours||[]).length) return ''; var one=addDays(from,1)===to;
   var lb=one?(from===new Date(Date.now()+324e5).toISOString().slice(0,10)?'오늘':(+from.slice(5,7))+'월 '+(+from.slice(8))+'일'):'이 기간 합계';
-  return '<div class="card"><div class="sec-h"><h3>시간대별 조회 <small style="font-size:12.5px;font-weight:600;color:#9a8a92">'+lb+'</small></h3></div><div class="bars hrs">'+m.map(function(v,h){ return '<div class="b'+(v===mx?' mx':'')+'" title="'+h+'시 '+v+'회">'+(v&&(mx<100||v===mx)?'<em>'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*76)+'%"></i><span>'+(h%3===0?h:'&nbsp;')+'</span></div>'; }).join('')+'</div><p class="muted" style="margin:8px 0 0;font-size:12px">아래 숫자 = 시(0~23시) · 가장 많은 시간 <b style="color:#c2185b">'+top+'시~'+(top+1)+'시</b> ('+mx+'회)</p></div>';
+  function arr(rows,k){ var m=[],i; for(i=0;i<24;i++) m.push(0); (rows||[]).forEach(function(r){ m[r.h]=+r[k]||0; }); return m; }
+  var T=[['u','방문자','명','사람 수예요. 하루에 여러 번 들어와도 처음 들어온 시간에 1명으로 세요',arr(d.hours,'u')],['v','페이지 조회','회','페이지를 본 횟수예요. 한 사람이 5쪽을 보면 5회예요',arr(d.hours,'n')],['c','문의 클릭','회','카톡·DM·전화 같은 문의 버튼을 누른 횟수예요',arr(d.hourClicks,'n')]];
+  var cur=S.hrK||'u';
+  return '<div class="card" id="hrC"><div class="sec-h"><h3>시간대별 <small style="font-size:12.5px;font-weight:600;color:#9a8a92">'+lb+'</small></h3></div><div class="hrT">'+T.map(function(t){ return '<button type="button" data-hk="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'"><span>'+t[1]+'</span><b>'+t[4].reduce(function(a,b){return a+b;},0)+t[2]+'</b></button>'; }).join('')+'</div>'+T.map(function(t){
+    var m=t[4], mx=Math.max.apply(null,m), top=m.indexOf(mx);
+    return '<div data-hp="'+t[0]+'"'+(t[0]===cur?'':' hidden')+'>'+(mx?'<div class="bars hrs">'+m.map(function(v,h){ return '<div class="b'+(v===mx?' mx':'')+'" title="'+h+'시 '+v+t[2]+'">'+(v&&(mx<100||v===mx)?'<em>'+v+'</em>':'')+'<i style="height:'+Math.round(v/mx*76)+'%"></i><span>'+(h%3===0?h:'&nbsp;')+'</span></div>'; }).join('')+'</div>':'<div class="empty" style="padding:34px 0">아직 없어요</div>')+
+      '<p class="muted" style="margin:8px 0 0;font-size:12px;line-height:1.55">'+(mx?'아래 숫자 = 시(0~23시) · 가장 많은 시간 <b style="color:#c2185b">'+top+'시~'+(top+1)+'시</b> ('+mx+t[2]+')<br>':'')+t[1]+' = '+t[3]+'</p></div>'; }).join('')+'</div>';
 }
+function hourBind(){ var c=$('#hrC'); if(!c) return; c.querySelectorAll('[data-hk]').forEach(function(b){ b.onclick=function(){ S.hrK=b.dataset.hk; c.querySelectorAll('[data-hk]').forEach(function(x){ x.classList.toggle('on',x===b); }); c.querySelectorAll('[data-hp]').forEach(function(x){ x.hidden=x.dataset.hp!==S.hrK; }); }; }); }
 function devCard(d){
   var L=[['휴대폰',d.phone||0,'#c2185b','<rect x="7" y="2" width="10" height="20" rx="2.4"/><path d="M11 18.6h2"/>'],['태블릿',d.tablet||0,'#7e57c2','<rect x="4" y="2.5" width="16" height="19" rx="2.2"/><path d="M11 18.4h2"/>'],['PC',d.pc||0,'#1e88a8','<rect x="2.5" y="4" width="19" height="12.5" rx="1.8"/><path d="M8.5 20.5h7M12 16.5v4"/>']];
   var T=L[0][1]+L[1][1]+L[2][1]; if(!T) return '';
@@ -861,7 +868,7 @@ function renderVisits(from,to){
     if(d.flows&&d.flows.length) h+='<div class="card"><div class="sec-h"><h3>페이지 이동 경로</h3></div><p class="muted" style="margin:-4px 0 8px;font-size:12.5px">어느 페이지를 보다가 어디로 넘어갔는지</p>'+d.flows.map(function(r){ return '<div class="flow"><span>'+esc(pageName(r.prev))+'</span><span class="fa">→</span><span><b>'+esc(pageName(r.path))+'</b></span><span class="fn">'+r.n+'</span></div>'; }).join('')+'</div>';
     h+=hb('방문 국가',d.countries,function(r){ return (CTN[r.k]||r.k); });
     h+=hb('언어별 조회',d.langs,function(r){ return r.k==='es'?'스페인어':(TRK[r.k==='zh'?'zh-CN':r.k]||r.k); });
-    $('#vBody').innerHTML=h; vDailyBind(from,to); $('#vBody').querySelectorAll('.vbarsC .b').forEach(function(b){ b.onclick=function(){ if(S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=b.dataset.vday; renderVisitsPage(); window.scrollTo(0,0); }; });
+    $('#vBody').innerHTML=h; vDailyBind(from,to); hourBind(); $('#vBody').querySelectorAll('.vbarsC .b').forEach(function(b){ b.onclick=function(){ if(S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=b.dataset.vday; renderVisitsPage(); window.scrollTo(0,0); }; });
   }).catch(function(e){ if($('#vBody')) $('#vBody').innerHTML='<div class="card empty">방문자: '+esc(e.message)+'</div>'; });
 }
 
