@@ -49,20 +49,20 @@ function block(h, startStr) { // startStr 로 시작하는 div 전체 [시작, �
   while ((m = re.exec(h))) { d += m[1] ? -1 : 1; if (d === 0) return [s, h.indexOf('>', m.index) + 1]; }
   return null;
 }
-const VCSS = '<style>.jhWD .vdV,#vdFs .vdV{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;border:.7px solid #f48fb1;box-shadow:0 8px 20px rgba(194,24,91,.18);background:#f6e3ea;cursor:zoom-in}#vdFs{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center}#vdFs[hidden]{display:none}#vdFs{overflow:hidden;touch-action:none;overscroll-behavior:none}#vdNx{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#vdHintT{position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;font-size:13px;font-weight:500;line-height:1.35;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.65);opacity:0;pointer-events:none}#vdHintT.on{animation:vdHt 4.2s ease-out 1}@keyframes vdHt{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}#vdHint{position:absolute;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));margin-left:-15px;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}#vdHint.on{animation:vdHi 1.1s ease-in-out 3}@keyframes vdHi{0%{opacity:0;transform:translateY(14px)}45%{opacity:.95}100%{opacity:0;transform:translateY(-16px)}}#vdFs .vdV{width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none;background:#000;cursor:default}' +
+const VCSS = '<style>.jhWD .vdV,#vdFs .vdV{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;border:.7px solid #f48fb1;box-shadow:0 8px 20px rgba(194,24,91,.18);background:#f6e3ea;cursor:zoom-in}#vdFs{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center}#vdFs[hidden]{display:none}#vdFs{overflow:hidden;touch-action:none;overscroll-behavior:none}#vdNx{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.jhWD .vdW{position:relative}.jhWD .vdTap{position:absolute;left:.7px;right:.7px;bottom:.7px;z-index:1;padding:36px 8px 16px;border-radius:0 0 15px 15px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.34));text-align:center;font-size:12.5px;font-weight:500;line-height:1.35;color:rgba(255,255,255,.92);text-shadow:0 0 3px rgba(0,0,0,.45),0 1px 6px rgba(0,0,0,.55);pointer-events:none}#vdHint{position:absolute;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));margin-left:-15px;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}#vdHint.on{animation:vdHi 1.1s ease-in-out 3}@keyframes vdHi{0%{opacity:0;transform:translateY(14px)}45%{opacity:.95}100%{opacity:0;transform:translateY(-16px)}}#vdFs .vdV{width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none;background:#000;cursor:default}' +
   '#vdX{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#ec4899;box-shadow:0 4px 14px rgba(194,24,91,.18);font-weight:800;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;font-family:-apple-system,BlinkMacSystemFont,sans-serif;right:14px;font-size:22px}#vdSpd{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#ec4899;box-shadow:0 4px 14px rgba(194,24,91,.18);font-weight:800;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;font-family:-apple-system,BlinkMacSystemFont,sans-serif;right:72px;font-size:15px;font-weight:900}#vdSpd.on{background:#ec4899;color:#fff;border-color:#ec4899}' +
   '.jhWD .vdMore{display:block;margin:14px 0 0;text-align:center;padding:13px;border-radius:999px;background:#fff;border:1.5px solid #f48fb1;color:#c2185b;font-weight:800;text-decoration:none}' +
   '.jhWD .vdH2{font-size:17px;font-weight:900;margin:28px 2px 10px;color:#2a1520}.jhWD .vdGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
   '.jhWD .vdGrid a{text-decoration:none;font-size:13px;font-weight:700;line-height:1.35;color:#4a2a3a;word-break:keep-all}.jhWD .vdGrid img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:12px;border:.7px solid #f48fb1;margin-bottom:5px;background:#f6e3ea}</style>';
 // 전체 화면 보기: 위로 밀면 다음 영상, 아래로 밀면 이전 영상 (끝까지 가면 처음으로)
 function playFn(L) {
-  var $ = function (i) { return document.getElementById(i); }, fs = $('vdFs'), x = $('vdX'), sp = $('vdSpd'), nx = $('vdNx'), hint = $('vdHint'), hintT = $('vdHintT'), cur = null, ph = null, fast = false, at = 0, busy = false;
+  var $ = function (i) { return document.getElementById(i); }, fs = $('vdFs'), x = $('vdX'), sp = $('vdSpd'), nx = $('vdNx'), hint = $('vdHint'), cur = null, ph = null, fast = false, at = 0, busy = false;
   function run(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   function keep(v) { v.muted = true; v.addEventListener('pause', function () { if (!document.hidden) run(v); }); run(v); }
   function open(v) {
     if (cur) return; cur = v; at = 0; ph = document.createElement('div'); ph.style.height = v.offsetHeight + 'px'; v.parentNode.insertBefore(ph, v); fs.insertBefore(v, sp); fs.hidden = false;
     document.documentElement.style.overflow = 'hidden'; try { history.pushState({ vdFs: 1 }, ''); } catch (e) {} run(v);
-    if (L.length > 1) { hint.className = ''; void hint.offsetWidth; hint.className = 'on'; hintT.className = ''; void hintT.offsetWidth; hintT.className = 'on'; }
+    if (L.length > 1) { hint.className = ''; void hint.offsetWidth; hint.className = 'on'; }
   }
   function close(back) {
     if (!cur) return; var v = cur, to = at ? L[at].u : ''; cur = null; fast = false; sp.classList.remove('on'); v.defaultPlaybackRate = 1; try { v.playbackRate = 1; } catch (e) {}
@@ -74,7 +74,7 @@ function playFn(L) {
   function side(d) { if (nx.d === d && nx.style.display === 'block') return; nx.d = d; nx.src = L[(at + d + L.length) % L.length].p; nx.style.display = 'block'; }
   function rest(v) { nx.style.display = 'none'; v.style.transition = 'none'; v.style.transform = ''; busy = false; }
   function move(d) {
-    if (busy || !cur || L.length < 2) return; busy = true; hintT.className = hint.className = ''; side(d); if (!cur.style.transform) pos(0); void fs.offsetHeight; pos(d > 0 ? -fs.clientHeight : fs.clientHeight, true);
+    if (busy || !cur || L.length < 2) return; busy = true; hint.className = ''; side(d); if (!cur.style.transform) pos(0); void fs.offsetHeight; pos(d > 0 ? -fs.clientHeight : fs.clientHeight, true);
     setTimeout(function () { if (!cur) return; at = (at + d + L.length) % L.length; cur.poster = L[at].p; cur.src = L[at].s; cur.defaultPlaybackRate = fast ? 2 : 1; cur.playbackRate = fast ? 2 : 1; run(cur); rest(cur); }, 270);
   }
   var ty = null, tx = 0, t0 = 0, drag = false;
@@ -97,8 +97,8 @@ function playFn(L) {
   document.addEventListener('keydown', function (e) { if (!cur) return; if (e.key === 'Escape') close(true); else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) document.querySelectorAll('video.vdV').forEach(run); });
 }
-const SWIPE = {"ko": "위로 밀면 다음 영상을 볼 수 있어요", "en": "Swipe up for the next video", "vi": "Vuốt lên để xem video tiếp theo", "ja": "上にスワイプすると次の動画が見られます", "th": "ปัดขึ้นเพื่อดูวิดีโอถัดไป", "zh": "向上滑动可观看下一个视频", "zh-TW": "向上滑動可觀看下一部影片", "es": "Desliza hacia arriba para ver el siguiente vídeo", "hy": "Սահեցրեք վերև՝ հաջորդ տեսանյութը դիտելու համար"};
-const PLAY = (list, code) => '<div id="vdFs" hidden><img id="vdNx" alt=""><button type="button" id="vdSpd" aria-label="2x">2X</button><button type="button" id="vdX" aria-label="닫기">✕</button><div id="vdHint" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg></div><div id="vdHintT">' + xe(SWIPE[code] || SWIPE.en) + '</div></div><script>(' + playFn.toString() + ')(' + JSON.stringify(list).replace(/</g, '\\u003c') + ');</script>';
+const TAPV = {"ko": "영상을 누르면 크게 볼 수 있어요", "en": "Tap the video to enlarge", "vi": "Chạm vào video để xem lớn hơn", "ja": "動画をタップすると大きく見られます", "th": "แตะวิดีโอเพื่อดูภาพใหญ่", "zh": "点击视频即可放大观看", "zh-TW": "點擊影片即可放大觀看", "es": "Toca el vídeo para ampliarlo", "hy": "Հպեք տեսանյութին՝ մեծացնելու համար"};
+const PLAY = list => '<div id="vdFs" hidden><img id="vdNx" alt=""><button type="button" id="vdSpd" aria-label="2x">2X</button><button type="button" id="vdX" aria-label="닫기">✕</button><div id="vdHint" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg></div></div><script>(' + playFn.toString() + ')(' + JSON.stringify(list).replace(/</g, '\\u003c') + ');</script>';
 
 function makePage(L, tpl, foot, rel, title, desc, h1, mainHtml, ldTag, ogImg, playList) {
   const hi = tpl.indexOf('</head>');
@@ -118,7 +118,7 @@ function makePage(L, tpl, foot, rel, title, desc, h1, mainHtml, ldTag, ogImg, pl
   body = body.slice(0, mb) + '<main class="wrap jhWD">' + mainHtml + '</main>' + body.slice(me + 7);
   const fb = block(body, '<div class="foot subFoot3 wdFoot">');
   if (fb && foot) body = body.slice(0, fb[0]) + foot + body.slice(fb[1]);
-  body = body.replace('</body>', () => PLAY(playList || [], L.code) + '</body>');
+  body = body.replace('</body>', () => PLAY(playList || []) + '</body>');
   return head + body;
 }
 
@@ -161,7 +161,7 @@ function run() {
       const desc = L.code === 'ko' ? it.desc : cut(it.body || it.name, 80);
       const others = items.filter(o => o.slug !== it.slug).slice(0, 6);
       const main = `<div class="jhPhTtl" style="margin:6px 0 10px">${xe(it.name)}</div>` +
-        `<video class="vdV" src="${it.src}" poster="${it.poster}" width="540" height="960" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback oncontextmenu="return false" aria-label="${xe(it.name)}"></video>` +
+        `<div class="vdW"><video class="vdV" src="${it.src}" poster="${it.poster}" width="540" height="960" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback oncontextmenu="return false" aria-label="${xe(it.name)}"></video><div class="vdTap">${xe(TAPV[L.code] || TAPV.en)}</div></div>` +
         `<div class="jhPromoTr" style="margin:12px 0 0"><p>${xe(it.body || '')}</p></div>` +
         `<a class="vdMore" href="${P}/${it.page === 'index' ? '' : it.page}?v=${encodeURIComponent(it.file.replace(/\.mp4$/,''))}">${xe(U.more)} ›</a>` +
         `<div class="vdH2">${xe(U.others)}</div><div class="vdGrid">${others.map(card).join('')}</div>` +
