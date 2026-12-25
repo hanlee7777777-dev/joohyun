@@ -348,3 +348,13 @@ html[data-jhlang][data-jhlang="hy"] .lg .lgC .wpInds span{font-size:11px;padding
 .lgFs>.fsD{width:36px;height:36px;line-height:36px;margin-left:-18px;bottom:calc(9px + env(safe-area-inset-bottom))}
 .lgFs .fsN{left:calc(50% + 26px);right:auto;transform:none;bottom:calc(18px + env(safe-area-inset-bottom));padding:0;background:none;text-shadow:0 1px 3px rgba(60,5,35,.7)}
 @media (orientation:landscape) and (max-height:560px){.lgFs .fsN{left:calc(50% + 26px);right:auto;bottom:20px}}
+/* 첫 사진(공지사항) 아래쪽 안내 글씨: 크게 볼 때는 안 나옴 */
+.jhNotice{position:relative}.jhNotice::after{content:"사진 또는 영상을 누르면 크게 볼 수 있어요";position:absolute;left:8px;right:8px;bottom:14px;z-index:3;text-align:center;font-size:12.5px;font-weight:500;line-height:1.35;color:rgba(255,255,255,.82);text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none}#jhLb .jhNotice::after{display:none!important}
+html[data-jhlang="en"] .jhNotice::after{content:"Tap a photo or video to enlarge"}
+html[data-jhlang="vi"] .jhNotice::after{content:"Chạm vào ảnh hoặc video để xem lớn hơn"}
+html[data-jhlang="ja"] .jhNotice::after{content:"写真や動画をタップすると大きく見られます"}
+html[data-jhlang="th"] .jhNotice::after{content:"แตะรูปหรือวิดีโอเพื่อดูภาพใหญ่"}
+html[data-jhlang="zh"] .jhNotice::after{content:"点击照片或视频即可放大查看"}
+html[data-jhlang="zh-TW"] .jhNotice::after{content:"點擊照片或影片即可放大觀看"}
+html[data-jhlang="es"] .jhNotice::after{content:"Toca una foto o un vídeo para ampliarlo"}
+html[data-jhlang="hy"] .jhNotice::after{content:"Հպեք լուսանկարին կամ տեսանյութին՝ մեծացնելու համար"}
