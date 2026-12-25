@@ -115,6 +115,7 @@ textarea.i{min-height:80px;resize:vertical}
 .hbar .track i{display:block;height:100%;background:linear-gradient(90deg,#f48fb1,#c2185b);border-radius:6px}
 .hrT{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:6px}.hrT button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 4px;font:inherit;color:var(--tx);text-align:center}.hrT span{display:block;font-size:12.5px;font-weight:700}.hrT b{display:block;font-size:17px;color:var(--pk);margin-top:1px}.hrT .on{background:var(--pk);border-color:var(--pk);color:#fff}.hrT .on b{color:#fff}
 .bars.hrs{border-bottom:0;gap:2px;height:160px;overflow:hidden}.hrs .b{min-width:0!important}.hrs .b i{opacity:.55}.hrs .b.mx i{opacity:1}.hrs em{font-style:normal;font-size:9.5px;font-weight:700;color:#8a7a86;margin-bottom:2px;white-space:nowrap}.hrs .mx em{color:#c2185b;font-size:11.5px}.hrs .b span{white-space:nowrap}
+.clipGo{display:block;width:100%;margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--pk);font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(194,24,91,.06);cursor:pointer}
 .cTtl{margin:4px 2px 12px;font-size:19px;color:var(--pk);line-height:1.4}.cNote{margin-top:14px;padding:20px 18px;font-size:16.5px;line-height:1.85}.cNote>div{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}.cNote>p{margin:14px 0 0;color:var(--mu);font-size:14px}.cAll{width:100%;padding:15px;border-radius:999px;font-size:16.5px}.cGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.cGrid>div{cursor:pointer}.cGrid b{display:block;margin:8px 2px 0;font-size:14.5px;line-height:1.4}.cGrid .cThumb span{width:46px;height:46px;margin:-23px 0 0 -23px;font-size:18px;line-height:46px}
 .cThumb{display:block;position:relative;width:100%;max-height:420px;aspect-ratio:3/4;padding:0;border:0;border-radius:14px;overflow:hidden;background:#1b1418;cursor:pointer}.cThumb img{display:block;width:100%;height:100%;object-fit:cover}.cThumb span{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(194,24,91,.9);color:#fff;font-size:24px;line-height:62px;padding-left:4px;text-align:center}
 .cFs{position:fixed;inset:0;z-index:200;background:#000}.cFs video{display:block;width:100%;height:100%;object-fit:contain}.cBtns{position:absolute;right:14px;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;gap:10px}.cBtns button{width:50px;height:50px;padding:0;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(255,255,255,.78);color:#c2185b;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}.cBtns .main,.cBtns .on{background:#c2185b;color:#fff}
@@ -252,7 +253,7 @@ function restoreScroll(){
   if(!p||p.h!==location.hash||!p.y) return;
   var n=0;(function t(){ if(document.documentElement.scrollHeight>=p.y+innerHeight-10||n++>40){ window.scrollTo(0,p.y); return; } setTimeout(t,100); })();
 }
-function showApp(){ try{ localStorage.setItem('jhAdmDevice','1'); }catch(e){} $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var cid=readLoc(); Promise.all([loadStaff(),loadGrades()]).then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); }); }
+function showApp(){ try{ localStorage.setItem('jhAdmDevice','1'); }catch(e){} $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var h0=location.hash, cid=readLoc(); Promise.all([loadStaff(),loadGrades()]).then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); clipIn(h0); }); }
 $('#loginForm').addEventListener('submit', function(e){ e.preventDefault(); $('#loginErr').textContent=''; api('login',{password:$('#pw').value}).then(function(){ $('#pw').value=''; showApp(); }).catch(function(er){ $('#loginErr').textContent=er.message; }); });
 
 function loadGrades(){ return api('grades.get').then(function(g){ S.grades=g; }).catch(function(){ S.grades=S.grades||{basis:'year',levels:[]}; }); }
@@ -267,7 +268,7 @@ function staffOptions(sel){ var h='<option value="">담당자 선택</option>'; 
 document.querySelectorAll('nav.tabs button').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.tab); }); });
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#hVis'); if(b){ go('visits'); } });
 function go(tab){
-  S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===((tab==='memo'||tab==='trans')?'resv':(tab==='visits'?'stats':(tab==='clips'?'set':tab)))); });
+  S.tab=tab; if(tab!=='cust') S.custId=null; document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===((tab==='memo'||tab==='trans')?'resv':(tab==='visits'?'stats':(tab==='clips'?(S.clipFrom==='visits'?'stats':'resv'):tab)))); });
   var fab=$('#fab'); fab.classList.remove('hide'); $('#hsub').textContent='';
   window.scrollTo(0,0); speakStop(); if(typeof faceClose==='function') faceClose(); if(tab!=='trans') micStop();
   if(tab==='resv'){ $('#title').textContent='예약'; fab.textContent='＋ 예약'; fab.onclick=function(){ resvSheet(null); }; renderResv(); }
@@ -518,7 +519,7 @@ function renderResv(){
   var month=S.resvView==='month', v=$('#view'), ws, we, mFirst;
   if(month){ mFirst=S.day.slice(0,8)+'01'; var nm=new Date(Date.UTC(+S.day.slice(0,4),+S.day.slice(5,7),1)).toISOString().slice(0,10); ws=weekStart(mFirst); we=addDays(weekStart(addDays(nm,-1)),7); }
   else { ws=weekStart(S.day); we=addDays(ws,7); }
-  v.innerHTML='<div class="rtop"><button class="memoBtn trBtn" id="trBtn" type="button">🌐 번역기</button><button class="memoBtn" id="memoBtn" type="button">📝 메모장</button><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div></div>'+
+  v.innerHTML=clipBtn()+'<div class="rtop"><button class="memoBtn trBtn" id="trBtn" type="button">🌐 번역기</button><button class="memoBtn" id="memoBtn" type="button">📝 메모장</button><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div></div>'+
     '<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+(month?(+S.day.slice(0,4))+'년 '+(+S.day.slice(5,7))+'월':fmtDay(S.day))+'</div><button class="iconbtn" id="nw1">›</button></div>'+
     '<div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'" style="width:auto;padding:6px 10px"></div>'+
     (month?'<div class="mcal" id="week"></div><div class="sec-h" style="margin:12px 2px 8px"><h3>'+fmtDay(S.day)+'</h3></div>':'<div class="week" id="week"></div>')+'<div class="sum" id="sum"></div><div id="dayList"><div class="empty">불러오는 중…</div></div>';
@@ -798,7 +799,7 @@ function renderVisitsPage(){
   var P={ today:[t,addDays(t,1),'오늘'], week:[weekStart(t),addDays(weekStart(t),7),'이번 주'], month:[mStart,next,'이번 달'], last:[pm,mStart,'지난 달'], year:[y+'-01-01',(+y+1)+'-01-01','올해'] };
   if(!S.visP) S.visP='today';
   var isDay=S.visP==='day'&&S.visDay; if(isDay){ var dw='일월화수목금토'.charAt(new Date(S.visDay+'T00:00:00Z').getUTCDay()); P.day=[S.visDay,addDays(S.visDay,1),(+S.visDay.slice(5,7))+'월 '+(+S.visDay.slice(8))+'일 ('+dw+')']; } else if(S.visP==='day') S.visP='today';
-  v.innerHTML='<div class="seg" id="vp" style="margin-bottom:6px">'+Object.keys(P).filter(function(k){ return k!=='day'; }).map(function(k){ return '<button data-k="'+k+'" class="'+(S.visP===k?'on':'')+'">'+P[k][2]+'</button>'; }).join('')+'</div>'+(isDay?'<div class="vday"><button type="button" id="vDPrev">‹ 전날</button><b>📅 '+P.day[2]+'</b><button type="button" id="vDNext"'+(S.visDay>=t?' disabled':'')+'>다음날 ›</button></div><button type="button" class="btn sm gray" id="vDBack" style="margin-bottom:8px">‹ '+(P[S.visPrev]?P[S.visPrev][2]:'이번 달')+'로 돌아가기</button>':'')+'<div id="vBody"></div>'+
+  v.innerHTML=clipBtn()+'<div class="seg" id="vp" style="margin-bottom:6px">'+Object.keys(P).filter(function(k){ return k!=='day'; }).map(function(k){ return '<button data-k="'+k+'" class="'+(S.visP===k?'on':'')+'">'+P[k][2]+'</button>'; }).join('')+'</div>'+(isDay?'<div class="vday"><button type="button" id="vDPrev">‹ 전날</button><b>📅 '+P.day[2]+'</b><button type="button" id="vDNext"'+(S.visDay>=t?' disabled':'')+'>다음날 ›</button></div><button type="button" class="btn sm gray" id="vDBack" style="margin-bottom:8px">‹ '+(P[S.visPrev]?P[S.visPrev][2]:'이번 달')+'로 돌아가기</button>':'')+'<div id="vBody"></div>'+
     '<a class="card vaLink" href="https://vercel.com/kaglass/joohyun/analytics?environment=all" target="_blank" rel="noopener"><span class="vaIco">📈</span><span class="grow"><b>Vercel 방문자 분석</b><br><span class="muted">더 자세한 분석 (Vercel 로그인 필요)</span></span><span class="vaGo">›</span></a>';
   v.querySelectorAll('#vp button').forEach(function(b){ b.onclick=function(){ S.visP=b.dataset.k; renderVisitsPage(); }; });
   if(isDay){ $('#vDPrev').onclick=function(){ S.visDay=addDays(S.visDay,-1); renderVisitsPage(); }; $('#vDNext').onclick=function(){ if(S.visDay<t){ S.visDay=addDays(S.visDay,1); renderVisitsPage(); } }; $('#vDBack').onclick=function(){ S.visP=P[S.visPrev]?S.visPrev:'month'; renderVisitsPage(); }; }
@@ -934,12 +935,14 @@ $('#fileIn').addEventListener('change', function(e){
     .then(function(){ if(done) toast(done+'장 올렸어요'); custDetail(S.custId); });
 });
 /* ---------- 영상 보관함 (관리자만 보는 영상) ---------- */
+function clipBtn(){ return '<button class="clipGo" type="button">🎬 영상 보관함 ›</button>'; }
+document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.clipGo')){ S.clipFrom=S.tab; clipOpen(null); } });
 function clipOpen(id){ S.clipId=id; go('clips'); }
 function clipThumb(c){ return '<button type="button" class="cThumb" data-cp="'+c.id+'" aria-label="영상 보기">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="">':'')+'<span>▶</span></button>'; }
 function renderClips(){
   var v=$('#view'), id=S.clipId; $('#fab').classList.toggle('hide',!!id);
-  v.innerHTML='<button class="btn sm gray" id="cBack" style="margin-bottom:10px">'+(id?'‹ 영상 목록':'‹ 설정')+'</button>'+(id?'':'<p class="muted" style="margin:0 2px 10px">🔒 관리자로 로그인한 사람만 볼 수 있어요. 홈페이지와 검색에는 나오지 않아요.</p>')+'<div id="cList"><div class="empty">불러오는 중…</div></div>';
-  $('#cBack').onclick=function(){ if(id) clipOpen(null); else go('set'); };
+  v.innerHTML='<button class="btn sm gray" id="cBack" style="margin-bottom:10px">'+(id?'‹ 영상 목록':(S.clipFrom==='visits'?'‹ 방문자분석':'‹ 예약'))+'</button>'+(id?'':'<p class="muted" style="margin:0 2px 10px">🔒 관리자로 로그인한 사람만 볼 수 있어요. 홈페이지와 검색에는 나오지 않아요.</p>')+'<div id="cList"><div class="empty">불러오는 중…</div></div>';
+  $('#cBack').onclick=function(){ if(id) clipOpen(null); else go(S.clipFrom==='visits'?'visits':'resv'); };
   api('clip.list').then(function(L){
     var box=$('#cList'); if(!box||S.clipId!==id) return; S.clips=L; $('#hsub').textContent=id?'':(L.length?L.length+'개':'');
     if(id){
@@ -963,13 +966,28 @@ function clipSheet(c){
     if(c){ b.disabled=true; api('clip.save',{id:c.id,title:t,note:n,source:sr}).then(function(){ bg.close(); toast('저장했어요'); renderClips(); }).catch(function(e){ b.disabled=false; fail(e); }); return; }
     var f=$('#cFile',bg).files[0]; if(!f){ toast('영상을 골라 주세요'); return; } if(f.size>200*1048576){ toast('영상은 200MB까지 올릴 수 있어요'); return; }
     b.disabled=true; b.textContent='준비 중…';
-    var P=2.5*1048576, cnt=Math.ceil(f.size/P), id;
-    function part(i){ if(bg.cancel||!bg.isConnected) throw new Error('올리기를 멈췄어요'); if(i>=cnt) return; b.textContent='올리는 중… '+Math.round(i/cnt*100)+'%';
-      return b64(f.slice(i*P,Math.min(f.size,(i+1)*P))).then(function(d){ var go1=function(){ return api('clip.part',{id:id,i:i,data:d}); }; return go1().catch(function(){ return new Promise(function(r){ setTimeout(r,1500); }).then(go1); }); }).then(function(){ return part(i+1); }); }
-    clipPoster(f).then(function(po){ return api('clip.start',{title:t,note:n,source:sr,mime:f.type||'video/mp4',size:f.size,poster:po}); }).then(function(r){ id=r.id; return part(0); }).then(function(){ return api('clip.done',{id:id}); })
-      .then(function(){ bg.close(); toast('영상을 올렸어요'); if(S.tab==='clips') clipOpen(id); }).catch(function(e){ b.disabled=false; b.textContent='올리기'; fail(e); });
+    clipSend(f,{title:t,note:n,source:sr},function(p){ b.textContent='올리는 중… '+p+'%'; },function(){ return bg.cancel||!bg.isConnected; })
+      .then(function(id){ bg.close(); toast('영상을 올렸어요'); if(S.tab==='clips') clipOpen(id); }).catch(function(e){ b.disabled=false; b.textContent='올리기'; fail(e); });
   };
 }
+function clipSend(f,m,prog,stop){
+  var P=2.5*1048576, cnt=Math.ceil(f.size/P), id;
+  function part(i){ if(stop()) throw new Error('올리기를 멈췄어요'); if(i>=cnt) return; prog(Math.round(i/cnt*100));
+    return b64(f.slice(i*P,Math.min(f.size,(i+1)*P))).then(function(d){ var go1=function(){ return api('clip.part',{id:id,i:i,data:d}); }; return go1().catch(function(){ return new Promise(function(r){ setTimeout(r,1500); }).then(go1); }); }).then(function(){ return part(i+1); }); }
+  return clipPoster(f).then(function(po){ return api('clip.start',{title:m.title,note:m.note,source:m.source,mime:f.type||'video/mp4',size:f.size,poster:po}); }).then(function(r){ id=r.id; return part(0); }).then(function(){ return api('clip.done',{id:id}); }).then(function(){ return id; });
+}
+/* 잠긴 영상 가져오기: 암호로 잠근 파일을 링크의 열쇠로 풀어서 비공개 보관함에 넣음 (열쇠는 코드에 없음) */
+function clipIn(hash){
+  var m=/^#clipin\/([\w-]+)\/([\w-]{43})$/.exec(hash||''); if(!m||S.clipInOn) return; S.clipInOn=true; S.clipFrom='resv'; clipOpen(null);
+  var bg=sheet('<h2>영상 넣는 중</h2><p id="ciM" class="muted" style="font-size:15px">영상을 받는 중… 화면을 닫지 말고 기다려 주세요</p>'), M=function(t){ if($('#ciM',bg)) $('#ciM',bg).textContent=t; };
+  var kb=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'='),function(c){ return c.charCodeAt(0); });
+  fetch('/admin-media/'+m[1]+'.bin').then(function(r){ if(!r.ok) throw new Error('영상 파일이 아직 사이트에 없어요. 1~2분 뒤에 다시 눌러 주세요'); return r.arrayBuffer(); })
+    .then(function(a){ return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12)); }).catch(function(){ throw new Error('링크가 맞지 않아요'); }); })
+    .then(function(d){ var n=new DataView(d).getUint32(0), info=JSON.parse(new TextDecoder().decode(new Uint8Array(d,4,n))), f=new Blob([new Uint8Array(d,4+n)],{type:'video/mp4'});
+      return api('clip.list').then(function(L){ var x=L.find(function(c){ return +c.size===f.size; }); if(x){ toast('이미 들어 있는 영상이에요'); return x.id; } return clipSend(f,info,function(p){ M('올리는 중… '+p+'% (화면을 닫지 마세요)'); },function(){ return false; }).then(function(id){ toast('영상을 넣었어요'); return id; }); }); })
+    .then(function(id){ S.clipInOn=false; bg.close(); clipOpen(id); }).catch(function(e){ S.clipInOn=false; M(e.message||'오류가 발생했어요'); });
+}
+window.addEventListener('hashchange',function(e){ var h=new URL(e.newURL).hash; if(!$('#app').classList.contains('hide')) clipIn(h); });
 function b64(blob){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(String(r.result).split(',')[1]||''); }; r.onerror=function(){ rej(new Error('영상을 읽지 못했어요')); }; r.readAsDataURL(blob); }); }
 function clipPoster(f){ return new Promise(function(res){ var v=document.createElement('video'), u=URL.createObjectURL(f), done=false; function end(x){ if(done) return; done=true; URL.revokeObjectURL(u); res(x); }
   v.muted=true; v.playsInline=true; v.preload='auto'; v.onloadeddata=function(){ v.currentTime=Math.min(0.5,(v.duration||1)/2); }; v.onseeked=function(){ try{ var s=Math.min(1,480/v.videoWidth), k=document.createElement('canvas'); k.width=Math.round(v.videoWidth*s); k.height=Math.round(v.videoHeight*s); k.getContext('2d').drawImage(v,0,0,k.width,k.height); end(k.toDataURL('image/jpeg',.75)); }catch(e){ end(null); } }; v.onerror=function(){ end(null); }; setTimeout(function(){ end(null); },6000); v.src=u; v.load(); }); }
@@ -1014,7 +1032,7 @@ function renderRetouch(){
 /* ---------- 설정 ---------- */
 function renderSet(){
   var v=$('#view');
-  v.innerHTML='<button class="btn line" id="clipGo" type="button" style="width:100%;margin-bottom:12px;background:#fff">🎬 영상 보관함 ›</button><div class="card"><div class="sec-h"><h3>홈 화면 팝업</h3></div><div class="seg" id="wpSeg"><button data-w="event">포인트 이벤트</button><button data-w="web">홈페이지 제작</button><button data-w="auto">번갈아</button><button data-w="off">끄기</button></div><div id="wpEv" hidden style="margin-top:12px"><div class="muted" style="margin:0 0 6px">몇 시간마다 바꿀까요?</div><div class="seg" id="wpMin"><button data-m="30">30분</button><button data-m="60">1시간</button><button data-m="180">3시간</button><button data-m="360">6시간</button><button data-m="720">12시간</button><button data-m="1440">24시간</button></div></div><p class="muted" style="margin:8px 0 0" id="wpMsg">확인 중…</p></div><div class="card"><div class="sec-h"><h3>고객 등급 기준</h3></div><div id="gEdit"></div></div><div class="card"><div class="sec-h"><h3>예약 알림</h3></div><div id="pushBox" class="muted">확인 중…</div></div><div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
+  v.innerHTML='<div class="card"><div class="sec-h"><h3>홈 화면 팝업</h3></div><div class="seg" id="wpSeg"><button data-w="event">포인트 이벤트</button><button data-w="web">홈페이지 제작</button><button data-w="auto">번갈아</button><button data-w="off">끄기</button></div><div id="wpEv" hidden style="margin-top:12px"><div class="muted" style="margin:0 0 6px">몇 시간마다 바꿀까요?</div><div class="seg" id="wpMin"><button data-m="30">30분</button><button data-m="60">1시간</button><button data-m="180">3시간</button><button data-m="360">6시간</button><button data-m="720">12시간</button><button data-m="1440">24시간</button></div></div><p class="muted" style="margin:8px 0 0" id="wpMsg">확인 중…</p></div><div class="card"><div class="sec-h"><h3>고객 등급 기준</h3></div><div id="gEdit"></div></div><div class="card"><div class="sec-h"><h3>예약 알림</h3></div><div id="pushBox" class="muted">확인 중…</div></div><div class="card"><div class="sec-h"><h3>담당자(직원)</h3></div><div id="stList"></div><div class="row" style="margin-top:10px"><input class="i grow" id="stName" placeholder="새 담당자 이름"><button class="btn sm" id="stAdd" style="padding:11px 14px">추가</button></div><p class="muted" style="margin:8px 0 0">쉬는 직원은 "숨김"으로 바꾸면 예약 화면 목록에서 빠져요. 기록은 그대로 남아요.</p></div>'+
     '<div class="card"><div class="sec-h"><h3>비밀번호 변경</h3></div><input class="i" type="password" id="pwCode" inputmode="numeric" autocomplete="off" placeholder="변경 확인 코드" style="margin-bottom:8px"><input class="i" type="password" id="pwCur" autocomplete="current-password" placeholder="현재 비밀번호" style="margin-bottom:8px"><input class="i" type="password" id="pwNew" autocomplete="new-password" placeholder="새 비밀번호 (영문+숫자 8자 이상)" style="margin-bottom:8px"><input class="i" type="password" id="pwNew2" autocomplete="new-password" placeholder="새 비밀번호 한 번 더" style="margin-bottom:10px"><button class="btn" id="pwSave" style="width:100%">비밀번호 바꾸기</button><p class="muted" style="margin:10px 0 0">바꾸면 이 기기는 로그인이 유지되고, 다른 기기는 새 비밀번호로 다시 로그인해야 해요.</p></div>'+
     '<div class="card"><div class="sec-h"><h3>계정</h3></div><button class="btn line" id="logout" style="width:100%">로그아웃</button></div>'+
     '<div class="card"><div class="muted">휴대폰 홈 화면에 추가하면 앱처럼 바로 열 수 있어요.<br>안드로이드: 크롬 ⋮ → 홈 화면에 추가 · 아이폰: 사파리 공유 → 홈 화면에 추가</div></div>';
@@ -1036,7 +1054,6 @@ function renderSet(){
   api('site.get').then(wpPaint).catch(function(){ $('#wpMsg').textContent='불러오지 못했어요'; });
   v.querySelectorAll('#wpSeg button').forEach(function(b){ b.onclick=function(){ api('site.set',{pop:b.dataset.w}).then(function(r){ wpPaint(r); toast(r.pop==='auto'?'번갈아 나오게 했어요':WPN[r.pop]?WPN[r.pop]+' 팝업을 켰어요':'팝업을 껐어요'); }).catch(fail); }; });
   v.querySelectorAll('#wpMin button').forEach(function(b){ b.onclick=function(){ api('site.set',{pop:'auto',popMin:+b.dataset.m}).then(function(r){ wpPaint(r); toast(b.textContent+'마다 번갈아 나오게 했어요'); }).catch(fail); }; });
-  $('#clipGo').onclick=function(){ clipOpen(null); };
   renderPush(); renderGradeEdit();
 }
 
