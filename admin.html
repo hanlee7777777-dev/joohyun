@@ -240,7 +240,7 @@ function readLoc(){
   if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd)){ S.tab='resv'; S.day=qd; return null; }
   var m=(location.hash||'').replace('#','').split('/');
   if(['resv','cust','retouch','inv','stats','set','memo','trans','visits','clips'].indexOf(m[0])<0) return null;
-  S.tab=m[0]; if(m[0]==='clips') S.clipId=/^\d+$/.test(m[1]||'')?+m[1]:null;
+  S.tab=m[0]; if(m[0]==='clips') S.clipId=/^\d+$/.test(m[1]||'')?+m[1]:(/^s\d+$/.test(m[1]||'')?m[1]:null);
   if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
   if(m[0]==='trans'&&(m[1]==='in'||m[1]==='out'||m[1]==='chat')) trState().dir=m[1];
@@ -253,7 +253,7 @@ function restoreScroll(){
   if(!p||p.h!==location.hash||!p.y) return;
   var n=0;(function t(){ if(document.documentElement.scrollHeight>=p.y+innerHeight-10||n++>40){ window.scrollTo(0,p.y); return; } setTimeout(t,100); })();
 }
-function showApp(){ try{ localStorage.setItem('jhAdmDevice','1'); }catch(e){} $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var h0=location.hash, cid=readLoc(); Promise.all([loadStaff(),loadGrades()]).then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); clipIn(h0); }); }
+function showApp(){ try{ localStorage.setItem('jhAdmDevice','1'); }catch(e){} $('#login').classList.add('hide'); $('#app').classList.remove('hide'); var cid=readLoc(); Promise.all([loadStaff(),loadGrades()]).then(function(){ go(S.tab); if(cid) custDetail(cid); saveLoc(); restoreScroll(); }); }
 $('#loginForm').addEventListener('submit', function(e){ e.preventDefault(); $('#loginErr').textContent=''; api('login',{password:$('#pw').value}).then(function(){ $('#pw').value=''; showApp(); }).catch(function(er){ $('#loginErr').textContent=er.message; }); });
 
 function loadGrades(){ return api('grades.get').then(function(g){ S.grades=g; }).catch(function(){ S.grades=S.grades||{basis:'year',levels:[]}; }); }
@@ -937,25 +937,26 @@ $('#fileIn').addEventListener('change', function(e){
 /* ---------- 영상 보관함 (관리자만 보는 영상) ---------- */
 function clipBtn(){ return '<button class="clipGo" type="button">🎬 영상 보관함 ›</button>'; }
 document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.clipGo')){ S.clipFrom=S.tab; clipOpen(null); } });
+var CLIPS0=[{"id": "s1", "title": "아이언 스윙 7가지 순서", "note": "아이언 10년을 쳐도 실력이 늘지 않는다면?\n스윙 순서부터 점검해 보세요. ⛳\n아이언 스윙에서 꼭 기억해야 할 7가지 순서!\n\n✅ ① 클럽헤드를 낮고 길게 보내기\n✅ ② 손목 사용을 최소화하며 손 보내기\n✅ ③ 오른쪽 어깨를 뒤로 회전하며 손목 힌지 만들기\n✅ ④ 오른쪽 골반을 뒤로 회전하기\n✅ ⑤ 왼발에 체중 싣기\n✅ ⑥ 왼쪽 골반을 뒤로 빼며 팔이 지나갈 공간 만들기\n✅ ⑦ 팔에 힘을 빼고 몸통 회전으로 휘두르기\n\n중요한 건 각각의 동작이 자연스럽게 연결되는 것입니다.\n\n처음에는 공을 치지 않고 천천히 빈 스윙으로 순서를 익혀보세요.\n\n📌 연습장 가기 전 꼭 저장해 두세요! 🏌️", "source": "인스타그램 @swing_story_", "src": "/admin-media/iron-swing-7.mp4", "poster": "/admin-media/iron-swing-7.jpg"}]; /* 사이트 파일(admin-media)로 넣은 영상 */
 function clipOpen(id){ S.clipId=id; go('clips'); }
 function clipThumb(c){ return '<button type="button" class="cThumb" data-cp="'+c.id+'" aria-label="영상 보기">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="">':'')+'<span>▶</span></button>'; }
 function renderClips(){
   var v=$('#view'), id=S.clipId; $('#fab').classList.toggle('hide',!!id);
-  v.innerHTML='<button class="btn sm gray" id="cBack" style="margin-bottom:10px">'+(id?'‹ 영상 목록':(S.clipFrom==='visits'?'‹ 방문자분석':'‹ 예약'))+'</button>'+(id?'':'<p class="muted" style="margin:0 2px 10px">🔒 관리자로 로그인한 사람만 볼 수 있어요. 홈페이지와 검색에는 나오지 않아요.</p>')+'<div id="cList"><div class="empty">불러오는 중…</div></div>';
+  v.innerHTML='<button class="btn sm gray" id="cBack" style="margin-bottom:10px">'+(id?'‹ 영상 목록':(S.clipFrom==='visits'?'‹ 방문자분석':'‹ 예약'))+'</button>'+(id?'':'<p class="muted" style="margin:0 2px 10px">관리자 화면에서만 보여요. 홈페이지에는 나오지 않아요.</p>')+'<div id="cList"><div class="empty">불러오는 중…</div></div>';
   $('#cBack').onclick=function(){ if(id) clipOpen(null); else go(S.clipFrom==='visits'?'visits':'resv'); };
-  api('clip.list').then(function(L){
-    var box=$('#cList'); if(!box||S.clipId!==id) return; S.clips=L; $('#hsub').textContent=id?'':(L.length?L.length+'개':'');
+  api('clip.list').catch(function(){ return []; }).then(function(L){
+    var box=$('#cList'); if(!box||S.clipId!==id) return; L=L.concat(CLIPS0); S.clips=L; $('#hsub').textContent=id?'':(L.length?L.length+'개':'');
     if(id){
       var c=L.find(function(x){ return x.id===id; }); if(!c){ clipOpen(null); return; }
-      box.innerHTML=(c.title?'<h2 class="cTtl">'+esc(c.title)+'</h2>':'')+clipThumb(c)+(c.note||c.source?'<div class="card cNote">'+(c.note?'<div>'+esc(c.note)+'</div>':'')+(c.source?'<p>출처: '+esc(c.source)+'</p>':'')+'</div>':'')+'<button type="button" class="btn line cAll" id="cAll">‹ 영상 목록</button><div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm gray" id="cEd">수정</button><button class="btn sm red" id="cDel">삭제</button></div>';
+      box.innerHTML=(c.title?'<h2 class="cTtl">'+esc(c.title)+'</h2>':'')+clipThumb(c)+(c.note||c.source?'<div class="card cNote">'+(c.note?'<div>'+esc(c.note)+'</div>':'')+(c.source?'<p>출처: '+esc(c.source)+'</p>':'')+'</div>':'')+'<button type="button" class="btn line cAll" id="cAll">‹ 영상 목록</button>'+(c.src?'':'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm gray" id="cEd">수정</button><button class="btn sm red" id="cDel">삭제</button></div>');
       box.querySelector('.cThumb').onclick=function(){ clipPlay(c); };
-      $('#cAll').onclick=function(){ clipOpen(null); }; $('#cEd').onclick=function(){ clipSheet(c); };
+      $('#cAll').onclick=function(){ clipOpen(null); }; if(c.src) return; $('#cEd').onclick=function(){ clipSheet(c); };
       $('#cDel').onclick=function(){ if(!confirm('이 영상을 삭제할까요?')) return; api('clip.delete',{id:c.id}).then(function(){ toast('삭제했어요'); clipOpen(null); }).catch(fail); };
       return;
     }
     if(!L.length){ box.innerHTML='<div class="card empty">저장된 영상이 없어요<br><span class="muted">아래 ＋ 영상 버튼으로 추가하세요</span></div>'; return; }
     box.className='cGrid'; box.innerHTML=L.map(function(c){ return '<div>'+clipThumb(c)+'<b>'+esc(c.title||'제목 없음')+'</b></div>'; }).join('');
-    box.querySelectorAll('[data-cp]').forEach(function(b){ b.parentNode.onclick=function(){ clipOpen(+b.dataset.cp); }; });
+    box.querySelectorAll('[data-cp]').forEach(function(b){ b.parentNode.onclick=function(){ var k=b.dataset.cp; clipOpen(/^\d+$/.test(k)?+k:k); }; });
   }).catch(function(e){ if($('#cList')) $('#cList').innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
 }
 function clipSheet(c){
@@ -976,18 +977,6 @@ function clipSend(f,m,prog,stop){
     return b64(f.slice(i*P,Math.min(f.size,(i+1)*P))).then(function(d){ var go1=function(){ return api('clip.part',{id:id,i:i,data:d}); }; return go1().catch(function(){ return new Promise(function(r){ setTimeout(r,1500); }).then(go1); }); }).then(function(){ return part(i+1); }); }
   return clipPoster(f).then(function(po){ return api('clip.start',{title:m.title,note:m.note,source:m.source,mime:f.type||'video/mp4',size:f.size,poster:po}); }).then(function(r){ id=r.id; return part(0); }).then(function(){ return api('clip.done',{id:id}); }).then(function(){ return id; });
 }
-/* 잠긴 영상 가져오기: 암호로 잠근 파일을 링크의 열쇠로 풀어서 비공개 보관함에 넣음 (열쇠는 코드에 없음) */
-function clipIn(hash){
-  var m=/^#clipin\/([\w-]+)\/([\w-]{43})$/.exec(hash||''); if(!m||S.clipInOn) return; S.clipInOn=true; S.clipFrom='resv'; clipOpen(null);
-  var bg=sheet('<h2>영상 넣는 중</h2><p id="ciM" class="muted" style="font-size:15px">영상을 받는 중… 화면을 닫지 말고 기다려 주세요</p>'), M=function(t){ if($('#ciM',bg)) $('#ciM',bg).textContent=t; };
-  var kb=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'='),function(c){ return c.charCodeAt(0); });
-  fetch('/admin-media/'+m[1]+'.bin').then(function(r){ if(!r.ok) throw new Error('영상 파일이 아직 사이트에 없어요. 1~2분 뒤에 다시 눌러 주세요'); return r.arrayBuffer(); })
-    .then(function(a){ return crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']).then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12)); }).catch(function(){ throw new Error('링크가 맞지 않아요'); }); })
-    .then(function(d){ var n=new DataView(d).getUint32(0), info=JSON.parse(new TextDecoder().decode(new Uint8Array(d,4,n))), f=new Blob([new Uint8Array(d,4+n)],{type:'video/mp4'});
-      return api('clip.list').then(function(L){ var x=L.find(function(c){ return +c.size===f.size; }); if(x){ toast('이미 들어 있는 영상이에요'); return x.id; } return clipSend(f,info,function(p){ M('올리는 중… '+p+'% (화면을 닫지 마세요)'); },function(){ return false; }).then(function(id){ toast('영상을 넣었어요'); return id; }); }); })
-    .then(function(id){ S.clipInOn=false; bg.close(); clipOpen(id); }).catch(function(e){ S.clipInOn=false; M(e.message||'오류가 발생했어요'); });
-}
-window.addEventListener('hashchange',function(e){ var h=new URL(e.newURL).hash; if(!$('#app').classList.contains('hide')) clipIn(h); });
 function b64(blob){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(String(r.result).split(',')[1]||''); }; r.onerror=function(){ rej(new Error('영상을 읽지 못했어요')); }; r.readAsDataURL(blob); }); }
 function clipPoster(f){ return new Promise(function(res){ var v=document.createElement('video'), u=URL.createObjectURL(f), done=false; function end(x){ if(done) return; done=true; URL.revokeObjectURL(u); res(x); }
   v.muted=true; v.playsInline=true; v.preload='auto'; v.onloadeddata=function(){ v.currentTime=Math.min(0.5,(v.duration||1)/2); }; v.onseeked=function(){ try{ var s=Math.min(1,480/v.videoWidth), k=document.createElement('canvas'); k.width=Math.round(v.videoWidth*s); k.height=Math.round(v.videoHeight*s); k.getContext('2d').drawImage(v,0,0,k.width,k.height); end(k.toDataURL('image/jpeg',.75)); }catch(e){ end(null); } }; v.onerror=function(){ end(null); }; setTimeout(function(){ end(null); },6000); v.src=u; v.load(); }); }
@@ -1005,7 +994,7 @@ function clipPlay(c){
   B('spd').onclick=function(){ w.playbackRate=w.playbackRate===2?1:2; }; B('x').onclick=function(){ history.back(); };
   S.clipOff=function(){ S.clipOff=null; w.pause(); w.removeAttribute('src'); w.load(); o.remove(); document.documentElement.style.overflow=hs; };
   history.pushState({clip:1},'',location.href);
-  w.muted=false; w.src='/api/clip?id='+c.id; var p=w.play(); if(p&&p.catch) p.catch(function(){}); ic();
+  w.muted=false; w.src=c.src||('/api/clip?id='+c.id); var p=w.play(); if(p&&p.catch) p.catch(function(){}); ic();
 }
 function shrink(file){ return new Promise(function(res,rej){ var img=new Image(), url=URL.createObjectURL(file); img.onload=function(){ var max=1600, w=img.naturalWidth, h=img.naturalHeight, s=Math.min(1,max/Math.max(w,h)); var cv=document.createElement('canvas'); cv.width=Math.round(w*s); cv.height=Math.round(h*s); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg',0.82)); }; img.onerror=function(){ rej(new Error('사진을 읽을 수 없어요')); }; img.src=url; }); }
 function viewer(pid){
