@@ -106,6 +106,10 @@ async function withGrades(q, list, idKey = 'id', manualKey = 'grade_manual') {
   return list;
 }
 
+async function delParts(rows) {
+  const ps = rows.flatMap(r => (typeof r.parts === 'string' ? JSON.parse(r.parts) : r.parts || []).map(p => p.p)); if (!ps.length) return;
+  try { const { del } = await import('@vercel/blob'); await del(ps); } catch (e) {}
+}
 const A = {
   async 'staff.list'(q) { return q(`SELECT id, name, active FROM staff ORDER BY active DESC, id`); },
   async 'staff.save'(q, b) {
@@ -342,6 +346,35 @@ const A = {
     if (p) { try { const { del } = await import('@vercel/blob'); await del(p.path); } catch (e) {} }
     return { ok: true };
   },
+
+  // 영상 보관함: 조각으로 나눠 비공개로 저장 (관리자만 재생, 홈페이지에는 안 나옴)
+  async 'clip.list'(q) { return q(`SELECT id, title, note, source, size, poster, created_at FROM clips WHERE ready ORDER BY id DESC LIMIT 200`); },
+  async 'clip.start'(q, b) {
+    const old = await q(`DELETE FROM clips WHERE NOT ready AND created_at < now() - interval '1 day' RETURNING parts`); await delParts(old);
+    const size = int(b.size), mime = String(b.mime || '');
+    if (!/^video\/(mp4|quicktime|webm|x-m4v|3gpp)$/.test(mime)) throw new Error('영상 파일만 올릴 수 있어요');
+    if (!size || size < 1) throw new Error('영상 파일이 비어 있어요'); if (size > 200 * 1024 * 1024) throw new Error('영상은 200MB까지 올릴 수 있어요');
+    const poster = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.poster || '') && b.poster.length < 300000 ? b.poster : null;
+    return (await q(`INSERT INTO clips(title, note, mime, size, poster, source) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [str(b.title, 100) || '', str(b.note, 3000) || '', mime === 'video/quicktime' || mime === 'video/x-m4v' ? 'video/mp4' : mime, size, poster, str(b.source, 100) || '']))[0];
+  },
+  async 'clip.part'(q, b) {
+    const c = (await q(`SELECT id, size, parts FROM clips WHERE id=$1 AND NOT ready`, [int(b.id)]))[0]; if (!c) throw new Error('다시 올려 주세요');
+    const ps = typeof c.parts === 'string' ? JSON.parse(c.parts) : c.parts, i = int(b.i);
+    if (i < ps.length) return { ok: true }; if (i !== ps.length) throw new Error('순서가 맞지 않아요. 다시 올려 주세요');
+    const buf = Buffer.from(String(b.data || ''), 'base64');
+    if (!buf.length || buf.length > 3 * 1024 * 1024 || ps.reduce((s, p) => s + p.n, 0) + buf.length > Number(c.size)) throw new Error('영상 조각이 올바르지 않아요');
+    const { put } = await import('@vercel/blob');
+    const blob = await put(`clips/${c.id}/${i}.bin`, buf, { access: 'private', contentType: 'application/octet-stream', addRandomSuffix: true });
+    ps.push({ p: blob.pathname, n: buf.length });
+    await q(`UPDATE clips SET parts=$2::jsonb WHERE id=$1`, [c.id, JSON.stringify(ps)]); return { ok: true };
+  },
+  async 'clip.done'(q, b) {
+    const c = (await q(`SELECT id, size, parts FROM clips WHERE id=$1`, [int(b.id)]))[0]; const ps = c && (typeof c.parts === 'string' ? JSON.parse(c.parts) : c.parts);
+    if (!c || ps.reduce((s, p) => s + p.n, 0) !== Number(c.size)) throw new Error('영상이 다 올라가지 않았어요. 다시 올려 주세요');
+    await q(`UPDATE clips SET ready=TRUE WHERE id=$1`, [c.id]); return { ok: true };
+  },
+  async 'clip.save'(q, b) { await q(`UPDATE clips SET title=$2, note=$3, source=$4 WHERE id=$1`, [int(b.id), str(b.title, 100) || '', str(b.note, 3000) || '', str(b.source, 100) || '']); return { ok: true }; },
+  async 'clip.delete'(q, b) { await delParts(await q(`DELETE FROM clips WHERE id=$1 RETURNING parts`, [int(b.id)])); return { ok: true }; },
 
   async 'retouch.list'(q, b) {
     const weeks = Math.min(Math.max(int(b.weeks) || 6, 1), 52);

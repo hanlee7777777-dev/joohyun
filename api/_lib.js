@@ -75,6 +75,8 @@ async function ensureTables() {
   await q(`CREATE INDEX IF NOT EXISTS inventory_logs_visit ON inventory_logs(visit_id)`);
   await q(`CREATE INDEX IF NOT EXISTS visits_date ON visits(visit_date)`);
   await q(`CREATE TABLE IF NOT EXISTS pageviews (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), day DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Seoul')::date, path TEXT NOT NULL, lang TEXT, ref TEXT, country TEXT, mobile BOOLEAN, uniq BOOLEAN NOT NULL DEFAULT false)`);
+  await q(`CREATE TABLE IF NOT EXISTS clips (id SERIAL PRIMARY KEY, title TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', mime TEXT NOT NULL, size BIGINT NOT NULL, poster TEXT, parts JSONB NOT NULL DEFAULT '[]', ready BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`ALTER TABLE clips ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT ''`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day)`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS prev TEXT`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS vid TEXT`);
