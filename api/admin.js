@@ -1,6 +1,14 @@
 // 제이주현 관리자 API (예약 · 고객 · 시술기록 · 사진 · 직원)
 const L = require('./_lib');
 const { koCity } = require('./_cities');
+// 큰 데이터센터가 있는 작은 도시: 사람이 아닌 자동 접속일 가능성이 있어 '의심' 표시만 함 (방문자 수에서 빼지 않음)
+const DC = {
+  US: 'VA:Ashburn|VA:Sterling|VA:Boydton|OR:Boardman|OR:Prineville|OR:The Dalles|OR:Umatilla|OR:Hermiston|WA:Quincy|IA:Council Bluffs|IA:Altoona|NE:Papillion|NE:Springfield|NC:Forest City|NC:Lenoir|NM:Los Lunas|OH:New Albany|SC:Moncks Corner|OK:Pryor|UT:Eagle Mountain|TN:Gallatin|IL:DeKalb|AL:Bridgeport|CA:Mountain View|CA:Menlo Park',
+  SE: 'Lulea', DK: 'Odense', IE: 'Clonee', FI: 'Hamina|Lappeenranta', BE: 'Saint-Ghislain', NL: 'Eemshaven|Middenmeer', DE: 'Falkenstein', FR: 'Roubaix|Gravelines', CA: 'Beauharnois'
+};
+const pn = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+const DCS = {}; for (const c in DC) DCS[c] = new Set(DC[c].split('|').map(x => c === 'US' ? x.slice(0, 2) + pn(x.slice(3)) : pn(x)));
+const isDC = (cc, r, c) => !!DCS[cc] && DCS[cc].has((cc === 'US' ? String(r) : '') + pn(c));
 
 const STATUS = ['대기', '확정', '취소', '완료'];
 const int = v => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Math.round(Number(v)));
@@ -292,10 +300,12 @@ const A = {
     const countries = await q(`SELECT COALESCE(country,'?') AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq GROUP BY 1 ORDER BY n DESC LIMIT 300`, P);
     const hours = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE uniq)::int AS u FROM pageviews WHERE ${W} GROUP BY 1 ORDER BY 1`, P);
     const hourClicks = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n FROM page_clicks WHERE ${W} AND kind IN ('kakao','line','tel','sms','dm','form_kakao','form_line','form_sms') GROUP BY 1 ORDER BY 1`, P);
-    const krRows = await q(`SELECT region AS r, city AS c, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country='KR' GROUP BY 1,2 ORDER BY n DESC LIMIT 500`, P);
-    const usRows = await q(`SELECT region AS r, city AS c, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country='US' GROUP BY 1,2 ORDER BY n DESC LIMIT 1000`, P);
-    const otherRows = await q(`SELECT country AS k, city AS c, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country IS NOT NULL AND country NOT IN ('KR','US') GROUP BY 1,2 ORDER BY n DESC LIMIT 1000`, P);
-    const koC = (cc, x) => { const v = x.c && koCity(cc, x.c); if (v) { x.ko = v.ko; if (v.auto) x.au = 1; } };
+    const c0 = await q(`SELECT MIN(ts) AS t FROM pageviews WHERE region IS NOT NULL OR city IS NOT NULL`); // 지역 기록을 시작한 때
+    const PO = [...P, c0[0] && c0[0].t ? new Date(c0[0].t).toISOString() : new Date().toISOString()], OLD = `(ts < $${PO.length}::timestamptz)`;
+    const krRows = await q(`SELECT region AS r, city AS c, ${OLD} AS o, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country='KR' GROUP BY 1,2,3 ORDER BY n DESC LIMIT 500`, PO);
+    const usRows = await q(`SELECT region AS r, city AS c, ${OLD} AS o, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country='US' GROUP BY 1,2,3 ORDER BY n DESC LIMIT 1000`, PO);
+    const otherRows = await q(`SELECT country AS k, city AS c, ${OLD} AS o, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country IS NOT NULL AND country NOT IN ('KR','US') GROUP BY 1,2,3 ORDER BY n DESC LIMIT 1000`, PO);
+    const koC = (cc, x) => { const v = x.c && koCity(cc, x.c); if (v) { x.ko = v.ko; if (v.auto) x.au = 1; } if (x.c && isDC(cc, x.r, x.c)) x.dc = 1; };
     krRows.forEach(x => koC('KR', x)); usRows.forEach(x => koC('US', x)); otherRows.forEach(x => koC(x.k, x));
     const langs = await q(`SELECT lang AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY lang ORDER BY n DESC`, P);
     return { ...tot, days, hours, hourClicks, krRows, usRows, otherRows, pages, entries, flows, refs, countries, langs, clicks, clickPages, sess, contact: ct.contact_sessions };
