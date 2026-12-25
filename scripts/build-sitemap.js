@@ -87,6 +87,9 @@ function run() {
     const segs = segments(html);
     let best = 0, bestN = -1;
     segs.forEach((s, i) => { const im = imgsIn(s); const n = im.filter(u => have.includes(u)).length; if (n > bestN) { bestN = n; best = i; } });
+    // 이 주소에서 실제로 보이는(열려 있는) 페이지가 있으면 그 부분을 사용
+    const vis = segs.findIndex(s => /^<[a-z]+\b[^>]*\sid="subPage\d+"[^>]*aria-hidden="false"/.test(s));
+    if (vis > 0) { best = vis; bestN = Math.max(bestN, 1); }
     if (segs.length > 1 && bestN <= 0) return all;
     const seg = segs[best];
     let extra = '';
