@@ -937,15 +937,16 @@ $('#fileIn').addEventListener('change', function(e){
 /* ---------- 영상 보관함 (관리자만 보는 영상) ---------- */
 function clipBtn(){ return '<button class="clipGo" type="button">🎬 영상 보관함 ›</button>'; }
 document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.clipGo')){ S.clipFrom=S.tab; clipOpen(null); } });
-var CLIPS0=[{"id": "s1", "title": "아이언 스윙 7가지 순서", "note": "아이언 10년을 쳐도 실력이 늘지 않는다면?\n스윙 순서부터 점검해 보세요. ⛳\n아이언 스윙에서 꼭 기억해야 할 7가지 순서!\n\n✅ ① 클럽헤드를 낮고 길게 보내기\n✅ ② 손목 사용을 최소화하며 손 보내기\n✅ ③ 오른쪽 어깨를 뒤로 회전하며 손목 힌지 만들기\n✅ ④ 오른쪽 골반을 뒤로 회전하기\n✅ ⑤ 왼발에 체중 싣기\n✅ ⑥ 왼쪽 골반을 뒤로 빼며 팔이 지나갈 공간 만들기\n✅ ⑦ 팔에 힘을 빼고 몸통 회전으로 휘두르기\n\n중요한 건 각각의 동작이 자연스럽게 연결되는 것입니다.\n\n처음에는 공을 치지 않고 천천히 빈 스윙으로 순서를 익혀보세요.\n\n📌 연습장 가기 전 꼭 저장해 두세요! 🏌️", "source": "인스타그램 @swing_story_", "src": "/admin-media/iron-swing-7.mp4", "poster": "/admin-media/iron-swing-7.jpg"}]; /* 사이트 파일(admin-media)로 넣은 영상 */
+/* 사이트 파일로 넣은 영상 목록: admin-media/list.json */
+function clips0(){ return fetch('/admin-media/list.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; }); }
 function clipOpen(id){ S.clipId=id; go('clips'); }
 function clipThumb(c){ return '<button type="button" class="cThumb" data-cp="'+c.id+'" aria-label="영상 보기">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="">':'')+'<span>▶</span></button>'; }
 function renderClips(){
   var v=$('#view'), id=S.clipId; $('#fab').classList.toggle('hide',!!id);
   v.innerHTML='<button class="btn sm gray" id="cBack" style="margin-bottom:10px">'+(id?'‹ 영상 목록':(S.clipFrom==='visits'?'‹ 방문자분석':'‹ 예약'))+'</button>'+(id?'':'<p class="muted" style="margin:0 2px 10px">관리자 화면에서만 보여요. 홈페이지에는 나오지 않아요.</p>')+'<div id="cList"><div class="empty">불러오는 중…</div></div>';
   $('#cBack').onclick=function(){ if(id) clipOpen(null); else go(S.clipFrom==='visits'?'visits':'resv'); };
-  api('clip.list').catch(function(){ return []; }).then(function(L){
-    var box=$('#cList'); if(!box||S.clipId!==id) return; L=L.concat(CLIPS0); S.clips=L; $('#hsub').textContent=id?'':(L.length?L.length+'개':'');
+  Promise.all([api('clip.list').catch(function(){ return []; }),clips0()]).then(function(R){ var L=R[0];
+    var box=$('#cList'); if(!box||S.clipId!==id) return; L=L.concat(R[1]); S.clips=L; $('#hsub').textContent=id?'':(L.length?L.length+'개':'');
     if(id){
       var c=L.find(function(x){ return x.id===id; }); if(!c){ clipOpen(null); return; }
       box.innerHTML=(c.title?'<h2 class="cTtl">'+esc(c.title)+'</h2>':'')+clipThumb(c)+(c.note||c.source?'<div class="card cNote">'+(c.note?'<div>'+esc(c.note)+'</div>':'')+(c.source?'<p>출처: '+esc(c.source)+'</p>':'')+'</div>':'')+'<button type="button" class="btn line cAll" id="cAll">‹ 영상 목록</button>'+(c.src?'':'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm gray" id="cEd">수정</button><button class="btn sm red" id="cDel">삭제</button></div>');
