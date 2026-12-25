@@ -358,3 +358,13 @@ html[data-jhlang="zh"] .jhNotice::after{content:"点击照片或视频即可放�
 html[data-jhlang="zh-TW"] .jhNotice::after{content:"點擊照片或影片即可放大觀看"}
 html[data-jhlang="es"] .jhNotice::after{content:"Toca una foto o un vídeo para ampliarlo"}
 html[data-jhlang="hy"] .jhNotice::after{content:"Հպեք լուսանկարին կամ տեսանյութին՝ մեծացնելու համար"}
+/* 홈페이지 제작 페이지: 사진 위 안내 글씨 */
+.jhWD .e3In.lg::before{content:"사진을 누르면 크게 볼 수 있어요";display:block;text-align:center;font-size:13px;font-weight:500;line-height:1.35;color:#b0718f;padding:0 12px 10px}
+html[data-jhlang="en"] .jhWD .e3In.lg::before{content:"Tap a photo to enlarge"}
+html[data-jhlang="vi"] .jhWD .e3In.lg::before{content:"Chạm vào ảnh để xem lớn hơn"}
+html[data-jhlang="ja"] .jhWD .e3In.lg::before{content:"写真をタップすると大きく見られます"}
+html[data-jhlang="th"] .jhWD .e3In.lg::before{content:"แตะรูปเพื่อดูภาพใหญ่"}
+html[data-jhlang="zh"] .jhWD .e3In.lg::before{content:"点击照片即可放大查看"}
+html[data-jhlang="zh-TW"] .jhWD .e3In.lg::before{content:"點擊照片即可放大觀看"}
+html[data-jhlang="es"] .jhWD .e3In.lg::before{content:"Toca una foto para ampliarla"}
+html[data-jhlang="hy"] .jhWD .e3In.lg::before{content:"Հպեք լուսանկարին՝ մեծացնելու համար"}
