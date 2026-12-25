@@ -1,5 +1,6 @@
 // 제이주현 관리자 API (예약 · 고객 · 시술기록 · 사진 · 직원)
 const L = require('./_lib');
+const { koCity } = require('./_cities');
 
 const STATUS = ['대기', '확정', '취소', '완료'];
 const int = v => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Math.round(Number(v)));
@@ -288,13 +289,16 @@ const A = {
     const entries = await q(`SELECT path, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND ref IS NOT NULL GROUP BY path ORDER BY n DESC LIMIT 10`, P);
     const flows = await q(`SELECT prev, path, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND prev IS NOT NULL GROUP BY prev, path ORDER BY n DESC LIMIT 15`, P);
     const refs = await q(`SELECT ref AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND ref IS NOT NULL GROUP BY ref ORDER BY n DESC LIMIT 10`, P);
-    const countries = await q(`SELECT COALESCE(country,'?') AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq GROUP BY 1 ORDER BY n DESC LIMIT 10`, P);
+    const countries = await q(`SELECT COALESCE(country,'?') AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq GROUP BY 1 ORDER BY n DESC LIMIT 300`, P);
     const hours = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE uniq)::int AS u FROM pageviews WHERE ${W} GROUP BY 1 ORDER BY 1`, P);
     const hourClicks = await q(`SELECT EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Seoul')::int AS h, COUNT(*)::int AS n FROM page_clicks WHERE ${W} AND kind IN ('kakao','line','tel','sms','dm','form_kakao','form_line','form_sms') GROUP BY 1 ORDER BY 1`, P);
     const krRows = await q(`SELECT region AS r, city AS c, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country='KR' GROUP BY 1,2 ORDER BY n DESC LIMIT 500`, P);
     const usRows = await q(`SELECT region AS r, city AS c, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country='US' GROUP BY 1,2 ORDER BY n DESC LIMIT 1000`, P);
+    const otherRows = await q(`SELECT country AS k, city AS c, COUNT(*)::int AS n FROM pageviews WHERE ${W} AND uniq AND country IS NOT NULL AND country NOT IN ('KR','US') GROUP BY 1,2 ORDER BY n DESC LIMIT 1000`, P);
+    const koC = (cc, x) => { const v = x.c && koCity(cc, x.c); if (v) { x.ko = v.ko; if (v.auto) x.au = 1; } };
+    krRows.forEach(x => koC('KR', x)); usRows.forEach(x => koC('US', x)); otherRows.forEach(x => koC(x.k, x));
     const langs = await q(`SELECT lang AS k, COUNT(*)::int AS n FROM pageviews WHERE ${W} GROUP BY lang ORDER BY n DESC`, P);
-    return { ...tot, days, hours, hourClicks, krRows, usRows, pages, entries, flows, refs, countries, langs, clicks, clickPages, sess, contact: ct.contact_sessions };
+    return { ...tot, days, hours, hourClicks, krRows, usRows, otherRows, pages, entries, flows, refs, countries, langs, clicks, clickPages, sess, contact: ct.contact_sessions };
   },
   async 'stats.summary'(q, b) {
     const from = b.from, to = b.to; // to는 포함하지 않음
