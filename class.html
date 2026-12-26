@@ -65,12 +65,14 @@ var err='';
 function draw(){ L.value=G; document.documentElement.lang=G; $('#home').href=G==='ko'?'/':'/'+({'zh-CN':'zh','zh-TW':'zh-tw'}[G]||G); if(D) mine(); else login(); }
 function login(){
   var p=$('#ph')?$('#ph').value:'', c=$('#code')?$('#code').value:''; document.title='J.JOOHYUN · '+t('login');
-  m.innerHTML='<form class="card" id="f"><h1>'+t('login')+'</h1><p>'+t('hint')+'</p><label>'+t('phone')+'<input id="ph" type="tel" autocomplete="tel" maxlength="20" required></label><label>'+t('code')+'<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label><p class="er" role="alert"></p><button class="go">'+t('go')+'</button></form><p class="hp">'+t('help')+'</p>'+lecAskHtml(G,'');
+  m.innerHTML='<form class="card" id="f"><h1>'+t('login')+'</h1><p>'+t('hint')+'</p><label>'+t('phone')+'<input id="ph" type="tel" autocomplete="tel" maxlength="20" required></label><label>'+t('code')+'<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label><p class="er" role="alert"></p><button class="go">'+t('go')+'</button><p style="margin-top:12px;font-size:13px;text-align:center">'+t('rec')+'</p></form><p class="hp">'+t('help')+'</p>'+lecAskHtml(G,'');
   $('#ph').value=p; $('#code').value=c; $('.er').textContent=err?msg({message:err}):'';
   $('#f').onsubmit=function(e){ e.preventDefault(); var b=$('.go'); b.disabled=true; err=''; $('.er').textContent='';
     api('login',{phone:$('#ph').value,code:$('#code').value}).then(load).catch(function(x){ b.disabled=false; err=x.message; $('.er').textContent=msg(x); }); };
 }
-function load(){ return api('me').then(function(d){ d.course=lecNorm(d.course); D=d; err=''; draw(); }); }
+/* 다른 기기에서 본 기록이 더 최근이면 그것으로 이어 보기 */
+function merge(d){ for(var k in d.watch||{}){ var w=d.watch[k], key='jhClass:'+d.id+':'+k, o={}; try{ o=JSON.parse(get(key))||{}; }catch(e){} if(!o.a||w.a>o.a+3000){ put(key,JSON.stringify({t:w.t,d:w.d,b:w.b,a:w.a,x:!!o.x||w.t>=w.d-3})); if(w.a>=Math.max.apply(null,Object.keys(d.watch).map(function(z){ return d.watch[z].a; }))) put('jhClass:'+d.id+':last',k); } } }
+function load(){ return api('me',{open:1}).then(function(d){ d.course=lecNorm(d.course); merge(d); D=d; err=''; draw(); }); }
 function pk(l){ return 'jhClass:'+D.id+':'+l.title; }
 function pos(l){ try{ return JSON.parse(get(pk(l)))||{}; }catch(e){ return {}; } }
 function mine(){ var c=D.course, last=null, hist=get('jhClass:'+D.id+':last');
@@ -101,15 +103,20 @@ function play(l,x){ if(off) return;
   v.onerror=function(){ if(off) alert(t('err')); };
   function ic(){ B('p').innerHTML=v.paused?I.play:I.pause; B('p').setAttribute('aria-label',v.paused?'play':'pause'); B('s').textContent=v.muted?'🔇':'🔊'; B('2').classList.toggle('on',v.playbackRate===2); }
   function tog(){ if(v.paused){ var q=v.play(); if(q&&q.catch) q.catch(function(){}); } else v.pause(); }
-  function save(end){ if(!v.duration) return; put(pk(l),JSON.stringify({t:v.currentTime,d:v.duration,x:p.x=!!(end||p.x)})); put('jhClass:'+D.id+':last',l.title); }
-  ['play','pause','volumechange','ratechange'].forEach(function(e){ v.addEventListener(e,ic); }); v.addEventListener('pause',function(){ save(); }); v.onended=function(){ save(true); };
+  /* 시청 기록: 10초 칸마다 실제로 재생한 곳만 1. 15초마다, 그리고 멈추거나 닫을 때 보냄 */
+  var bk=null, sent='', st=0;
+  function mark(){ var n=Math.ceil(v.duration/10); if(!bk){ bk=(p.b&&p.b.length===n?p.b:Array(n+1).join('0')).split(''); } if(!v.paused&&!v.seeking) bk[Math.min(n-1,Math.floor(v.currentTime/10))]='1'; }
+  function send(){ if(!bk||!v.duration||bk.indexOf('1')<0) return; var s=Math.round(v.currentTime)+bk.join(''); if(s===sent) return; sent=s; st=Date.now(); fetch('/api/class',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action:'watch',t:l.title,p:v.currentTime,d:v.duration,b:bk.join('')})}).catch(function(){ sent=''; }); }
+  function hid(){ if(document.hidden){ save(); send(); } } document.addEventListener('visibilitychange',hid);
+  function save(end){ if(!v.duration) return; put(pk(l),JSON.stringify({t:v.currentTime,d:v.duration,b:bk?bk.join(''):p.b,a:Date.now(),x:p.x=!!(end||p.x)})); put('jhClass:'+D.id+':last',l.title); }
+  ['play','pause','volumechange','ratechange'].forEach(function(e){ v.addEventListener(e,ic); }); v.addEventListener('pause',function(){ save(); send(); }); v.onended=function(){ save(true); send(); };
   v.onclick=tog; B('p').onclick=tog; B('s').onclick=function(){ v.muted=!v.muted; }; B('2').onclick=function(){ v.playbackRate=v.playbackRate===2?1:2; }; B('x').onclick=function(){ history.back(); };
   rg.oninput=function(){ drag=true; $('.a',o).textContent=mm(rg.value/1000*(v.duration||0)); }; rg.onchange=function(){ if(v.duration) v.currentTime=rg.value/1000*v.duration; drag=false; };
   var T=setInterval(function(){ var c=v.currentTime, i=u?u.t.findIndex(function(z){ return c>=z[0]&&c<z[1]; }):-1, s=i<0||sl.value==='off'?'':((u[sl.value]||u.ko)[i]||''); if(sb.dataset.s!==s){ sb.dataset.s=s; sb.innerHTML=s?'<span>'+esc(s)+'</span>':''; }
-    if(!drag&&v.duration){ rg.value=c/v.duration*1000; $('.a',o).textContent=mm(c); } if(!v.paused&&Date.now()-sv>5000){ sv=Date.now(); save(); } },150);
+    if(!drag&&v.duration){ rg.value=c/v.duration*1000; $('.a',o).textContent=mm(c); } if(v.duration) mark(); if(!v.paused&&Date.now()-st>15000){ if(st) send(); else st=Date.now()-10000; } if(!v.paused&&Date.now()-sv>5000){ sv=Date.now(); save(); } },150);
   /* 이름 표시는 20초마다 자리를 옮김 */
   var W=setInterval(function(){ o.querySelectorAll('.wm').forEach(function(w,i){ w.style.left=(4+Math.random()*36)+'%'; w.style.top=(i?46:14)+Math.random()*24+'%'; }); },20000);
-  off=function(){ off=null; save(); clearInterval(T); clearInterval(W); v.pause(); v.removeAttribute('src'); v.load(); o.remove(); document.documentElement.style.overflow=''; if(D) mine(); };
+  off=function(){ off=null; save(); send(); document.removeEventListener('visibilitychange',hid); clearInterval(T); clearInterval(W); v.pause(); v.removeAttribute('src'); v.load(); o.remove(); document.documentElement.style.overflow=''; if(D) mine(); };
   history.pushState({p:1},''); ic(); tog();
 }
 window.addEventListener('popstate',function(){ if(off) off(); });
