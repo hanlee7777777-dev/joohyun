@@ -48,7 +48,8 @@ var LECU={
 "need": "강의를 하나 이상 골라 주세요",
 "chk": "이름과 전화번호를 확인해 주세요",
 "many": "신청이 너무 많아요. 15분 뒤에 다시 해 주세요",
-"payer": "입금자 이름"
+"payer": "입금자 이름",
+"f1": "{d}일 동안 몇 번이든 다시 볼 수 있어요"
 },
 "en": {
 "teaser": "Preview video",
@@ -96,7 +97,8 @@ var LECU={
 "need": "Please choose at least one lesson",
 "chk": "Please check your name and phone number",
 "many": "Too many applications. Please try again in 15 minutes",
-"payer": "Name of the person paying"
+"payer": "Name of the person paying",
+"f1": "Watch as often as you like for {d} days"
 },
 "vi": {
 "teaser": "Video xem thử",
@@ -144,7 +146,8 @@ var LECU={
 "need": "Vui lòng chọn ít nhất một bài",
 "chk": "Vui lòng kiểm tra họ tên và số điện thoại",
 "many": "Quá nhiều lượt đăng ký. Vui lòng thử lại sau 15 phút",
-"payer": "Tên người chuyển khoản"
+"payer": "Tên người chuyển khoản",
+"f1": "Xem lại bao nhiêu lần tùy thích trong {d} ngày"
 },
 "ja": {
 "teaser": "お試し動画",
@@ -192,7 +195,8 @@ var LECU={
 "need": "講座を1つ以上選んでください",
 "chk": "お名前と電話番号をご確認ください",
 "many": "お申し込みが多すぎます。15分後にもう一度お試しください",
-"payer": "お振込名義"
+"payer": "お振込名義",
+"f1": "{d}日間、何度でも見直せます"
 },
 "th": {
 "teaser": "วิดีโอตัวอย่าง",
@@ -240,7 +244,8 @@ var LECU={
 "need": "กรุณาเลือกอย่างน้อยหนึ่งบท",
 "chk": "กรุณาตรวจสอบชื่อและเบอร์โทรศัพท์",
 "many": "มีการสมัครมากเกินไป กรุณาลองใหม่ใน 15 นาที",
-"payer": "ชื่อผู้โอนเงิน"
+"payer": "ชื่อผู้โอนเงิน",
+"f1": "ดูซ้ำได้ไม่จำกัดตลอด {d} วัน"
 },
 "zh-CN": {
 "teaser": "试看视频",
@@ -288,7 +293,8 @@ var LECU={
 "need": "请至少选择一节课程",
 "chk": "请检查姓名和手机号码",
 "many": "报名次数过多，请15分钟后再试",
-"payer": "付款人姓名"
+"payer": "付款人姓名",
+"f1": "{d}天内可反复观看"
 },
 "zh-TW": {
 "teaser": "試看影片",
@@ -336,7 +342,8 @@ var LECU={
 "need": "請至少選擇一堂課程",
 "chk": "請檢查姓名和手機號碼",
 "many": "報名次數過多，請15分鐘後再試",
-"payer": "付款人姓名"
+"payer": "付款人姓名",
+"f1": "{d}天內可反覆觀看"
 },
 "es": {
 "teaser": "Video de muestra",
@@ -384,7 +391,8 @@ var LECU={
 "need": "Elige al menos una clase",
 "chk": "Revisa tu nombre y tu teléfono",
 "many": "Demasiadas solicitudes. Inténtalo de nuevo en 15 minutos",
-"payer": "Nombre de quien paga"
+"payer": "Nombre de quien paga",
+"f1": "Míralas las veces que quieras durante {d} días"
 },
 "hy": {
 "teaser": "Ծանոթացման տեսանյութ",
@@ -432,7 +440,8 @@ var LECU={
 "need": "Ընտրեք առնվազն մեկ դաս",
 "chk": "Ստուգեք անունը և հեռախոսահամարը",
 "many": "Չափազանց շատ հայտեր։ Փորձեք 15 րոպեից",
-"payer": "Վճարողի անունը"
+"payer": "Վճարողի անունը",
+"f1": "Դիտեք ինչքան ուզեք՝ {d} օրվա ընթացքում"
 }
 };
 var LECT={
