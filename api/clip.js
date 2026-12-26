@@ -19,7 +19,8 @@ async function getPart(path) {
 async function studentCan(req, id) {
   const s = id ? await L.studentOf(req) : null; if (!s || !s.live || !s.begun || !s.agreed) return false;
   const q = await L.db(), r = (await q(`SELECT value FROM settings WHERE key='course'`))[0];
-  return !!r && JSON.parse(r.value).lessons.some(l => String(l.clip) === String(id) || (!l.clip && String(l.pre) === String(id)));
+  const own = L.ownedOf(s);
+  return !!r && JSON.parse(r.value).lessons.some((l, i) => (String(l.clip) === String(id) || (!l.clip && String(l.pre) === String(id))) && (!own || (own[L.lessonId(l, i)] || {}).on));
 }
 module.exports = async (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');

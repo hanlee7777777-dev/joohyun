@@ -30,7 +30,8 @@ module.exports = async (req, res) => {
     if (b.open && !(await q(`SELECT 1 FROM student_logs WHERE student_id=$1 AND dev=$2 AND at > now() - interval '30 minutes' LIMIT 1`, [s.id, s.device])).length) await L.studentLog(q, req, s.id, s.device, 'visit');
     const w = {}; for (const r of await q(`SELECT title, pos, dur, seen, extract(epoch FROM at)*1000 AS at FROM student_watch WHERE student_id=$1`, [s.id])) w[r.title] = { t: r.pos, d: r.dur, b: r.seen, a: Number(r.at) };
     const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
-    const c = v.course && { title: v.course.title, lessons: v.course.lessons };
-    return res.json({ id: s.id, name: s.name, tail: L.phoneKey(s.phone).slice(-4), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w });
+    const own = L.ownedOf(s); // 안 산 강의와 기간이 끝난 강의는 영상 정보를 보내지 않음
+    const c = v.course && { title: v.course.title, lessons: v.course.lessons.map((l, i) => { const id = L.lessonId(l, i); return !own || (own[id] || {}).on ? { ...l, id } : { ...l, id, clip: '', pre: '', more: l.more || '' }; }) };
+    return res.json({ id: s.id, name: s.name, tail: L.phoneKey(s.phone).slice(-4), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w, own });
   } catch (e) { return res.status(500).json({ error: 'err' }); }
 };

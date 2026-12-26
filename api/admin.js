@@ -391,30 +391,40 @@ const A = {
     return { tr: all[tl], failed: !!err };
   },
   async 'course.save'(q, b) {
-    const c = b.course || {}, price = int(c.price), days = int(c.days);
-    if (price !== null && (price < 0 || price > 100000000)) throw new Error('가격을 확인해 주세요');
+    const c = b.course || {}, disc = int(c.disc) || 0, days = int(c.days);
+    if (disc < 0 || disc > 90) throw new Error('할인율은 0~90 사이로 넣어 주세요');
     if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요');
-    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map(l => ({ title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '' }));
+    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map((l, i) => ({ id: /^[a-z0-9]{1,14}$/.test(String(l.id || '')) ? String(l.id) : 'd' + (i + 1), price: int(l.price), title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '' }));
+    if (lessons.some(l => l.price !== null && (l.price < 0 || l.price > 100000000))) throw new Error('강의 가격을 확인해 주세요');
+    if (new Set(lessons.map(l => l.id)).size !== lessons.length) throw new Error('강의를 다시 불러온 뒤 저장해 주세요');
     if (lessons.some(l => !l.title)) throw new Error('강의 제목을 입력해 주세요');
-    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', price, days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : '', lessons });
+    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', disc, days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : '', lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
-  async 'student.list'(q) { return q(`SELECT id, name, phone, memo, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
+  async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lessons, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {
-    const name = str(b.name, 50), phone = phoneNorm(b.phone), days = int(b.days), st = String(b.start_day || '');
+    const name = str(b.name, 50), phone = phoneNorm(b.phone), own = {};
+    for (const [k, v] of Object.entries(b.lessons || {}).slice(0, 60)) {
+      const d = int(v && v.d), s = String((v && v.s) || ''), p = int(v && v.p);
+      if (!/^[a-z0-9]{1,14}$/.test(k)) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || isNaN(Date.parse(s))) throw new Error('시작일을 확인해 주세요'); if (!d || d < 1 || d > 3650) throw new Error('수강 기간을 확인해 주세요');
+      if (p !== null && (p < 0 || p > 100000000)) throw new Error('받은 금액을 확인해 주세요');
+      own[k] = v.b ? { s, d, p, b: 1 } : { s, d, p }; // b = 전체 묶음으로 구매
+    }
     if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || phone.length < 9) throw new Error('전화번호를 확인해 주세요');
-    if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요'); if (!/^\d{4}-\d{2}-\d{2}$/.test(st)) throw new Error('시작일을 확인해 주세요');
-    const p = [name, phone, st, days, str(b.memo, 500)];
-    if (int(b.id)) await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5 WHERE id=$6`, [...p, int(b.id)]);
+    const V = Object.values(own); if (!V.length) throw new Error('수강할 강의를 골라 주세요');
+    const st = V.map(v => v.s).sort()[0], days = Math.round((Date.parse(V.map(v => L.dayAdd(v.s, v.d)).sort().pop()) - Date.parse(st)) / 86400000); // 전체 기간 = 가장 빠른 시작일부터 가장 늦은 끝까지
+    const p = [name, phone, st, days, str(b.memo, 500), JSON.stringify(own)];
+    if (int(b.id)) await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5, lessons=$6::jsonb WHERE id=$7`, [...p, int(b.id)]);
     else {
       if ((await q(`SELECT 1 FROM students WHERE phone=$1`, [phone])).length) throw new Error('이미 등록된 전화번호예요');
-      return (await q(`INSERT INTO students(name, phone, start_day, days, memo, code) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [...p, L.newCode()]))[0];
+      return (await q(`INSERT INTO students(name, phone, start_day, days, memo, lessons, code) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) RETURNING id`, [...p, L.newCode()]))[0];
     }
     return { ok: true };
   },
   // 로그인 번호 보기. reset: 'code' = 새 번호(모든 기기 로그아웃), 'devices' = 모든 기기 로그아웃
   async 'student.code'(q, b) {
-    const id = int(b.id), s = (await q(`SELECT id, name, phone, code, logins, (start_day + days - 1)::text AS end_day FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    const id = int(b.id), s = (await q(`SELECT id, name, phone, code, logins, lessons, (start_day + days - 1)::text AS end_day FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
     if (!s.code || b.reset === 'code') { s.code = L.newCode(); await q(`UPDATE students SET code=$2 WHERE id=$1`, [id, s.code]); }
     if (b.reset) { await q(`DELETE FROM student_devices WHERE student_id=$1`, [id]); await q(`DELETE FROM login_fails WHERE key=$1`, ['p:' + L.phoneKey(s.phone)]); }
     const d = (await q(`SELECT count(*)::int AS n, (max(last_at) AT TIME ZONE 'Asia/Seoul')::date::text AS last FROM student_devices WHERE student_id=$1`, [id]))[0];
@@ -422,7 +432,7 @@ const A = {
   },
   // 수강생 로그인 · 시청 기록
   async 'student.log'(q, b) {
-    const id = int(b.id), s = (await q(`SELECT id, name, logins, terms_ver, terms_at FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    const id = int(b.id), s = (await q(`SELECT id, name, logins, lessons, terms_ver, terms_at FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
     s.devices = (await q(`SELECT d.id, d.created_at, d.last_at, l.device, l.place FROM student_devices d LEFT JOIN LATERAL (SELECT device, place FROM student_logs WHERE student_id=d.student_id AND dev=d.id ORDER BY id DESC LIMIT 1) l ON TRUE WHERE d.student_id=$1 ORDER BY d.last_at DESC`, [id]));
     s.logs = await q(`SELECT at, kind, device, place FROM student_logs WHERE student_id=$1 ORDER BY id DESC LIMIT 100`, [id]);
     s.watch = (await q(`SELECT title, pos, dur, seen, first_at, at FROM student_watch WHERE student_id=$1 ORDER BY at DESC`, [id])).map(w => ({ title: w.title, pos: w.pos, dur: w.dur, pct: Math.round(w.seen.replace(/0/g, '').length / w.seen.length * 100), first_at: w.first_at, at: w.at }));

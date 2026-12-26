@@ -84,6 +84,7 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS student_logs (id BIGSERIAL PRIMARY KEY, student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, at TIMESTAMPTZ NOT NULL DEFAULT now(), kind TEXT NOT NULL, dev INT, device TEXT, place TEXT)`);
   await q(`CREATE INDEX IF NOT EXISTS student_logs_sid ON student_logs(student_id, id)`);
   await q(`CREATE TABLE IF NOT EXISTS student_watch (student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, title TEXT NOT NULL, pos REAL NOT NULL, dur REAL NOT NULL, seen TEXT NOT NULL, first_at TIMESTAMPTZ NOT NULL DEFAULT now(), at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(student_id, title))`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS lessons JSONB`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_ver TEXT`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
@@ -137,7 +138,16 @@ const SQL_ON = `(now() AT TIME ZONE 'Asia/Seoul')::date >= s.start_day AS begun,
 async function studentOf(req) {
   const t = readCookie(req, SCOOKIE); if (!t || t.length > 100) return null;
   await ensureTables(); const q = await module.exports.db();
-  return (await q(`SELECT s.id, s.name, s.phone, s.terms_ver = '${TERMS}' AS agreed, d.id AS device, ${SQL_ON} FROM student_devices d JOIN students s ON s.id=d.student_id WHERE d.token=$1`, [sha(t)]))[0] || null;
+  return (await q(`SELECT s.id, s.name, s.phone, s.terms_ver = '${TERMS}' AS agreed, s.lessons, d.id AS device, ${SQL_ON} FROM student_devices d JOIN students s ON s.id=d.student_id WHERE d.token=$1`, [sha(t)]))[0] || null;
+}
+// 산 강의: students.lessons = { 강의id: { s:시작일, d:일수, p:낸 금액 } }, 비어 있으면 전체 강의
+const dayAdd = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+const lessonId = (l, i) => l.id || 'd' + (i + 1);
+function ownedOf(s) {
+  const m = typeof s.lessons === 'string' ? JSON.parse(s.lessons) : s.lessons; if (!m) return null;
+  const now = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), o = {};
+  for (const id in m) { const e = dayAdd(m[id].s, m[id].d - 1); o[id] = { s: m[id].s, e, on: now >= m[id].s && now <= e, over: now > e }; }
+  return o;
 }
 function classCookie(res, t) { res.setHeader('Set-Cookie', `${SCOOKIE}=${t || ''}; Path=/; Max-Age=${t ? SDAYS * 86400 : 0}; HttpOnly; Secure; SameSite=Lax`); }
 // 틀린 횟수를 먼저 올리고 확인 (15분 동안 max번을 넘으면 잠김)
@@ -183,4 +193,4 @@ async function studentLogin(req, res, phone, code) {
 
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, TERMS, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
