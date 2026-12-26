@@ -376,6 +376,32 @@ const A = {
   async 'clip.save'(q, b) { await q(`UPDATE clips SET title=$2, note=$3, source=$4 WHERE id=$1`, [int(b.id), str(b.title, 100) || '', str(b.note, 3000) || '', str(b.source, 100) || '']); return { ok: true }; },
   async 'clip.delete'(q, b) { await delParts(await q(`DELETE FROM clips WHERE id=$1 RETURNING parts`, [int(b.id)])); return { ok: true }; },
 
+  // 온라인 강의 (준비 중: 관리자 화면에서만 보임)
+  async 'course.get'(q) { const r = (await q(`SELECT value FROM settings WHERE key='course'`))[0]; return { course: r ? JSON.parse(r.value) : null }; },
+  async 'course.save'(q, b) {
+    const c = b.course || {}, price = int(c.price), days = int(c.days);
+    if (price !== null && (price < 0 || price > 100000000)) throw new Error('가격을 확인해 주세요');
+    if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요');
+    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map(l => ({ title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '' }));
+    if (lessons.some(l => !l.title)) throw new Error('강의 제목을 입력해 주세요');
+    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', price, days, lessons });
+    await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
+  },
+  async 'student.list'(q) { return q(`SELECT id, name, phone, memo, days, start_day::text AS start_day, (start_day + days)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
+  async 'student.save'(q, b) {
+    const name = str(b.name, 50), phone = phoneNorm(b.phone), days = int(b.days), st = String(b.start_day || '');
+    if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || phone.length < 9) throw new Error('전화번호를 확인해 주세요');
+    if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요'); if (!/^\d{4}-\d{2}-\d{2}$/.test(st)) throw new Error('시작일을 확인해 주세요');
+    const p = [name, phone, st, days, str(b.memo, 500)];
+    if (int(b.id)) await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5 WHERE id=$6`, [...p, int(b.id)]);
+    else {
+      if ((await q(`SELECT 1 FROM students WHERE phone=$1`, [phone])).length) throw new Error('이미 등록된 전화번호예요');
+      await q(`INSERT INTO students(name, phone, start_day, days, memo) VALUES($1,$2,$3,$4,$5)`, p);
+    }
+    return { ok: true };
+  },
+  async 'student.delete'(q, b) { await q(`DELETE FROM students WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+
   async 'retouch.list'(q, b) {
     const weeks = Math.min(Math.max(int(b.weeks) || 6, 1), 52);
     return q(`SELECT c.id, c.name, c.phone, lv.last_visit::text AS last_visit, lv.service
