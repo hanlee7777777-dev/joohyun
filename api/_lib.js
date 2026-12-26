@@ -214,7 +214,7 @@ async function applyNew(req, b) {
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, cut(b.lang, 6) || 'ko', TERMS]);
-  try { await module.exports.pushAll(q, { title: '🎓 온라인 강의 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) {}
+  try { await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) {}
   return null;
 }
 

@@ -399,7 +399,7 @@ const A = {
     if (lessons.some(l => l.price !== null && (l.price < 0 || l.price > 100000000))) throw new Error('강의 가격을 확인해 주세요');
     if (new Set(lessons.map(l => l.id)).size !== lessons.length) throw new Error('강의를 다시 불러온 뒤 저장해 주세요');
     if (lessons.some(l => !l.title)) throw new Error('강의 제목을 입력해 주세요');
-    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', disc, days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : '', lessons });
+    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', disc, days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : 'none', lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
   async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
