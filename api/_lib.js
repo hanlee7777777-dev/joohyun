@@ -84,6 +84,8 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS student_logs (id BIGSERIAL PRIMARY KEY, student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, at TIMESTAMPTZ NOT NULL DEFAULT now(), kind TEXT NOT NULL, dev INT, device TEXT, place TEXT)`);
   await q(`CREATE INDEX IF NOT EXISTS student_logs_sid ON student_logs(student_id, id)`);
   await q(`CREATE TABLE IF NOT EXISTS student_watch (student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, title TEXT NOT NULL, pos REAL NOT NULL, dur REAL NOT NULL, seen TEXT NOT NULL, first_at TIMESTAMPTZ NOT NULL DEFAULT now(), at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(student_id, title))`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_ver TEXT`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day)`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS prev TEXT`);
@@ -126,6 +128,7 @@ async function pushAll(q, payload, onlyEndpoint) {
 
 // ---------- 온라인 강의 수강생 로그인 ----------
 const SCOOKIE = 'jh_class', SDAYS = 180, SMAX = 2; // 한 사람이 쓸 수 있는 기기 수
+const TERMS = '2026-12-26'; // 약관 날짜 (js/jh-terms.js 의 JHT_DATE 와 같게). 바꾸면 수강생이 다시 동의해야 강의가 열림
 const sha = t => crypto.createHash('sha256').update(String(t)).digest('hex');
 const phoneKey = p => { let d = String(p || '').replace(/\D/g, ''); if (/^82(0)?1\d{8,9}$/.test(d)) d = '0' + d.replace(/^820?/, ''); return d.slice(0, 20); };
 const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
@@ -134,7 +137,7 @@ const SQL_ON = `(now() AT TIME ZONE 'Asia/Seoul')::date >= s.start_day AS begun,
 async function studentOf(req) {
   const t = readCookie(req, SCOOKIE); if (!t || t.length > 100) return null;
   await ensureTables(); const q = await module.exports.db();
-  return (await q(`SELECT s.id, s.name, s.phone, d.id AS device, ${SQL_ON} FROM student_devices d JOIN students s ON s.id=d.student_id WHERE d.token=$1`, [sha(t)]))[0] || null;
+  return (await q(`SELECT s.id, s.name, s.phone, s.terms_ver = '${TERMS}' AS agreed, d.id AS device, ${SQL_ON} FROM student_devices d JOIN students s ON s.id=d.student_id WHERE d.token=$1`, [sha(t)]))[0] || null;
 }
 function classCookie(res, t) { res.setHeader('Set-Cookie', `${SCOOKIE}=${t || ''}; Path=/; Max-Age=${t ? SDAYS * 86400 : 0}; HttpOnly; Secure; SameSite=Lax`); }
 // 틀린 횟수를 먼저 올리고 확인 (15분 동안 max번을 넘으면 잠김)
@@ -180,4 +183,4 @@ async function studentLogin(req, res, phone, code) {
 
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, TERMS, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };

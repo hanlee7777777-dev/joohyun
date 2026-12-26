@@ -8,9 +8,14 @@ module.exports = async (req, res) => {
     if (b.action === 'login') { const e = await L.studentLogin(req, res, String(b.phone || '').slice(0, 40), String(b.code || '').slice(0, 20)); return e ? res.status(e === 'locked' ? 429 : 401).json({ error: e }) : res.json({ ok: true }); }
     const s = await L.studentOf(req);
     if (b.action === 'logout') { if (s) { const q = await L.db(); await q(`DELETE FROM student_devices WHERE id=$1`, [s.device]); } L.classCookie(res, null); return res.json({ ok: true }); }
-    if (b.action !== 'me' && b.action !== 'watch') return res.status(400).json({ error: 'err' });
+    if (!['me', 'watch', 'agree'].includes(b.action)) return res.status(400).json({ error: 'err' });
     if (!s) return res.status(401).json({ error: 'login' });
     if (!s.live || !s.begun) return res.status(401).json({ error: s.live ? 'early' : 'ended' });
+    if (b.action === 'agree') { // 약관 동의: 날짜·시간과 약관 날짜를 남김
+      if (b.ver !== L.TERMS) return res.status(400).json({ error: 'err' });
+      const q = await L.db(); await q(`UPDATE students SET terms_ver=$2, terms_at=now() WHERE id=$1 AND terms_ver IS DISTINCT FROM $2`, [s.id, L.TERMS]); return res.json({ ok: true });
+    }
+    if (!s.agreed) return res.status(403).json({ error: 'terms' });
     const q = await L.db(); await q(`UPDATE student_devices SET last_at=now() WHERE id=$1`, [s.device]);
     if (b.action === 'watch') { // 시청 기록: seen = 10초 칸마다 봤으면 1
       const t = String(b.t || '').trim().slice(0, 80), p = Number(b.p), d = Number(b.d), seen = String(b.b || '');

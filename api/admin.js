@@ -422,7 +422,7 @@ const A = {
   },
   // 수강생 로그인 · 시청 기록
   async 'student.log'(q, b) {
-    const id = int(b.id), s = (await q(`SELECT id, name, logins FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    const id = int(b.id), s = (await q(`SELECT id, name, logins, terms_ver, terms_at FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
     s.devices = (await q(`SELECT d.id, d.created_at, d.last_at, l.device, l.place FROM student_devices d LEFT JOIN LATERAL (SELECT device, place FROM student_logs WHERE student_id=d.student_id AND dev=d.id ORDER BY id DESC LIMIT 1) l ON TRUE WHERE d.student_id=$1 ORDER BY d.last_at DESC`, [id]));
     s.logs = await q(`SELECT at, kind, device, place FROM student_logs WHERE student_id=$1 ORDER BY id DESC LIMIT 100`, [id]);
     s.watch = (await q(`SELECT title, pos, dur, seen, first_at, at FROM student_watch WHERE student_id=$1 ORDER BY at DESC`, [id])).map(w => ({ title: w.title, pos: w.pos, dur: w.dur, pct: Math.round(w.seen.replace(/0/g, '').length / w.seen.length * 100), first_at: w.first_at, at: w.at }));

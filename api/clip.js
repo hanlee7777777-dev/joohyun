@@ -17,7 +17,7 @@ async function getPart(path) {
 }
 // 수강생은 수강 기간 안에, 강의에 연결된 영상만 볼 수 있음
 async function studentCan(req, id) {
-  const s = id ? await L.studentOf(req) : null; if (!s || !s.live || !s.begun) return false;
+  const s = id ? await L.studentOf(req) : null; if (!s || !s.live || !s.begun || !s.agreed) return false;
   const q = await L.db(), r = (await q(`SELECT value FROM settings WHERE key='course'`))[0];
   return !!r && JSON.parse(r.value).lessons.some(l => String(l.clip) === String(id) || (!l.clip && String(l.pre) === String(id)));
 }
