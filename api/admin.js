@@ -153,17 +153,18 @@ const A = {
     const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`);
     let c = {}; try { c = JSON.parse(r[0] ? r[0].value : '{}') || {}; } catch (e) { c = {}; }
     const pop = ['web','event','auto','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
-    return { pop, webPop: pop === 'web', popMin: [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60 };
+    return { cls: c.cls === true, pop, webPop: pop === 'web', popMin: [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60 };
   },
   async 'site.set'(q, b) {
     const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`);
     let c = {}; try { c = JSON.parse(r[0] ? r[0].value : '{}') || {}; } catch (e) { c = {}; }
     if ('webPop' in b) { c.webPop = !!b.webPop; c.pop = b.webPop ? 'web' : 'off'; }
     if (['web','event','auto','off'].includes(b.pop)) { c.pop = b.pop; c.webPop = b.pop === 'web'; }
+    if ('cls' in b) c.cls = b.cls === true; // 수강 페이지의 온라인 강의 신청 버튼
     if ([30, 60, 180, 360, 720, 1440].includes(Number(b.popMin))) c.popMin = Number(b.popMin);
     await q(`INSERT INTO settings(key, value) VALUES('site_cfg', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(c)]);
     const pop = ['web','event','auto','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off');
-    return { pop, webPop: pop === 'web', popMin: [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60 };
+    return { cls: c.cls === true, pop, webPop: pop === 'web', popMin: [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60 };
   },
   async 'memo.list'(q) {
     const r = await q(`SELECT value FROM settings WHERE key='memos'`);
@@ -401,7 +402,7 @@ const A = {
     const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', disc, days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : '', lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
-  async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, lessons, pack, amount, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
+  async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
   async 'apply.delete'(q, b) { await q(`DELETE FROM applies WHERE id=$1`, [int(b.id)]); return { ok: true }; },
   async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lessons, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {

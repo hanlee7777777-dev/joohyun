@@ -87,6 +87,7 @@ async function ensureTables() {
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS lessons JSONB`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS applied_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS applies (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, contact TEXT, lessons JSONB NOT NULL, pack BOOLEAN NOT NULL DEFAULT FALSE, amount INT, lang TEXT, terms_ver TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS payer TEXT`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_ver TEXT`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
@@ -212,8 +213,8 @@ async function applyNew(req, b) {
   // 같은 번호로 다시 신청하면 새 신청으로 바꿈
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
-  await q(`INSERT INTO applies(name, phone, contact, lessons, pack, amount, lang, terms_ver) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8)`, [name, phone, cut(b.contact, 100) || null, JSON.stringify(L1.map(l => l.id)), pack, amount, cut(b.lang, 6) || 'ko', TERMS]);
-  try { await module.exports.pushAll(q, { title: '🎓 온라인 강의 수강 신청', body: name + '님 · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) {}
+  await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, cut(b.lang, 6) || 'ko', TERMS]);
+  try { await module.exports.pushAll(q, { title: '🎓 온라인 강의 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) {}
   return null;
 }
 

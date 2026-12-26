@@ -27,10 +27,10 @@ function refGroup(r, self) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET' && /[?&]cfg=1/.test(req.url || '')) {
-    // 홈페이지 설정(공개): 홈 팝업 표시 여부만 알려줌
-    let webPop = true, pop = 'web';
-    try { if (!ready) { await ensureTables(); ready = true; } const q = await db(); const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`); const c = JSON.parse(r[0] ? r[0].value : '{}') || {}; pop = ['web','event','auto','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off'); if (pop === 'auto') { /* 정한 시간마다 번갈아 (한국시간 0시 기준) */ const m = [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60; pop = Math.floor((Date.now() + 32400000) / (m * 60000)) % 2 ? 'web' : 'event'; } webPop = pop === 'web'; } catch (e) {}
-    res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ webPop, pop }));
+    // 홈페이지 설정(공개): 홈 팝업과 온라인 강의 신청 버튼 표시 여부만 알려줌
+    let webPop = true, pop = 'web', cls = false, disc = 0;
+    try { if (!ready) { await ensureTables(); ready = true; } const q = await db(); const r = await q(`SELECT value FROM settings WHERE key='site_cfg'`); const c = JSON.parse(r[0] ? r[0].value : '{}') || {}; cls = c.cls === true; pop = ['web','event','auto','off'].includes(c.pop) ? c.pop : (c.webPop !== false ? 'web' : 'off'); if (pop === 'auto') { /* 정한 시간마다 번갈아 (한국시간 0시 기준) */ const m = [30, 60, 180, 360, 720, 1440].includes(c.popMin) ? c.popMin : 60; pop = Math.floor((Date.now() + 32400000) / (m * 60000)) % 2 ? 'web' : 'event'; } webPop = pop === 'web'; if (cls) { const k = (await q(`SELECT value FROM settings WHERE key='course'`))[0], v = k ? JSON.parse(k.value) : {}; disc = v.disc === undefined || v.disc === null ? 20 : v.disc; } } catch (e) {}
+    res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ webPop, pop, cls, disc }));
   }
   if (req.method !== 'POST') { res.statusCode = 204; return res.end(); }
   try {
