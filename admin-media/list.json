@@ -68,7 +68,10 @@
     "և մի՛ ասա շողոքորթության նման խոսքեր։"
    ]
   },
-  "wide": 1
+  "wide": 1,
+  "voice": {
+   "en": "/admin-media/course-teaser-wide-en.mp4"
+  }
  },
  {
   "id": "s5",
