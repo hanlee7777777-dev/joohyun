@@ -33,6 +33,7 @@ input{display:block;width:100%;margin-top:6px;border:1.5px solid var(--ln);borde
 .lo{display:block;margin:16px auto 0;border:0;background:none;color:var(--mu);text-decoration:underline;font-size:14.5px;padding:8px;cursor:pointer}
 .tb{max-height:48vh;overflow:auto;border:1.5px solid var(--ln);border-radius:14px;padding:14px;margin-top:14px;-webkit-overflow-scrolling:touch}.ag{display:flex;align-items:flex-start;gap:10px;font-size:15.5px;line-height:1.5;cursor:pointer;word-break:keep-all}.ag input{flex:none;width:24px;height:24px;margin:0;accent-color:#c2185b}
 .biz{text-align:center;font-size:12.5px;margin-top:18px}
+.pk{display:flex;align-items:flex-start;gap:11px;margin:0;padding:13px 0;border-bottom:1px solid #fbe3ec;font-weight:400;cursor:pointer}.pk input{flex:none;width:23px;height:23px;margin:1px 0 0;accent-color:#c2185b}.pk b{flex:1;min-width:0;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.pk b small{display:block;color:var(--mu);font-weight:500;font-size:13.5px;margin-top:2px}.pk span{flex:none;text-align:right;font-weight:700;color:var(--pk);font-size:15px;line-height:1.45}.pk s{color:var(--mu);font-weight:500;font-size:13px}.pk em{font-style:normal;background:var(--pk);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;white-space:nowrap}.pa{background:#fdf3f7;border:1.5px solid #f48fb1!important;border-radius:14px;padding:13px 12px;margin:11px 0 4px}.tt{text-align:right;font-size:16px;padding:12px 0 0;color:var(--tx)}.tt:empty{display:none}.tt b{font-size:21px;color:var(--pk)}
 .hp{text-align:center;margin:4px 0 10px;font-weight:700;color:var(--tx)}
 .fs{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fs video{display:block;width:100%;height:100%;object-fit:contain}
 .wm{position:absolute;z-index:2;color:rgba(255,255,255,.42);text-shadow:0 0 3px rgba(0,0,0,.5);font-size:14px;font-weight:600;white-space:nowrap;transform:rotate(-16deg);pointer-events:none;transition:left 1.5s,top 1.5s}
@@ -65,8 +66,26 @@ function msg(e){ var k=e&&e.message; return t(['bad','locked','ended','early'].i
 var L=$('#lang'); L.innerHTML=LECN.map(function(x){ return '<option value="'+x[0]+'">🌐 '+x[1]+'</option>'; }).join('');
 L.onchange=function(){ G=L.value; SG=null; put('jhClassLang',G); draw(); };
 var err='';
-function draw(){ L.value=G; document.documentElement.lang=G; $('#home').href=G==='ko'?'/':'/'+({'zh-CN':'zh','zh-TW':'zh-tw'}[G]||G); if(TV) terms(); else if(NA) agree(); else if(D) mine(); else login(); }
-var TV=/[?&]terms=1/.test(location.search), NA=false;
+function draw(){ L.value=G; document.documentElement.lang=G; $('#home').href=G==='ko'?'/':'/'+({'zh-CN':'zh','zh-TW':'zh-tw'}[G]||G); if(AV) apply(); else if(TV) terms(); else if(NA) agree(); else if(D) mine(); else login(); }
+var TV=/[?&]terms=1/.test(location.search), NA=false, AV=/[?&]apply=1/.test(location.search), AI=null, AS={pack:false,ids:{},done:false};
+/* 수강 신청: 약관에 동의하고 강의를 골라 신청 (로그인 필요 없음) */
+function apply(){ document.title='J.JOOHYUN · '+t('aT');
+  if(AS.done){ m.innerHTML='<div class="card" style="text-align:center"><div style="font-size:40px">✅</div><h1>'+t('ok1')+'</h1><p>'+t('ok2')+'</p></div>'+lecAskHtml(G,''); return; }
+  if(!AI){ m.innerHTML=''; api('info').then(function(d){ d.course=lecNorm(d.course); AI=d; draw(); }).catch(function(e){ m.innerHTML='<div class="card"><p>'+msg(e)+'</p></div>'+lecAskHtml(G,''); }); return; }
+  var c=AI.course, pk=lecPack(c), T=JHT[G], tr=function(s){ return G==='ko'||!s?s:((AI.tr[G]||{})[s]||LECT[G][s]||s); }, F={}; ['aN','aP','aC'].forEach(function(i){ F[i]=$('#'+i)?$('#'+i).value:''; }); var ag=$('#ak')&&$('#ak').checked;
+  m.innerHTML='<form id="af"><div class="card"><h1>'+esc(tr(c.title))+'</h1><p>'+esc(tr(c.intro))+'</p><p style="margin-top:6px">'+t('meta',{n:c.lessons.length,m:c.lessons.reduce(function(a,l){ return a+(+l.min||0); },0),d:c.days})+'</p></div><div class="card"><b style="color:var(--pk)">'+t('pick')+'</b>'+
+    '<label class="pk pa"><input type="checkbox" id="aA"'+(AS.pack?' checked':'')+'><b>'+t('pack',{n:c.lessons.length})+(c.disc?' <em>'+t('disc',{x:c.disc})+'</em>':'')+'</b><span>'+(pk?(c.disc?'<s>'+lecWon(pk.sum,G)+'</s><br>':'')+lecWon(pk.price,G):t('tbd'))+'</span></label>'+
+    c.lessons.map(function(l,i){ return '<label class="pk"><input type="checkbox" data-l="'+l.id+'"'+(AS.pack||AS.ids[l.id]?' checked':'')+(AS.pack?' disabled':'')+'><b>'+(i+1)+'. '+esc(tr(l.title))+(l.note?'<small>'+esc(tr(l.note))+'</small>':'')+'</b><span>'+lecWon(l.price,G)+'</span></label>'; }).join('')+'<p class="tt" id="aS"></p></div>'+
+    '<div class="card"><label style="margin-top:0">'+t('nm')+'<input id="aN" autocomplete="name" maxlength="50"></label><label>'+t('phone')+'<input id="aP" type="tel" autocomplete="tel" maxlength="20"></label><label>'+t('cid')+'<input id="aC" maxlength="100"></label><input name="web" id="aW" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"></div>'+
+    '<div class="card"><h1>'+T.t+'</h1><div class="tb" tabindex="0">'+jhTermsHtml(G)+'</div><label class="ag"><input type="checkbox" id="ak"'+(ag?' checked':'')+'>'+T.ck+'</label><p class="er" role="alert"></p><button class="go">'+t('send')+'</button></div></form>'+lecAskHtml(G,'')+BIZ;
+  for(var k in F) $('#'+k).value=F[k];
+  function sum(){ var L=c.lessons.filter(function(l){ return AS.pack||AS.ids[l.id]; }), n=AS.pack?(pk?pk.price:null):(L.some(function(l){ return l.price==null; })?null:L.reduce(function(a,l){ return a+l.price; },0)); $('#aS').innerHTML=L.length?t('tot')+' <b>'+lecWon(n,G)+'</b>':''; }
+  function go(){ $('.go').disabled=!$('#ak').checked; } go(); sum(); $('#ak').onchange=go;
+  $('#aA').onchange=function(){ AS.pack=this.checked; m.querySelectorAll('[data-l]').forEach(function(x){ x.disabled=AS.pack; x.checked=AS.pack||!!AS.ids[x.dataset.l]; }); sum(); };
+  m.querySelectorAll('[data-l]').forEach(function(x){ x.onchange=function(){ AS.ids[x.dataset.l]=x.checked; sum(); }; });
+  $('#af').onsubmit=function(e){ e.preventDefault(); var ids=Object.keys(AS.ids).filter(function(x){ return AS.ids[x]; }), er=$('.er'); er.textContent=!AS.pack&&!ids.length?t('need'):(!$('#aN').value.trim()||$('#aP').value.replace(/\D/g,'').length<8?t('chk'):''); if(er.textContent) return;
+    var b=$('.go'); b.disabled=true; api('apply',{name:$('#aN').value,phone:$('#aP').value,contact:$('#aC').value,web:$('#aW').value,pack:AS.pack,lessons:ids,lang:G,ver:JHT_DATE}).then(function(){ AS.done=true; draw(); window.scrollTo(0,0); }).catch(function(x){ b.disabled=false; $('.er').textContent=['need','chk','many'].indexOf(x.message)>=0?t(x.message):msg(x); }); };
+}
 function tl(){ return '<button class="lo" id="tl" type="button" style="margin-top:10px">'+JHT[G].t+' · '+JHT[G].s[3][0]+'</button>'+BIZ; }
 var BIZ='<p class="biz">제이주현 헤어 앤 붙임머리<br>대표자: 한주현 | 사업자등록번호: 583-08-01344</p>';
 function tlOn(){ $('#tl').onclick=function(){ TV=true; history.pushState({t:1},''); draw(); window.scrollTo(0,0); }; }
@@ -136,7 +155,7 @@ function play(l,x){ if(off) return;
   history.pushState({p:1},''); ic(); tog();
 }
 window.addEventListener('popstate',function(){ if(off) off(); else if(TV){ TV=false; draw(); } });
-draw(); m.style.visibility='hidden';
+draw(); if(AV) return; m.style.visibility='hidden';
 load().catch(function(e){ if(e.message==='ended'||e.message==='early'){ err=e.message; draw(); } }).then(function(){ m.style.visibility=''; });
 })();
 </script>

@@ -161,6 +161,7 @@ textarea.i{min-height:80px;resize:vertical}
 .slH{margin:18px 0 8px;font-weight:800;color:var(--pk);font-size:16px}.slR{padding:9px 0;border-bottom:1px solid #f6e6ed;font-size:14.5px}.slR span{display:block;color:var(--mu);font-size:13.5px;margin-top:2px}.slR em{font-style:normal;font-size:12px;border-radius:999px;padding:2px 8px;margin-left:4px;background:#f1e8ed;color:#5d4a57}.slR em.login{background:#fce4ec;color:var(--pk)}
 .uL{border:1.5px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:8px}.uL>label{display:flex;align-items:center;gap:10px;font-weight:700}.uL>label input{width:21px;height:21px;margin:0;accent-color:#c2185b;flex:none}.uL>div{display:grid;grid-template-columns:1.35fr .75fr 1.1fr;gap:7px;margin-top:10px}.uL>div label{font-size:12.5px;color:var(--mu);min-width:0}.uL>div .i{padding:9px 8px;font-size:14.5px;margin-top:3px;min-width:0}
 .lcPr s{font-size:15px;color:var(--mu);font-weight:600}.lcO{font-style:normal;background:var(--pk);color:#fff;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700}.rfB{background:#fdf3f7;border:1.5px solid var(--pk2);border-radius:14px;padding:13px 14px;margin-top:12px}.rfB b{display:block;font-size:22px;color:var(--pk);margin:2px 0 6px}.rfB p{margin:3px 0;font-size:14px;line-height:1.5}
+.apN{font-style:normal;background:#e53935;color:#fff;border-radius:999px;padding:1px 6px;font-size:11.5px;font-weight:800}.apC{border:1.5px solid var(--pk2)}.apC p{margin:5px 0 0;font-size:14.5px;line-height:1.5}
 .lcode{text-align:center;font-size:36px;font-weight:800;color:var(--pk);letter-spacing:3px;margin:2px 0 6px}
 .lcW{position:absolute;z-index:3;color:rgba(255,255,255,.45);text-shadow:0 0 3px rgba(0,0,0,.45);font-size:14px;font-weight:600;white-space:nowrap;transform:rotate(-16deg);pointer-events:none}
 </style>
@@ -218,7 +219,7 @@ function fmtDay(ds){ var p=ds.split('-'); return (+p[1])+'월 '+(+p[2])+'일 ('+
 function timeOf(iso){ var o=kstParts(new Date(iso)); return o.hour+':'+o.minute; }
 function dateOf(iso){ var o=kstParts(new Date(iso)); return o.year+'-'+o.month+'-'+o.day; }
 function won(n){ return n==null||n===''?'':Number(n).toLocaleString('ko-KR')+'원'; }
-function phoneFmt(p){ if(!p)return ''; var d=String(p).replace(/\D/g,''); if(d.length===11)return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); if(d.length===10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6); return p; }
+function phoneFmt(p){ if(!p)return ''; if(/^\+/.test(String(p))) return String(p); var d=String(p).replace(/\D/g,''); if(d.length===11)return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); if(d.length===10)return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6); return p; }
 function daysSince(ds){ return Math.round((new Date(todayStr()+'T00:00:00+09:00')-new Date(String(ds).slice(0,10)+'T00:00:00+09:00'))/86400000); }
 function toast(m){ var t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(function(){t.remove();},2200); }
 
@@ -957,8 +958,8 @@ function renderLec(){
   $('#lBack').onclick=function(){ go(S.lecFrom==='visits'?'visits':'resv'); };
   v.querySelectorAll('#lSeg button').forEach(function(b){ b.onclick=function(){ lecOpen(b.dataset.k); }; });
   var bx=$('#lBody');
-  Promise.all([api('course.get'),k==='stu'?api('student.list'):[]]).then(function(R){ if(!bx.isConnected) return; S.course=lecNorm(R[0].course); S.courseNew=!R[0].course; S.courseTr=R[0].tr||{};
-    if(k==='stu') lecStu(bx,R[1]); else if(k==='p1') lecIntro(bx); else if(k==='p2') lecMine(bx); else lecSet(bx);
+  Promise.all([api('course.get'),k==='stu'?api('student.list'):[],api('apply.list').catch(function(){ return []; })]).then(function(R){ if(!bx.isConnected) return; var ab=$('#lSeg [data-k=stu]'); if(ab&&R[2].length) ab.innerHTML='수강생 <em class="apN">'+R[2].length+'</em>'; S.course=lecNorm(R[0].course); S.courseNew=!R[0].course; S.courseTr=R[0].tr||{};
+    if(k==='stu') lecStu(bx,R[1],R[2]); else if(k==='p1') lecIntro(bx); else if(k==='p2') lecMine(bx); else lecSet(bx);
   }).catch(function(e){ bx.innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
 }
 function lecSave(c,ok,no){ api('course.save',{course:c}).then(function(){ toast('저장했어요'); ok(); }).catch(function(e){ fail(e); if(no) no(); }); }
@@ -992,14 +993,22 @@ function lecSheet(c,i){ var l=i<0?{id:'n'+Date.now().toString(36),price:null,tit
   $('#sD',bg).onclick=function(){ if(!confirm('이 강의를 삭제할까요?')) return; c.lessons.splice(i,1); lecSave(c,done,done); };
 }
 function termSheet(g){ var bg=sheet('<h2>'+JHT[g].t+'</h2>'+jhTermsHtml(g)+'<button class="btn line" id="tX" style="width:100%;margin-top:16px">'+JHT[g].close+'</button>'); $('#tX',bg).onclick=function(){ bg.close(); }; }
-function lecStu(bx,L){ $('#hsub').textContent=L.length?L.length+'명':''; S.stu=L;
-  bx.innerHTML=L.length?'<div class="card">'+L.map(function(s,i){ var d=1-daysSince(s.end_day), w=daysSince(s.start_day)<0; return '<button type="button" class="lcL" data-i="'+i+'"><b>'+esc(s.name)+'<br><small class="muted">'+esc(phoneFmt(s.phone))+' · '+(s.lessons?(function(){ var b=0,x=[]; S.course.lessons.forEach(function(l,i){ var o=s.lessons[l.id]; if(o&&o.b) b++; else if(o) x.push(i+1); }); return (b?'전체 묶음':'')+(b&&x.length?' + ':'')+(x.length?x.join(', ')+'편':''); })():'전체 강의')+(s.memo?' · '+esc(s.memo):'')+'</small></b><span'+(d<=0?' style="color:#c62828"':'')+'>'+(d<=0?'기간 끝남':(w?fmtDay(s.start_day)+' 시작':d+'일 남음'))+'</span></button>'; }).join('')+'</div>':'<div class="card empty">등록된 수강생이 없어요<br><span class="muted">아래 ＋ 수강생 버튼으로 추가하세요</span></div>';
-  bx.insertAdjacentHTML('beforeend','<p class="muted" style="margin:0 4px">이름을 누르면 로그인 번호와 보낼 안내문이 나와요.</p><div class="card" style="margin-top:14px"><b>📄 수강 약관</b><p class="muted" style="margin:5px 0 10px">입금받기 전에 링크를 먼저 보내세요. 환불 규정은 결제 전에 알려야 해요.</p><select class="i" id="tL" aria-label="언어">'+LECN.map(function(x){ return '<option value="'+x[0]+'">🌐 '+x[1]+'</option>'; }).join('')+'</select><div class="two" style="margin-top:10px"><button class="btn line" id="tV" type="button">약관 보기</button><button class="btn" id="tC" type="button">링크 복사</button></div></div>');
-  $('#tV').onclick=function(){ termSheet($('#tL').value); };
-  $('#tC').onclick=function(){ var g=$('#tL').value; copyText('[J.JOOHYUN] '+JHT[g].t+' · '+JHT[g].s[3][0]+'\nhttps://www.joo92.com/class?terms=1'+(g==='ko'?'':'&lang='+g)).then(function(ok){ toast(ok?'복사했어요. 카톡이나 DM에 붙여넣으세요':'복사하지 못했어요'); }); };
-  bx.querySelectorAll('.lcL').forEach(function(b){ b.onclick=function(){ stuSheet(L[+b.dataset.i]); }; });
+function telKey(p){ var d=String(p||'').replace(/\D/g,''); return /^82(0)?1\d{8,9}$/.test(d)?'0'+d.replace(/^820?/,''):d; }
+function applyBox(bx,A,L){ if(!A.length) return;
+  bx.insertAdjacentHTML('afterbegin','<div class="sec-title" style="margin-top:4px">새 수강 신청 '+A.length+'건</div>'+A.map(function(a,i){ var T=S.course.lessons.filter(function(l){ return a.lessons.indexOf(l.id)>=0; }), had=L.some(function(s){ return telKey(s.phone)===telKey(a.phone); }), g=LECN.find(function(x){ return x[0]===a.lang; });
+    return '<div class="card apC"><b>'+esc(a.name)+'</b> <span class="muted">'+esc(phoneFmt(a.phone))+(had?' · 이미 수강생':'')+'</span><p>'+(a.pack?'전체 묶음 '+T.length+'편':T.map(function(l){ return esc(l.title); }).join(', '))+' · <b>'+(a.amount==null?'가격 미정':won(a.amount))+'</b></p>'+(a.contact?'<p>연락: '+esc(a.contact)+'</p>':'')+'<p class="muted">'+stuWhen(a.created_at)+' 신청 · 약관 동의함'+(g&&a.lang!=='ko'?' · '+g[1]:'')+'</p><div class="row" style="margin-top:10px"><button class="btn sm red" data-x="'+i+'">삭제</button><button class="btn sm grow" data-r="'+i+'">입금 확인 · 등록</button></div></div>'; }).join('')+'<div class="sec-title">수강생</div>');
+  bx.querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ var a=A[+b.dataset.x]; if(confirm(a.name+' 신청을 삭제할까요?')) api('apply.delete',{id:a.id}).then(renderLec).catch(fail); }; });
+  bx.querySelectorAll('[data-r]').forEach(function(b){ b.onclick=function(){ var a=A[+b.dataset.r]; stuSheet(L.find(function(s){ return telKey(s.phone)===telKey(a.phone); })||null,a); }; });
 }
-function stuSheet(s){
+function lecStu(bx,L,A){ $('#hsub').textContent=L.length?L.length+'명':''; S.stu=L;
+  bx.innerHTML=L.length?'<div class="card">'+L.map(function(s,i){ var d=1-daysSince(s.end_day), w=daysSince(s.start_day)<0; return '<button type="button" class="lcL" data-i="'+i+'"><b>'+esc(s.name)+'<br><small class="muted">'+esc(phoneFmt(s.phone))+' · '+(s.lessons?(function(){ var b=0,x=[]; S.course.lessons.forEach(function(l,i){ var o=s.lessons[l.id]; if(o&&o.b) b++; else if(o) x.push(i+1); }); return (b?'전체 묶음':'')+(b&&x.length?' + ':'')+(x.length?x.join(', ')+'편':''); })():'전체 강의')+(s.memo?' · '+esc(s.memo):'')+'</small></b><span'+(d<=0?' style="color:#c62828"':'')+'>'+(d<=0?'기간 끝남':(w?fmtDay(s.start_day)+' 시작':d+'일 남음'))+'</span></button>'; }).join('')+'</div>':'<div class="card empty">등록된 수강생이 없어요<br><span class="muted">아래 ＋ 수강생 버튼으로 추가하세요</span></div>';
+  bx.insertAdjacentHTML('beforeend','<p class="muted" style="margin:0 4px">이름을 누르면 로그인 번호와 보낼 안내문이 나와요.</p><div class="card" style="margin-top:14px"><b>📄 수강 신청 링크</b><p class="muted" style="margin:5px 0 10px">문의가 오면 이 링크를 보내세요. 손님이 약관에 동의하고 강의를 골라 신청하면 이 화면 맨 위에 나와요.</p><select class="i" id="tL" aria-label="언어">'+LECN.map(function(x){ return '<option value="'+x[0]+'">🌐 '+x[1]+'</option>'; }).join('')+'</select><div class="two" style="margin-top:10px"><button class="btn line" id="tV" type="button">약관 보기</button><button class="btn" id="tC" type="button">신청 링크 복사</button></div></div>');
+  $('#tV').onclick=function(){ termSheet($('#tL').value); };
+  $('#tC').onclick=function(){ var g=$('#tL').value; copyText('[J.JOOHYUN] '+LECU[g].aT+'\nhttps://www.joo92.com/class?apply=1'+(g==='ko'?'':'&lang='+g)).then(function(ok){ toast(ok?'복사했어요. 카톡이나 DM에 붙여넣으세요':'복사하지 못했어요'); }); };
+  bx.querySelectorAll('.lcL').forEach(function(b){ b.onclick=function(){ stuSheet(L[+b.dataset.i]); }; });
+  applyBox(bx,A||[],L);
+}
+function stuSheet(s,a){
   var bg=sheet('<h2>'+(s?'수강생 수정':'수강생 추가')+'</h2><label class="f"><span>이름</span><input class="i" id="uN" maxlength="50"></label><label class="f"><span>전화번호</span><input class="i" id="uP" type="tel" maxlength="20"></label><div class="row" style="margin:2px 0 8px"><b class="grow">구매 방식</b></div><div class="seg" id="uA" style="margin-bottom:10px"><button type="button" data-m="0">강의별</button><button type="button" data-m="1">전체 묶음</button></div><div id="uO"></div><label class="f"><span>메모 (선택)</span><input class="i" id="uM" maxlength="500" placeholder="예: 입금 확인"></label>'+(s?'<button class="btn line" id="uC" type="button" style="width:100%;margin-bottom:10px">🔑 로그인 번호 · 안내문</button><button class="btn line" id="uL" type="button" style="width:100%;margin-bottom:10px">📊 로그인 · 시청 기록</button>':'')+'<div class="acts">'+(s?'<button class="btn red" id="uX2">삭제</button>':'<button class="btn gray" id="uX">취소</button>')+'<button class="btn" id="uG">저장</button></div>');
   $('#uN',bg).value=s?s.name:''; $('#uP',bg).value=s?phoneFmt(s.phone):''; $('#uM',bg).value=s&&s.memo||'';
   /* 강의마다 시작일 · 기간 · 받은 금액 */
@@ -1017,12 +1026,16 @@ function stuSheet(s){
   var k0=had.length?own[had[0]]:null; put(K,k0?{s:k0.s,d:k0.d,p:had.some(function(x){ return own[x].p==null; })?null:had.reduce(function(a,x){ return a+own[x].p; },0)}:{s:todayStr(),d:days,p:pk?pk.price:null});
   wonIn(f(K,'p')); f(K,'p').addEventListener('input',sumUp);
   R.forEach(function(r,i){ var l=C.lessons[i], o=own?own[l.id]:(s?{s:s.start_day,d:s.days,p:null}:null); wonIn(f(r,'p')); setR(r,o&&!o.b?o:null); on(r).onchange=function(){ setR(r,this.checked?((own&&own[l.id])||{s:todayStr(),d:days,p:l.price}):null); sumUp(); }; f(r,'p').addEventListener('input',sumUp); });
-  $('#uA',bg).querySelectorAll('button').forEach(function(b){ b.onclick=function(){ mode=+b.dataset.m; show(); }; }); show();
+  $('#uA',bg).querySelectorAll('button').forEach(function(b){ b.onclick=function(){ mode=+b.dataset.m; show(); }; });
+  /* 신청에서 온 경우: 이름, 전화번호, 고른 강의, 금액을 채움 */
+  if(a){ if(!s){ $('#uN',bg).value=a.name; $('#uP',bg).value=phoneFmt(a.phone); } if(a.contact&&!$('#uM',bg).value) $('#uM',bg).value=a.contact;
+    if(a.pack){ mode=1; pack=C.lessons.map(function(l){ return l.id; }); put(K,{s:todayStr(),d:days,p:a.amount}); } else R.forEach(function(r,i){ var l=C.lessons[i]; if(a.lessons.indexOf(l.id)>=0) setR(r,{s:todayStr(),d:days,p:l.price}); }); }
+  show();
   function ownVal(){ var o={}; if(own) for(var k in own) if(!C.lessons.some(function(l){ return l.id===k; })) o[k]=own[k];
     if(mode){ var g=get(K), n=pack.length, q=g.p===null?null:Math.floor(g.p/n); pack.forEach(function(id,i){ o[id]={s:g.s,d:g.d,p:q===null?null:(i<n-1?q:g.p-q*(n-1)),b:1}; }); }
     R.forEach(function(r,i){ if(!inP(i)&&on(r).checked) o[C.lessons[i].id]=get(r); }); return o; }
   if(s) $('#uX2',bg).onclick=function(){ if(!confirm(s.name+' 수강생을 삭제할까요?')) return; api('student.delete',{id:s.id}).then(function(){ bg.close(); toast('삭제했어요'); renderLec(); }).catch(fail); }; else $('#uX',bg).onclick=bg.close;
-  $('#uG',bg).onclick=function(){ var b=this; b.disabled=true; api('student.save',{id:s?s.id:null,name:$('#uN',bg).value,phone:$('#uP',bg).value,lessons:ownVal(),memo:$('#uM',bg).value}).then(function(r){ bg.close(); toast('저장했어요'); renderLec(); if(!s) stuCode(r.id); }).catch(function(e){ b.disabled=false; fail(e); }); };
+  $('#uG',bg).onclick=function(){ var b=this; b.disabled=true; api('student.save',{id:s?s.id:null,apply:a?a.id:null,name:$('#uN',bg).value,phone:$('#uP',bg).value,lessons:ownVal(),memo:$('#uM',bg).value}).then(function(r){ bg.close(); toast('저장했어요'); renderLec(); if(!s||a) stuCode(s?s.id:r.id); }).catch(function(e){ b.disabled=false; fail(e); }); };
   if(s){ $('#uC',bg).onclick=function(){ bg.close(); stuCode(s.id); }; $('#uL',bg).onclick=function(){ bg.close(); stuLog(s.id); }; }
 }
 function stuWhen(t){ return fmtDay(dateOf(t))+' '+timeOf(t); }
@@ -1045,7 +1058,7 @@ function stuLog(id){
   api('student.log',{id:id}).then(function(s){
     var LS=(S.course&&S.course.lessons||[]).filter(function(l){ return !s.lessons||s.lessons[l.id]; }).map(function(l){ return l.title; }), W=s.watch.slice(); LS.forEach(function(x){ if(!W.some(function(w){ return w.title===x; })) W.push({title:x,no:1}); }); W.sort(function(a,b){ var i=LS.indexOf(a.title), j=LS.indexOf(b.title); return (i<0?999:i)-(j<0?999:j); });
     var tot=0, seen=0; W.forEach(function(w){ var l=(S.course&&S.course.lessons||[]).find(function(x){ return x.title===w.title; }), d=w.dur||(l?l.min*60:0); if(!l||LS.indexOf(w.title)<0) return; tot+=d; seen+=d*(w.pct||0)/100; }); var all=tot?Math.floor(seen/tot*100):0, rf=refund(s);
-    var bg=sheet('<h2>'+esc(s.name)+' 기록</h2><p class="muted" style="margin:0">약관 동의: '+(s.terms_at?stuWhen(s.terms_at)+' ('+esc(s.terms_ver)+' 약관)':'아직 안 함')+'</p><div class="slH">강의 시청 · 구매한 강의 전체 '+all+'%</div>'+W.map(function(w){ return '<div class="hbar"><div class="top"><b>'+esc(w.title)+'</b><span class="'+(w.no?'muted':'')+'">'+(w.no?'아직 안 봄':w.pct+'%')+'</span></div><div class="track"><i style="width:'+(w.pct||0)+'%"></i></div>'+(w.no?'':'<div class="muted" style="margin-top:3px">처음 '+stuWhen(w.first_at)+' · 마지막 '+stuWhen(w.at)+' ('+stuMin(w.pos)+' / '+stuMin(w.dur)+')</div>')+'</div>'; }).join('')+
+    var bg=sheet('<h2>'+esc(s.name)+' 기록</h2><p class="muted" style="margin:0">약관 동의: '+(s.terms_at?stuWhen(s.terms_at)+' ('+esc(s.terms_ver)+' 약관)':'아직 안 함')+(s.applied_at?'<br>신청할 때 동의: '+stuWhen(s.applied_at):'')+'</p><div class="slH">강의 시청 · 구매한 강의 전체 '+all+'%</div>'+W.map(function(w){ return '<div class="hbar"><div class="top"><b>'+esc(w.title)+'</b><span class="'+(w.no?'muted':'')+'">'+(w.no?'아직 안 봄':w.pct+'%')+'</span></div><div class="track"><i style="width:'+(w.pct||0)+'%"></i></div>'+(w.no?'':'<div class="muted" style="margin-top:3px">처음 '+stuWhen(w.first_at)+' · 마지막 '+stuWhen(w.at)+' ('+stuMin(w.pos)+' / '+stuMin(w.dur)+')</div>')+'</div>'; }).join('')+
       '<div class="rfB">지금 환불하면'+(rf.msg?'<p class="muted">'+rf.msg+'</p>':'<b>'+won(rf.sum)+'</b>'+rf.out.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'<p class="muted">약관대로 계산한 금액이에요. 우리 쪽 문제로 환불할 때는 10%를 빼지 않아요.</p>')+'</div>'+
       '<div class="slH">지금 로그인된 기기 '+s.devices.length+'/2대</div>'+(s.devices.length?s.devices.map(function(d){ return '<div class="slR"><b>'+esc(d.device||'기록 전 로그인')+'</b><span>'+(d.place?esc(d.place)+' · ':'')+'마지막 '+stuWhen(d.last_at)+'</span></div>'; }).join(''):'<p class="muted">없어요</p>')+
       '<div class="slH">로그인 기록</div>'+(s.logs.length?s.logs.map(function(l){ return '<div class="slR"><b>'+stuWhen(l.at)+' <em class="'+l.kind+'">'+(l.kind==='login'?'로그인':'자동 접속')+'</em></b><span>'+esc(l.device||'')+(l.place?' · '+esc(l.place):'')+'</span></div>'; }).join('')+(s.logs.length===100?'<p class="muted">최근 100개만 보여요</p>':''):'<p class="muted">아직 기록이 없어요</p>')+
