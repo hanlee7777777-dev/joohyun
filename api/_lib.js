@@ -81,6 +81,9 @@ async function ensureTables() {
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS code TEXT`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS logins INT NOT NULL DEFAULT 0`);
   await q(`CREATE TABLE IF NOT EXISTS student_devices (id SERIAL PRIMARY KEY, student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, token TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS student_logs (id BIGSERIAL PRIMARY KEY, student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, at TIMESTAMPTZ NOT NULL DEFAULT now(), kind TEXT NOT NULL, dev INT, device TEXT, place TEXT)`);
+  await q(`CREATE INDEX IF NOT EXISTS student_logs_sid ON student_logs(student_id, id)`);
+  await q(`CREATE TABLE IF NOT EXISTS student_watch (student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, title TEXT NOT NULL, pos REAL NOT NULL, dur REAL NOT NULL, seen TEXT NOT NULL, first_at TIMESTAMPTZ NOT NULL DEFAULT now(), at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(student_id, title))`);
   await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day)`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS prev TEXT`);
@@ -139,6 +142,20 @@ async function tryCount(q, key, max) {
   const r = await q(`INSERT INTO login_fails AS f (key, n) VALUES($1, 1) ON CONFLICT (key) DO UPDATE SET n = CASE WHEN f.at < now() - interval '15 minutes' THEN 1 ELSE f.n + 1 END, at = CASE WHEN f.at < now() - interval '15 minutes' THEN now() ELSE f.at END RETURNING n`, [key]);
   return r[0].n <= max;
 }
+// 접속한 기기 종류와 대략적인 지역 (IP 주소는 저장하지 않음)
+function uaName(ua) {
+  ua = String(ua || '');
+  const d = /iPhone/.test(ua) ? '아이폰' : /iPad/.test(ua) ? '아이패드' : /SM-[TX]\d/.test(ua) ? '갤럭시탭' : /SM-|SAMSUNG|SamsungBrowser/.test(ua) ? '갤럭시' : /Android/.test(ua) ? (/Mobile/.test(ua) ? '안드로이드폰' : '안드로이드 태블릿') : /Windows/.test(ua) ? '윈도우 PC' : /Macintosh/.test(ua) ? '맥' : '기타 기기';
+  const b = /KAKAOTALK/i.test(ua) ? '카톡' : /Instagram/i.test(ua) ? '인스타' : /NAVER/i.test(ua) ? '네이버' : /Line\//.test(ua) ? '라인' : /SamsungBrowser/.test(ua) ? '삼성 인터넷' : /Whale/.test(ua) ? '웨일' : /Edg/.test(ua) ? '엣지' : /Chrome|CriOS/.test(ua) ? '크롬' : /Safari/.test(ua) ? '사파리' : '';
+  return d + (b ? ' · ' + b : '');
+}
+function placeOf(req) {
+  const h = req.headers, cc = String(h['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase(); if (!/^[A-Z]{2}$/.test(cc)) return null;
+  let c = String(h['x-vercel-ip-city'] || ''), n = cc; try { c = decodeURIComponent(c); } catch (e) {} try { n = new Intl.DisplayNames('ko', { type: 'region' }).of(cc) || cc; } catch (e) {}
+  const k = c ? require('./_cities').koCity(cc, c) : null, v = (k && k.ko) || c.slice(0, 60);
+  return cc === 'KR' && v ? v : n + (v ? ' ' + v : '');
+}
+async function studentLog(q, req, sid, dev, kind) { await q(`INSERT INTO student_logs(student_id, kind, dev, device, place) VALUES($1,$2,$3,$4,$5)`, [sid, kind, dev, uaName(req.headers['user-agent']), placeOf(req)]); }
 async function studentLogin(req, res, phone, code) {
   await ensureTables(); const q = await module.exports.db();
   const pk = phoneKey(phone), ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60);
@@ -151,10 +168,11 @@ async function studentLogin(req, res, phone, code) {
   if (!s) { await new Promise(r => setTimeout(r, 500)); return 'bad'; }
   await q(`DELETE FROM login_fails WHERE key=$1`, ['p:' + pk]); await q(`UPDATE login_fails SET n=n-1 WHERE key=$1`, ['i:' + sha(ip).slice(0, 24)]);
   if (!s.live) return 'ended'; if (!s.begun) return 'early';
-  const cur = await studentOf(req); if (cur && cur.id === s.id) return null;
+  const cur = await studentOf(req); if (cur && cur.id === s.id) { await studentLog(q, req, s.id, cur.device, 'login'); return null; }
   if (cur) await q(`DELETE FROM student_devices WHERE id=$1`, [cur.device]);
   const t = crypto.randomBytes(32).toString('base64url');
-  await q(`INSERT INTO student_devices(student_id, token) VALUES($1,$2)`, [s.id, sha(t)]);
+  const dv = (await q(`INSERT INTO student_devices(student_id, token) VALUES($1,$2) RETURNING id`, [s.id, sha(t)]))[0];
+  await studentLog(q, req, s.id, dv.id, 'login');
   await q(`DELETE FROM student_devices WHERE student_id=$1 AND id NOT IN (SELECT id FROM student_devices WHERE student_id=$1 ORDER BY last_at DESC, id DESC LIMIT ${SMAX})`, [s.id]); // 가장 오래 안 쓴 기기부터 로그아웃
   await q(`UPDATE students SET logins=logins+1 WHERE id=$1`, [s.id]);
   classCookie(res, t); return null;
@@ -162,4 +180,4 @@ async function studentLogin(req, res, phone, code) {
 
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, studentLogin, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };

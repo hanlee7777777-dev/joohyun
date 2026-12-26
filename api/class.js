@@ -8,12 +8,24 @@ module.exports = async (req, res) => {
     if (b.action === 'login') { const e = await L.studentLogin(req, res, String(b.phone || '').slice(0, 40), String(b.code || '').slice(0, 20)); return e ? res.status(e === 'locked' ? 429 : 401).json({ error: e }) : res.json({ ok: true }); }
     const s = await L.studentOf(req);
     if (b.action === 'logout') { if (s) { const q = await L.db(); await q(`DELETE FROM student_devices WHERE id=$1`, [s.device]); } L.classCookie(res, null); return res.json({ ok: true }); }
-    if (b.action !== 'me') return res.status(400).json({ error: 'err' });
+    if (b.action !== 'me' && b.action !== 'watch') return res.status(400).json({ error: 'err' });
     if (!s) return res.status(401).json({ error: 'login' });
     if (!s.live || !s.begun) return res.status(401).json({ error: s.live ? 'early' : 'ended' });
     const q = await L.db(); await q(`UPDATE student_devices SET last_at=now() WHERE id=$1`, [s.device]);
+    if (b.action === 'watch') { // 시청 기록: seen = 10초 칸마다 봤으면 1
+      const t = String(b.t || '').trim().slice(0, 80), p = Number(b.p), d = Number(b.d), seen = String(b.b || '');
+      if (!t || !(d > 0 && d < 36000) || !(p >= 0 && p <= d + 1) || !/^[01]+$/.test(seen) || seen.length !== Math.ceil(d / 10)) return res.status(400).json({ error: 'err' });
+      const o = (await q(`SELECT seen FROM student_watch WHERE student_id=$1 AND title=$2`, [s.id, t]))[0];
+      if (!o && (await q(`SELECT count(*)::int AS n FROM student_watch WHERE student_id=$1`, [s.id]))[0].n >= 100) return res.status(400).json({ error: 'err' });
+      const m = o && o.seen.length === seen.length ? [...seen].map((x, i) => (x === '1' || o.seen[i] === '1' ? '1' : '0')).join('') : seen;
+      await q(`INSERT INTO student_watch(student_id, title, pos, dur, seen) VALUES($1,$2,$3,$4,$5) ON CONFLICT (student_id, title) DO UPDATE SET pos=EXCLUDED.pos, dur=EXCLUDED.dur, seen=EXCLUDED.seen, at=now()`, [s.id, t, p, d, m]);
+      return res.json({ ok: true });
+    }
+    // 자동 로그인으로 들어온 것도 기록 (같은 기기는 30분에 한 번)
+    if (b.open && !(await q(`SELECT 1 FROM student_logs WHERE student_id=$1 AND dev=$2 AND at > now() - interval '30 minutes' LIMIT 1`, [s.id, s.device])).length) await L.studentLog(q, req, s.id, s.device, 'visit');
+    const w = {}; for (const r of await q(`SELECT title, pos, dur, seen, extract(epoch FROM at)*1000 AS at FROM student_watch WHERE student_id=$1`, [s.id])) w[r.title] = { t: r.pos, d: r.dur, b: r.seen, a: Number(r.at) };
     const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
     const c = v.course && { title: v.course.title, lessons: v.course.lessons };
-    return res.json({ id: s.id, name: s.name, tail: L.phoneKey(s.phone).slice(-4), end: s.end_day, course: c || null, tr: v.course_tr || {} });
+    return res.json({ id: s.id, name: s.name, tail: L.phoneKey(s.phone).slice(-4), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w });
   } catch (e) { return res.status(500).json({ error: 'err' }); }
 };
