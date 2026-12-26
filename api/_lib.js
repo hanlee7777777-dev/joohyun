@@ -85,6 +85,8 @@ async function ensureTables() {
   await q(`CREATE INDEX IF NOT EXISTS student_logs_sid ON student_logs(student_id, id)`);
   await q(`CREATE TABLE IF NOT EXISTS student_watch (student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, title TEXT NOT NULL, pos REAL NOT NULL, dur REAL NOT NULL, seen TEXT NOT NULL, first_at TIMESTAMPTZ NOT NULL DEFAULT now(), at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(student_id, title))`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS lessons JSONB`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS applied_at TIMESTAMPTZ`);
+  await q(`CREATE TABLE IF NOT EXISTS applies (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, contact TEXT, lessons JSONB NOT NULL, pack BOOLEAN NOT NULL DEFAULT FALSE, amount INT, lang TEXT, terms_ver TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_ver TEXT`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
@@ -191,6 +193,30 @@ async function studentLogin(req, res, phone, code) {
   classCookie(res, t); return null;
 }
 
+// 수강 신청 (로그인 없이): 약관에 동의하고 강의를 골라 신청하면 관리자 신청 목록에 쌓이고 알림이 감
+async function classInfo(q) {
+  const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
+  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, clip: '' })) } : null };
+}
+async function applyNew(req, b) {
+  await ensureTables(); const q = await module.exports.db();
+  const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20), pk = phoneKey(phone);
+  if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
+  if (!name || pk.length < 8) return 'chk'; if (b.ver !== TERMS) return 'err';
+  const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60);
+  if (!(await tryCount(q, 'a:' + sha(ip).slice(0, 24), 10))) return 'many';
+  const { course } = await classInfo(q), all = course ? course.lessons : [1, 2, 3, 4, 5].map(n => ({ id: 'd' + n, title: n + '편', price: null }));
+  const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
+  const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + l.price, 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 20;
+  const amount = sum === null ? null : pack ? Math.round(sum * (100 - disc) / 10000) * 100 : sum;
+  // 같은 번호로 다시 신청하면 새 신청으로 바꿈
+  for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
+  if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
+  await q(`INSERT INTO applies(name, phone, contact, lessons, pack, amount, lang, terms_ver) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8)`, [name, phone, cut(b.contact, 100) || null, JSON.stringify(L1.map(l => l.id)), pack, amount, cut(b.lang, 6) || 'ko', TERMS]);
+  try { await module.exports.pushAll(q, { title: '🎓 온라인 강의 수강 신청', body: name + '님 · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) {}
+  return null;
+}
+
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
