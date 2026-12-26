@@ -208,7 +208,7 @@ async function applyNew(req, b) {
   if (!(await tryCount(q, 'a:' + sha(ip).slice(0, 24), 10))) return 'many';
   const { course } = await classInfo(q), all = course ? course.lessons : [1, 2, 3, 4, 5].map(n => ({ id: 'd' + n, title: n + '편', price: null }));
   const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
-  const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + l.price, 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 20;
+  const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + l.price, 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
   const amount = sum === null ? null : pack ? Math.round(sum * (100 - disc) / 10000) * 100 : sum;
   // 같은 번호로 다시 신청하면 새 신청으로 바꿈
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);

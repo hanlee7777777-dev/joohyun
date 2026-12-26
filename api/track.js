@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
       const q = await db(), one = async k => { const r = await q(`SELECT value FROM settings WHERE key=$1`, [k]); return JSON.parse(r[0] ? r[0].value : '{}') || {}; };
       const c = await one('site_cfg'); cls = c.cls === true; pop = popNow(c);
       if (cls || pop === 'class') { // 온라인 수강 카드·팝업에 쓰는 숫자: 편수·기간·할인율
-        const v = await one('course'), x = v.disc === undefined || v.disc === null ? 20 : v.disc; if (cls) disc = x;
+        const v = await one('course'), x = v.disc === undefined || v.disc === null ? 0 : v.disc; if (cls) disc = x;
         oc = { n: Array.isArray(v.lessons) && v.lessons.length ? v.lessons.length : 5, d: Number(v.days) || 90, x };
       }
     } catch (e) {}
