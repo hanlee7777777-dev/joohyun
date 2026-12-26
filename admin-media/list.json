@@ -1,5 +1,101 @@
 [
  {
+  "id": "s6",
+  "title": "테스트 · 붙임머리 이론 맛보기",
+  "note": "온라인 강의 맛보기 화면을 시험하는 영상이에요.",
+  "source": "",
+  "src": "/admin-media/course-teaser-test.mp4",
+  "poster": "/admin-media/course-teaser-test.jpg",
+  "pos": "50% 3%",
+  "subs": {
+   "t": [
+    [
+     0.2,
+     5.15
+    ],
+    [
+     5.2,
+     7.85
+    ],
+    [
+     7.9,
+     11.15
+    ],
+    [
+     11.4,
+     16.65
+    ],
+    [
+     16.7,
+     21.9
+    ]
+   ],
+   "ko": [
+    "피카소와 반 고흐는 거의 똑같은 예술적 재능을 가진 화가였다.",
+    "하지만 알다시피 두 사람의 인생은",
+    "극단적으로 상반되게 펼쳐졌다.",
+    "피카소는 세속적으로 성공의 표본 같은 삶을 살았던 반면,",
+    "반 고흐는 세속적으로 실패의 표본 같은 삶을 살았다."
+   ],
+   "en": [
+    "Picasso and Van Gogh were painters with almost equal artistic talent.",
+    "But as we know, their two lives",
+    "unfolded in completely opposite ways.",
+    "Picasso lived a life that was a model of worldly success,",
+    "while Van Gogh lived a life that was a model of worldly failure."
+   ],
+   "vi": [
+    "Picasso và Van Gogh là hai họa sĩ có tài năng nghệ thuật gần như ngang nhau.",
+    "Nhưng như ta đã biết, cuộc đời của hai người",
+    "lại diễn ra hoàn toàn trái ngược.",
+    "Picasso sống một cuộc đời điển hình cho thành công ngoài xã hội,",
+    "còn Van Gogh sống một cuộc đời điển hình cho thất bại ngoài xã hội."
+   ],
+   "ja": [
+    "ピカソとゴッホは、ほぼ同じ芸術的才能を持つ画家だった。",
+    "しかしご存じの通り、二人の人生は",
+    "極端なほど正反対に展開した。",
+    "ピカソは世俗的な成功の見本のような人生を送ったが、",
+    "ゴッホは世俗的な失敗の見本のような人生を送った。"
+   ],
+   "th": [
+    "ปิกัสโซและแวนโก๊ะเป็นจิตรกรที่มีพรสวรรค์ทางศิลปะแทบไม่ต่างกัน",
+    "แต่อย่างที่รู้กัน ชีวิตของทั้งสอง",
+    "กลับดำเนินไปอย่างตรงข้ามกันสุดขั้ว",
+    "ปิกัสโซใช้ชีวิตที่เป็นแบบอย่างของความสำเร็จทางโลก",
+    "ส่วนแวนโก๊ะใช้ชีวิตที่เป็นแบบอย่างของความล้มเหลวทางโลก"
+   ],
+   "zh-CN": [
+    "毕加索和梵高是艺术天赋几乎相同的画家。",
+    "但众所周知，两个人的人生",
+    "却走向了截然相反的方向。",
+    "毕加索的一生堪称世俗成功的典范，",
+    "而梵高的一生却是世俗失败的典型。"
+   ],
+   "zh-TW": [
+    "畢卡索和梵谷是藝術天賦幾乎相同的畫家。",
+    "但眾所周知，兩個人的人生",
+    "卻走向了截然相反的方向。",
+    "畢卡索的一生堪稱世俗成功的典範，",
+    "而梵谷的一生卻是世俗失敗的典型。"
+   ],
+   "es": [
+    "Picasso y Van Gogh fueron pintores con un talento artístico casi igual.",
+    "Pero, como sabemos, la vida de ambos",
+    "transcurrió de forma totalmente opuesta.",
+    "Picasso llevó una vida que fue modelo de éxito mundano,",
+    "mientras que Van Gogh llevó una vida que fue modelo de fracaso mundano."
+   ],
+   "hy": [
+    "Պիկասոն և Վան Գոգը գրեթե հավասար գեղարվեստական տաղանդ ունեցող նկարիչներ էին։",
+    "Բայց, ինչպես գիտենք, նրանց կյանքը",
+    "ընթացավ միանգամայն հակառակ ուղղություններով։",
+    "Պիկասոն ապրեց աշխարհիկ հաջողության օրինակ դարձած կյանքով,",
+    "իսկ Վան Գոգը՝ աշխարհիկ անհաջողության օրինակ դարձած կյանքով։"
+   ]
+  }
+ },
+ {
   "id": "s5",
   "title": "Stop the sway 스웨이 방지 필살 비법!!",
   "note": "",
