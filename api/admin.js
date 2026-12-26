@@ -377,7 +377,19 @@ const A = {
   async 'clip.delete'(q, b) { await delParts(await q(`DELETE FROM clips WHERE id=$1 RETURNING parts`, [int(b.id)])); return { ok: true }; },
 
   // 온라인 강의 (준비 중: 관리자 화면에서만 보임)
-  async 'course.get'(q) { const r = (await q(`SELECT value FROM settings WHERE key='course'`))[0]; return { course: r ? JSON.parse(r.value) : null }; },
+  async 'course.get'(q) { const r = (await q(`SELECT value FROM settings WHERE key='course'`))[0]; const t = (await q(`SELECT value FROM settings WHERE key='course_tr'`))[0]; return { course: r ? JSON.parse(r.value) : null, tr: t ? JSON.parse(t.value) : {} }; },
+  // 강의 글 번역: texts는 새로 번역해서 저장, set은 직접 고친 번역을 저장
+  async 'course.tr'(q, b) {
+    const tl = String(b.tl || ''); if (tl === 'ko' || TR_LANGS.indexOf(tl) < 0) throw new Error('지원하지 않는 언어예요');
+    const add = {};
+    if (b.set && typeof b.set === 'object') for (const [k, v] of Object.entries(b.set).slice(0, 130)) { if (str(k, 1000) && str(v, 3000)) add[str(k, 1000)] = str(v, 3000); }
+    const L1 = [...new Set((Array.isArray(b.texts) ? b.texts : []).map(x => str(x, 1000)).filter(Boolean))].slice(0, 130); let err = null;
+    for (let i = 0; i < L1.length && !err; i += 6) await Promise.all(L1.slice(i, i + 6).map(async x => { try { const t = (await translate(x, 'ko', tl)).text; if (t) add[x] = t; } catch (e) { err = e; } }));
+    const r = (await q(`SELECT value FROM settings WHERE key='course_tr'`))[0], all = r ? JSON.parse(r.value) : {};
+    all[tl] = Object.assign(all[tl] || {}, add);
+    if (Object.keys(add).length) await q(`INSERT INTO settings(key, value) VALUES('course_tr', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(all)]);
+    return { tr: all[tl], failed: !!err };
+  },
   async 'course.save'(q, b) {
     const c = b.course || {}, price = int(c.price), days = int(c.days);
     if (price !== null && (price < 0 || price > 100000000)) throw new Error('가격을 확인해 주세요');
