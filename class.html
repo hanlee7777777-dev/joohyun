@@ -4688,10 +4688,16 @@ function play(l,x,free){ if(off) return;
   ['pointerdown','touchstart','input','change','keydown','mousemove'].forEach(function(e){ o.addEventListener(e,function(ev){ if(ev.target!==v) ui(); },{passive:true}); }); ['play','pause'].forEach(function(e){ v.addEventListener(e,ui); }); sl.addEventListener('change',function(){ sl.blur(); });
   /* 가로 영상: 회전 잠금이 켜져 있어도 버튼으로 가로로 크게 */
   function rtT(){ var on=o.classList.contains('rot'); rt.hidden=!wide; rt.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg><span>'+RT[G][on?1:0]+'</span>'; }
-  rt.onclick=function(){ o.classList.toggle('rot'); rtT(); }; v.addEventListener('loadedmetadata',function(){ wide=v.videoWidth>v.videoHeight; rtT(); }); rtT(); ui();
+  rt.onclick=function(){ o.classList.toggle('rot'); rtT(); full(); }; v.addEventListener('loadedmetadata',function(){ wide=v.videoWidth>v.videoHeight; rtT(); }); rtT(); ui();
   var fl=$('.fl',o), fx=50, fy=50, dg=null, mv=false;
   function flT(){ var on=o.classList.contains('fill'); fl.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(on?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')+'</svg><span>'+FT[G][on?1:0]+'</span>'; }
-  fl.onclick=function(){ o.classList.toggle('fill'); fx=fy=50; v.style.objectPosition=''; flT(); }; flT();
+  fl.onclick=function(){ o.classList.toggle('fill'); fx=fy=50; v.style.objectPosition=''; flT(); full(); }; flT();
+  function fsOn(){ return document.fullscreenElement||document.webkitFullscreenElement; }
+  function fsOut(){ if(!fsOn()) return; try{ var q=(document.exitFullscreen||document.webkitExitFullscreen).call(document); if(q&&q.catch) q.catch(function(){}); }catch(e){} }
+  function full(){ var c=o.classList, d=document.documentElement, f=d.requestFullscreen||d.webkitRequestFullscreen; if(!c.contains('fill')&&!c.contains('rot')) return fsOut(); if(fsOn()||!f) return; try{ var q=f.call(d,{navigationUI:'hide'}); if(q&&q.catch) q.catch(function(){}); }catch(e){} }
+  /* 뒤로 가기 등으로 전체 화면이 끝나면 버튼도 원래대로 */
+  function fsC(){ if(fsOn()) return; o.classList.remove('fill','rot'); fx=fy=50; v.style.objectPosition=''; flT(); rtT(); }
+  ['fullscreenchange','webkitfullscreenchange'].forEach(function(e){ document.addEventListener(e,fsC); });
   v.addEventListener('pointerdown',function(e){ mv=false; if(!o.classList.contains('fill')||e.isPrimary===false) return; dg={x:e.clientX,y:e.clientY,fx:fx,fy:fy}; try{ v.setPointerCapture(e.pointerId); }catch(z){} });
   v.addEventListener('pointermove',function(e){ if(!dg) return; var X=e.clientX-dg.x, Y=e.clientY-dg.y; if(!mv&&Math.abs(X)+Math.abs(Y)<8) return; mv=true; if(o.classList.contains('rot')&&innerHeight>innerWidth){ var q=X; X=Y; Y=-q; }
     var W=v.clientWidth, H=v.clientHeight, k=Math.max(W/v.videoWidth,H/v.videoHeight), a=v.videoWidth*k-W, b=v.videoHeight*k-H; if(a>1) fx=Math.max(0,Math.min(100,dg.fx-X/a*100)); if(b>1) fy=Math.max(0,Math.min(100,dg.fy-Y/b*100)); v.style.objectPosition=fx+'% '+fy+'%'; });
@@ -4702,7 +4708,7 @@ function play(l,x,free){ if(off) return;
     if(!drag&&v.duration){ rg.value=c/v.duration*1000; $('.a',o).textContent=mm(c); } if(v.duration) mark(); if(!v.paused&&Date.now()-st>15000){ if(st) send(); else st=Date.now()-10000; } if(!v.paused&&Date.now()-sv>5000){ sv=Date.now(); save(); } },150);
   /* 이름 표시는 20초마다 자리를 옮김 */
   var W=setInterval(function(){ o.querySelectorAll('.wm').forEach(function(w,i){ w.style.left=(4+Math.random()*36)+'%'; w.style.top=(i?46:14)+Math.random()*24+'%'; }); },20000);
-  off=function(){ off=null; save(); send(); document.removeEventListener('visibilitychange',hid); clearInterval(T); clearInterval(W); clearTimeout(H); v.pause(); v.removeAttribute('src'); v.load(); o.remove(); document.documentElement.style.overflow=''; if(D&&!free) mine(); };
+  off=function(){ off=null; save(); send(); document.removeEventListener('visibilitychange',hid); clearInterval(T); clearInterval(W); clearTimeout(H); ['fullscreenchange','webkitfullscreenchange'].forEach(function(e){ document.removeEventListener(e,fsC); }); fsOut(); v.pause(); v.removeAttribute('src'); v.load(); o.remove(); document.documentElement.style.overflow=''; if(D&&!free) mine(); };
   history.pushState({p:1},''); ic(); tog();
 }
 window.addEventListener('popstate',function(){ if(off) off(); else if(TV){ TV=false; draw(); } });
