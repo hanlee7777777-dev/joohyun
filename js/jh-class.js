@@ -1,5 +1,5 @@
-/* 온라인 강의: 관리자 화면(admin.html)과 수강생 페이지(class.html)가 같이 쓰는 글·번역·문의 버튼 */
-var LEC0={title:'제이주현 붙임머리 온라인 강의',intro:'전국기능경기대회 금메달 원장이 직접 가르쳐요',price:null,days:90,lessons:['붙임머리 이론','초슬림땋기','커트 · 경계선 없애기','드라이 & 스타일링','리터치'].map(function(t){ return {title:t,min:30,note:'',clip:''}; })};
+/* 온라인 수강: 관리자 화면(admin.html)과 수강생 페이지(class.html)가 같이 쓰는 글·번역·문의 버튼 */
+var LEC0={title:'제이주현 붙임머리 온라인 수강',intro:'전국기능경기대회 금메달 원장이 직접 가르쳐요',price:null,days:90,lessons:['붙임머리 이론','초슬림땋기','커트 · 경계선 없애기','드라이 & 스타일링','리터치'].map(function(t){ return {title:t,min:30,note:'',clip:''}; })};
 var LECN=[['ko','한국어'],['en','English'],['vi','Tiếng Việt'],['ja','日本語'],['th','ไทย'],['zh-CN','简体中文'],['zh-TW','繁體中文'],['es','Español'],['hy','Հայերեն']];
 var LECU={
 "ko": {
@@ -29,7 +29,7 @@ var LECU={
 "off": "자막 끄기",
 "help": "로그인이 안 되면 문의해 주세요",
 "mine": "내 강의",
-"guide": "[제이주현 온라인 강의]\n{n}님, 수강 등록이 완료됐어요.\n\n▶ 강의 보기\n{u}\n\n전화번호: {p}\n로그인 번호: {c}\n\n수강 강의:\n{l}\n\n휴대폰과 컴퓨터를 합쳐 2대까지 쓸 수 있어요. 로그인 번호는 다른 분께 알려주지 말아 주세요.",
+"guide": "[제이주현 온라인 수강]\n{n}님, 수강 등록이 완료됐어요.\n\n▶ 강의 보기\n{u}\n\n전화번호: {p}\n로그인 번호: {c}\n\n수강 강의:\n{l}\n\n휴대폰과 컴퓨터를 합쳐 2대까지 쓸 수 있어요. 로그인 번호는 다른 분께 알려주지 말아 주세요.",
 "learn": "배우는 내용",
 "rec": "이용 확인을 위해 로그인 기록과 시청 기록을 저장해요",
 "own": "수강 강의",
@@ -462,7 +462,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "Sectioning and matching strand amounts\nMaking small, firm knots\nControlling tension so the scalp is not pulled",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "Matching length and layers\nAdjusting thickness\nBlending naturally with the client’s own hair",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "Order for drying the attached areas\nHeat settings and tools\nCreating natural waves",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Signs that it is time for a retouch\nRemoving without damaging the hair\nSteps for reattaching"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Signs that it is time for a retouch\nRemoving without damaging the hair\nSteps for reattaching",
+"제이주현 붙임머리 온라인 수강": "J.JOOHYUN Online Hair Extension Course"
 },
 "vi": {
 "제이주현 붙임머리 온라인 강의": "Khóa học nối tóc online J.JOOHYUN",
@@ -481,7 +482,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "Chia phần tóc và canh lượng tóc mỗi lọn\nTạo nút nhỏ và chắc\nĐiều chỉnh lực để không kéo da đầu",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "Cân chỉnh độ dài và tầng tóc\nĐiều chỉnh độ dày\nNối tự nhiên với tóc thật",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "Trình tự sấy phần nối\nNhiệt độ và cách dùng dụng cụ\nTạo sóng tự nhiên",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Dấu hiệu cần dặm lại\nTháo mà không làm hỏng tóc\nTrình tự nối lại"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Dấu hiệu cần dặm lại\nTháo mà không làm hỏng tóc\nTrình tự nối lại",
+"제이주현 붙임머리 온라인 수강": "Khóa học nối tóc online J.JOOHYUN"
 },
 "ja": {
 "제이주현 붙임머리 온라인 강의": "J.JOOHYUN エクステ オンライン講座",
@@ -500,7 +502,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "セクションの分け方と毛束の量の合わせ方\n小さくしっかりした結び目の作り方\n頭皮が引っ張られない力加減",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "長さとレイヤーを合わせる\n毛量の調節\n地毛と自然になじませる",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "付けた部分を乾かす順番\n温度と道具の使い方\n自然なウェーブの作り方",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "リタッチが必要なサイン\n髪を傷めない外し方\n付け直す手順"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "リタッチが必要なサイン\n髪を傷めない外し方\n付け直す手順",
+"제이주현 붙임머리 온라인 수강": "J.JOOHYUN エクステ オンライン講座"
 },
 "th": {
 "제이주현 붙임머리 온라인 강의": "คอร์สต่อผมออนไลน์ J.JOOHYUN",
@@ -519,7 +522,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "การแบ่งช่อผมและกะปริมาณผมให้พอดี\nการทำปมให้เล็กและแน่น\nการควบคุมแรงไม่ให้ดึงหนังศีรษะ",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "ปรับความยาวและเลเยอร์\nปรับความหนาของผม\nทำให้กลมกลืนกับผมจริง",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "ลำดับการไดร์ส่วนที่ต่อ\nอุณหภูมิและการใช้อุปกรณ์\nการทำลอนให้เป็นธรรมชาติ",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "สัญญาณว่าถึงเวลารีทัช\nการถอดโดยไม่ทำให้ผมเสีย\nขั้นตอนการต่อใหม่"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "สัญญาณว่าถึงเวลารีทัช\nการถอดโดยไม่ทำให้ผมเสีย\nขั้นตอนการต่อใหม่",
+"제이주현 붙임머리 온라인 수강": "คอร์สต่อผมออนไลน์ J.JOOHYUN"
 },
 "zh-CN": {
 "제이주현 붙임머리 온라인 강의": "J.JOOHYUN 接发线上课程",
@@ -538,7 +542,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "分区和控制每束发量\n编出小而牢固的结点\n控制力度，不拉扯头皮",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "调整长度和层次\n调节发量\n与本发自然衔接",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "接发部位的吹干顺序\n温度和工具的使用方法\n做出自然的卷度",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "需要补接的信号\n不伤发的拆除方法\n重新接上的步骤"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "需要补接的信号\n不伤发的拆除方法\n重新接上的步骤",
+"제이주현 붙임머리 온라인 수강": "J.JOOHYUN 接发线上课程"
 },
 "zh-TW": {
 "제이주현 붙임머리 온라인 강의": "J.JOOHYUN 接髮線上課程",
@@ -557,7 +562,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "分區和控制每束髮量\n編出小而牢固的結點\n控制力道，不拉扯頭皮",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "調整長度和層次\n調節髮量\n與本髮自然銜接",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "接髮部位的吹乾順序\n溫度和工具的使用方法\n做出自然的捲度",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "需要補接的訊號\n不傷髮的拆除方法\n重新接上的步驟"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "需要補接的訊號\n不傷髮的拆除方法\n重新接上的步驟",
+"제이주현 붙임머리 온라인 수강": "J.JOOHYUN 接髮線上課程"
 },
 "es": {
 "제이주현 붙임머리 온라인 강의": "Curso online de extensiones J.JOOHYUN",
@@ -576,7 +582,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "Dividir secciones e igualar la cantidad de cabello\nHacer nudos pequeños y firmes\nControlar la tensión para no tirar del cuero cabelludo",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "Igualar el largo y las capas\nAjustar el volumen\nIntegrar de forma natural con el cabello propio",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "Orden para secar las zonas de unión\nTemperatura y uso de herramientas\nCrear ondas naturales",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Señales de que toca un retoque\nRetirar sin dañar el cabello\nPasos para volver a colocarlas"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Señales de que toca un retoque\nRetirar sin dañar el cabello\nPasos para volver a colocarlas",
+"제이주현 붙임머리 온라인 수강": "Curso online de extensiones J.JOOHYUN"
 },
 "hy": {
 "제이주현 붙임머리 온라인 강의": "J.JOOHYUN մազերի երկարացման առցանց դասընթաց",
@@ -595,7 +602,8 @@ var LECT={
 "섹션 나누기와 가닥 양 맞추기\n작고 단단한 매듭 만들기\n두피가 당기지 않게 힘 조절하기": "Հատվածների բաժանում և փնջերի հավասար քանակ\nՓոքր և ամուր հանգույցներ\nՈւժի կարգավորում՝ գլխամաշկը չձգելու համար",
 "길이와 층 맞추기\n숱 조절하기\n본머리와 자연스럽게 잇기": "Երկարության և շերտերի հավասարեցում\nԽտության կարգավորում\nԲնական միացում սեփական մազերին",
 "붙인 부분 말리는 순서\n열 온도와 도구 사용법\n자연스러운 웨이브 만들기": "Միացման հատվածների չորացման հերթականությունը\nՋերմաստիճանը և գործիքների օգտագործումը\nԲնական ալիքների ստեղծում",
-"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Ռետուշի ժամանակի նշանները\nՀեռացում առանց մազերը վնասելու\nՆորից ամրացնելու քայլերը"
+"리터치할 때가 된 신호\n모발이 상하지 않게 풀기\n다시 붙이는 순서": "Ռետուշի ժամանակի նշանները\nՀեռացում առանց մազերը վնասելու\nՆորից ամրացնելու քայլերը",
+"제이주현 붙임머리 온라인 수강": "J.JOOHYUN մազերի երկարացման առցանց դասընթաց"
 }
 };
 /* 강의별 기본 설명과 배우는 내용 (한 줄에 하나씩) */
@@ -622,7 +630,7 @@ var LECD={
 ]
 };
 /* 저장된 강의가 없으면 예시 강의를 씀. 설명 칸이 생기기 전에 저장한 강의에는 기본 설명과 테스트 영상을 채움 */
-function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser||''; if(c.disc===undefined||c.disc===null) c.disc=20; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
+function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser==='none'?'':(c.teaser||'s6'); /* 맛보기를 안 골랐으면 테스트 영상 */ if(c.disc===undefined||c.disc===null) c.disc=20; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
 /* 전체 묶음 가격: 강의 가격을 모두 더하고 할인 (100원 단위). 가격이 안 정해진 강의가 있으면 null */
 function lecPack(c){ var s=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; }); return {sum:s,price:Math.round(s*(100-c.disc)/10000)*100}; }
 function lecWon(n,g){ return n==null?LECU[g].tbd:(g==='ko'?Number(n).toLocaleString('ko-KR')+'원':'₩'+Number(n).toLocaleString('en-US')); }
