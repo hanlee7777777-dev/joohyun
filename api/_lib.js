@@ -220,4 +220,10 @@ async function applyNew(req, b) {
 
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+// 홈 팝업: 켜 둔 것만 순서대로 (event → web → class). 예전 설정(pop/webPop)도 그대로 읽음
+const POPS = ['event', 'web', 'class'], POP_MIN = [30, 60, 180, 360, 720, 1440];
+const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x)) : c.pop === 'auto' ? ['event', 'web'] : c.pop === 'off' ? [] : POPS.includes(c.pop) ? [c.pop] : c.webPop !== false ? ['web'] : [];
+const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
+// 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
+const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
+module.exports = { POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
