@@ -1,5 +1,16 @@
 [
  {
+  "slug": "grow-out-hair-extensions",
+  "file": "grow-out-hair-extensions-silent.mp4",
+  "page": "gallery",
+  "title": "머리 기르는 붙임머리 영상 | 제이주현",
+  "desc": "거지존도 예쁘게. 본머리를 기르는 동안 자연스러운 1mm 초슬림 땋기 붙임머리 전후 영상.",
+  "i18n": {
+   "file": "gallery",
+   "key": "gl_gr_desc"
+  }
+ },
+ {
   "slug": "real-review-gray-ombre-hair-extensions",
   "file": "real-review-gray-ombre-hair-extensions-silent.mp4",
   "page": "review",
