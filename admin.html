@@ -1045,30 +1045,25 @@ function stuSheet(s,a){
 }
 function stuWhen(t){ return fmtDay(dateOf(t))+' '+timeOf(t); }
 function stuMin(x){ x=Math.round(x||0); return Math.floor(x/60)+':'+pad(x%60); }
-/* 지금 환불하면 얼마인지 약관대로 계산. 하나씩 구매 = 재생 안 한 강의만, 전체 묶음 = 본 비율만큼 뺌 */
+/* 지금 환불하면 얼마인지 약관대로 계산: 강의별로, 재생 기록이 있으면 환불 없음 */
 function refund(s){ var own=s.lessons; if(!own) return {msg:'수강생 수정에서 구매한 강의와 받은 금액을 저장하면 계산돼요'};
-  var one=[], pk=[], bad=false, out=[], sum=0; (S.course.lessons||[]).forEach(function(l){ var o=own[l.id]; if(!o) return; if(o.p==null) bad=true; var w=s.watch.find(function(x){ return x.title===l.title; }); (o.b?pk:one).push({t:l.title,p:o.p||0,day:daysSince(o.s),over:daysSince(addDays(o.s,o.d-1))>0,w:!!w,sec:w?w.dur:l.min*60,pct:w?w.pct:0}); });
-  if(bad) return {msg:'받은 금액이 비어 있어요. 수강생 수정에서 넣으면 계산돼요'}; if(!one.length&&!pk.length) return {msg:'구매한 강의가 없어요'};
-  function pctOf(L){ var a=0,b=0; L.forEach(function(x){ a+=x.sec; b+=x.sec*x.pct/100; }); return a?b/a*100:0; } function tot(L){ return L.reduce(function(a,x){ return a+x.p; },0); } function rd(n){ return Math.max(0,Math.round(n)); }
-  if(pk.length){ var P=pctOf(pk), T=tot(pk), late=pk[0].day>7, any=pk.some(function(x){ return x.w; }), v;
-    if(pk[0].over){ v=0; out.push('전체 묶음: 수강 기간이 끝나서 환불 없음'); }
-    else if(late&&P>=50){ v=0; out.push('전체 묶음: 7일이 지났고 '+Math.floor(P)+'%를 봐서 환불 없음'); }
-    else { var cut=any?rd(T*P/100):0, fee=late?rd(T*.1):0; v=rd(T-cut-fee); out.push('전체 묶음 '+won(T)+(any?' − 본 '+P.toFixed(1).replace('.0','')+'% '+won(cut):'')+(fee?' − 10% '+won(fee):'')+' = '+won(v)); }
-    sum+=v; }
-  if(one.length){ var P1=pctOf(one), live=one.filter(function(x){ return !x.over; }), nw=live.filter(function(x){ return !x.w&&x.day<=7; }), od=live.filter(function(x){ return !x.w&&x.day>7; }), a=tot(nw), b=0, base=tot(one.filter(function(x){ return x.day>7; }));
-    if(nw.length) out.push('7일 안, 재생 안 한 강의 '+nw.length+'편: '+won(a)); if(od.length){ if(P1>=50) out.push('7일이 지난 강의: 전체의 '+Math.floor(P1)+'%를 봐서 환불 없음'); else { b=rd(tot(od)-base*.1); out.push('7일 후, 재생 안 한 강의 '+od.length+'편: '+won(tot(od))+' − 전체 금액의 10% '+won(rd(base*.1))+' = '+won(b)); } }
-    one.forEach(function(x){ if(x.over) out.push(x.t+': 수강 기간이 끝나서 환불 없음'); else if(x.w) out.push(x.t+': 재생해서 환불 없음'); }); sum+=a+b; }
-  return {sum:sum,out:out,pv:pk.length?v:null}; }
+  var L=[], bad=false, out=[]; (S.course.lessons||[]).forEach(function(l){ var o=own[l.id]; if(!o) return; if(o.p==null) bad=true; L.push({t:l.title,p:o.p||0,day:daysSince(o.s),over:daysSince(addDays(o.s,o.d-1))>0,w:s.watch.some(function(x){ return x.title===l.title; })}); });
+  if(bad) return {msg:'받은 금액이 비어 있어요. 수강생 수정에서 넣으면 계산돼요'}; if(!L.length) return {msg:'구매한 강의가 없어요'};
+  function tot(A){ return A.reduce(function(a,x){ return a+x.p; },0); }
+  var seen=L.filter(function(x){ return x.w; }), ok=L.filter(function(x){ return !x.w&&!x.over; }), nw=ok.filter(function(x){ return x.day<=7; }), od=ok.filter(function(x){ return x.day>7; }), a=tot(nw);
+  if(seen.length) out.push('재생한 강의 '+seen.length+'편: 환불 없음'); L.forEach(function(x){ if(x.over&&!x.w) out.push(x.t+': 수강 기간이 끝나서 환불 없음'); });
+  if(nw.length) out.push('7일 이내, 재생 안 한 강의 '+nw.length+'편: '+won(a));
+  if(od.length) out.push('7일이 지난 강의 '+od.length+'편: 환불 없음');
+  return {sum:a,out:out}; }
 function stuLog(id){
   api('student.log',{id:id}).then(function(s){
     var LS=(S.course&&S.course.lessons||[]).filter(function(l){ return !s.lessons||s.lessons[l.id]; }).map(function(l){ return l.title; }), W=s.watch.slice(); LS.forEach(function(x){ if(!W.some(function(w){ return w.title===x; })) W.push({title:x,no:1}); }); W.sort(function(a,b){ var i=LS.indexOf(a.title), j=LS.indexOf(b.title); return (i<0?999:i)-(j<0?999:j); });
     var tot=0, seen=0; W.forEach(function(w){ var l=(S.course&&S.course.lessons||[]).find(function(x){ return x.title===w.title; }), d=w.dur||(l?l.min*60:0); if(!l||LS.indexOf(w.title)<0) return; tot+=d; seen+=d*(w.pct||0)/100; }); var all=tot?Math.floor(seen/tot*100):0, rf=refund(s);
     var bg=sheet('<h2>'+esc(s.name)+' 기록</h2><p class="muted" style="margin:0">약관 동의: '+(s.terms_at?stuWhen(s.terms_at)+' ('+esc(s.terms_ver)+' 약관)':'아직 안 함')+(s.applied_at?'<br>신청할 때 동의: '+stuWhen(s.applied_at):'')+'</p><div class="slH">강의 시청 · 구매한 강의 전체 '+all+'%</div>'+W.map(function(w){ return '<div class="hbar"><div class="top"><b>'+esc(w.title)+'</b><span class="'+(w.no?'muted':'')+'">'+(w.no?'아직 안 봄':w.pct+'%')+'</span></div><div class="track"><i style="width:'+(w.pct||0)+'%"></i></div>'+(w.no?'':'<div class="muted" style="margin-top:3px">처음 '+stuWhen(w.first_at)+' · 마지막 '+stuWhen(w.at)+' ('+stuMin(w.pos)+' / '+stuMin(w.dur)+')</div>')+'</div>'; }).join('')+
-      '<div class="rfB">지금 환불하면'+(rf.msg?'<p class="muted">'+rf.msg+'</p>':'<b id="rfS">'+won(rf.sum)+'</b>'+rf.out.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+(rf.pv===null?'':'<label class="f" style="margin:10px 0 0"><span>1:1 수강 받은 시간 (1시간 125,000원씩 빼요)</span><select class="i" id="rfH">'+[0,1,2,3,4].map(function(n){ return '<option value="'+n+'">'+(n?n+'시간':'안 받음')+'</option>'; }).join('')+'</select></label>')+'<p class="muted">약관대로 계산한 금액이에요. 우리 쪽 문제로 환불할 때는 10%를 빼지 않아요.</p>')+'</div>'+
+      '<div class="rfB">지금 환불하면'+(rf.msg?'<p class="muted">'+rf.msg+'</p>':'<b id="rfS">'+won(rf.sum)+'</b>'+rf.out.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join('')+'<p class="muted">약관대로 계산한 금액이에요. 1:1 수강을 받았으면 환불 없음이에요.</p>')+'</div>'+
       '<div class="slH">지금 로그인된 기기 '+s.devices.length+'/2대</div>'+(s.devices.length?s.devices.map(function(d){ return '<div class="slR"><b>'+esc(d.device||'기록 전 로그인')+'</b><span>'+(d.place?esc(d.place)+' · ':'')+'마지막 '+stuWhen(d.last_at)+'</span></div>'; }).join(''):'<p class="muted">없어요</p>')+
       '<div class="slH">로그인 기록</div>'+(s.logs.length?s.logs.map(function(l){ return '<div class="slR"><b>'+stuWhen(l.at)+' <em class="'+l.kind+'">'+(l.kind==='login'?'로그인':'자동 접속')+'</em></b><span>'+esc(l.device||'')+(l.place?' · '+esc(l.place):'')+'</span></div>'; }).join('')+(s.logs.length===100?'<p class="muted">최근 100개만 보여요</p>':''):'<p class="muted">아직 기록이 없어요</p>')+
       '<button class="btn line" id="sX" style="width:100%;margin-top:16px">닫기</button>');
-    if($('#rfH',bg)) $('#rfH',bg).onchange=function(){ $('#rfS',bg).textContent=won(rf.sum-rf.pv+Math.max(0,rf.pv-125000*this.value)); }; /* 1:1 은 전체 묶음 환불액에서만 뺌 */
     $('#sX',bg).onclick=function(){ bg.close(); };
   }).catch(fail);
 }
