@@ -294,7 +294,7 @@ function go(tab){
   else if(tab==='trans'){ $('#title').textContent='번역기'; fab.classList.add('hide'); renderTrans(); }
   else if(tab==='memo'){ $('#title').textContent='메모장'; fab.textContent='＋ 메모'; fab.onclick=function(){ memoSheet(null); }; renderMemo(); }
   else if(tab==='clips'){ $('#title').textContent='영상 보관함'; fab.textContent='＋ 영상'; fab.onclick=function(){ clipSheet(null); }; renderClips(); }
-  else if(tab==='lec'){ $('#title').textContent='온라인 강의'; fab.textContent='＋ 수강생'; fab.onclick=function(){ stuSheet(null); }; renderLec(); }
+  else if(tab==='lec'){ $('#title').textContent='온라인 수강'; fab.textContent='＋ 수강생'; fab.onclick=function(){ stuSheet(null); }; renderLec(); }
   else if(tab==='stats'){ $('#title').textContent='매출'; fab.classList.add('hide'); renderStats(); }
   else { $('#title').textContent='설정'; fab.classList.add('hide'); renderSet(); }
   saveLoc();
@@ -950,7 +950,7 @@ $('#fileIn').addEventListener('change', function(e){
   files.reduce(function(p,f){ return p.then(function(){ return shrink(f).then(function(data){ return api('photo.upload',{customer_id:S.custId,data:data}); }).then(function(){ done++; }).catch(fail); }); }, Promise.resolve())
     .then(function(){ if(done) toast(done+'장 올렸어요'); custDetail(S.custId); });
 });
-/* ---------- 온라인 강의 (준비 중: 관리자만 보임) ---------- */
+/* ---------- 온라인 수강 (준비 중: 관리자만 보임) ---------- */
 document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.lecGo')){ S.lecFrom=S.tab; S.lecV='set'; go('lec'); } });
 function lecOpen(k){ S.lecV=k; go('lec'); }
 function renderLec(){
@@ -970,7 +970,7 @@ function wonOf(e){ var p=e.value.replace(/[^0-9]/g,''); return p===''?null:+p; }
 function wonIn(e){ e.oninput=function(){ var p=wonOf(e); e.value=p===null?'':p.toLocaleString('ko-KR'); }; }
 function lecSet(bx){ var c=S.course, pk=lecPack(c);
   bx.innerHTML=(S.courseNew?'<div class="card muted">아래 내용은 예시예요. 고쳐서 저장하면 신청 페이지와 수강생 화면에 바로 반영돼요.</div>':'')+
-    '<div class="card"><div class="sec-h"><h3>수강 페이지 신청 버튼</h3></div><div class="seg" id="lCls"><button type="button" data-c="1" class="'+(S.cls?'on':'')+'">켜기</button><button type="button" data-c="0" class="'+(S.cls?'':'on')+'">끄기</button></div><p class="muted" style="margin:8px 0 0">켜면 홈페이지 수강 페이지 위쪽에 온라인 강의 신청 버튼이 나와요.</p></div>'+
+    '<div class="card"><div class="sec-h"><h3>수강 페이지 신청 버튼</h3></div><div class="seg" id="lCls"><button type="button" data-c="1" class="'+(S.cls?'on':'')+'">켜기</button><button type="button" data-c="0" class="'+(S.cls?'':'on')+'">끄기</button></div><p class="muted" style="margin:8px 0 0">켜면 홈페이지 수강 페이지 위쪽에 온라인 수강 신청 버튼이 나와요.</p></div>'+
     '<div class="card"><label class="f"><span>강의 이름</span><input class="i" id="lT" maxlength="80"></label><label class="f"><span>소개 글</span><textarea class="i" id="lI" maxlength="1000"></textarea></label><div class="two"><label class="f"><span>전체 묶음 할인율 (%)</span><input class="i" id="lP" inputmode="numeric" maxlength="2"></label><label class="f"><span>수강 기간 (일)</span><input class="i" id="lD" inputmode="numeric"></label></div><label class="f"><span>맨 위 맛보기 영상 (없으면 사진이 나와요)</span><select class="i" id="lV"><option value="">없음 (사진)</option></select></label><button class="btn" id="lS" style="width:100%">저장</button></div>'+
     '<div class="card"><div class="sec-h"><h3>강의 '+c.lessons.length+'편 · '+lecTot(c)+'분</h3><button class="btn sm line" id="lA">＋ 강의</button></div>'+c.lessons.map(function(l,i){ return lecRow(l,i,(l.price==null?'가격 미정':won(l.price))+' ›'); }).join('')+'<p class="muted" style="margin:10px 0 0">강의를 누르면 가격과 내용을 고칠 수 있어요.</p><p style="margin:10px 0 0;font-weight:700">전체 묶음: '+(pk?won(pk.sum)+' → '+won(pk.price)+' ('+c.disc+'% 할인)':'강의 가격을 모두 넣으면 자동으로 계산돼요')+'</p></div>';
   bx.querySelectorAll('#lCls button').forEach(function(b){ b.onclick=function(){ var on=b.dataset.c==='1'; if(on===S.cls) return; var no=c.lessons.filter(function(l){ return l.price==null; }).length, nv=c.lessons.filter(function(l){ return !l.clip; }).length;
@@ -1111,7 +1111,7 @@ function lecMine(bx){ var c=S.course, g=S.lecL||'ko', dt=lecDate(addDays(todaySt
       [['8%','24%'],['38%','60%']].forEach(function(p){ var w=document.createElement('div'); w.className='lcW'; w.style.left=p[0]; w.style.top=p[1]; w.textContent=lecU('name')+' · 010-****-0000'; o.appendChild(w); }); }).catch(fail); }; });
 }
 /* ---------- 영상 보관함 (관리자만 보는 영상) ---------- */
-function clipBtn(){ return '<div class="goRow"><button class="clipGo" type="button">🎬 영상 보관함 ›</button><button class="lecGo" type="button">🎓 온라인 강의 ›</button></div>'; }
+function clipBtn(){ return '<div class="goRow"><button class="clipGo" type="button">🎬 영상 보관함 ›</button><button class="lecGo" type="button">🎓 온라인 수강 ›</button></div>'; }
 document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.clipGo')){ S.clipFrom=S.tab; clipOpen(null); } });
 /* 사이트 파일로 넣은 영상 목록: admin-media/list.json */
 function clips0(){ return fetch('/admin-media/list.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; }); }
