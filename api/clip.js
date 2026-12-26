@@ -16,6 +16,9 @@ async function getPart(path) {
   return buf;
 }
 // 수강생은 수강 기간 안에, 강의에 연결된 영상만 볼 수 있음
+async function isTeaser(id) { // 신청 페이지의 맛보기 영상은 누구나
+  if (!id) return false; const r = (await (await L.db())(`SELECT value FROM settings WHERE key='course'`))[0]; return !!r && String(JSON.parse(r.value).teaser || '') === String(id);
+}
 async function studentCan(req, id) {
   const s = id ? await L.studentOf(req) : null; if (!s || !s.live || !s.begun || !s.agreed) return false;
   const q = await L.db(), r = (await q(`SELECT value FROM settings WHERE key='course'`))[0];
@@ -25,7 +28,7 @@ async function studentCan(req, id) {
 module.exports = async (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
   const id = parseInt(new URL(req.url, 'http://x').searchParams.get('id'), 10);
-  try { if (!(await L.isAuthed(req)) && !(await studentCan(req, id))) { res.statusCode = 401; return res.end('login'); } } catch (e) { res.statusCode = 500; return res.end(); }
+  try { if (!(await L.isAuthed(req)) && !(await isTeaser(id)) && !(await studentCan(req, id))) { res.statusCode = 401; return res.end('login'); } } catch (e) { res.statusCode = 500; return res.end(); }
   try {
     const m = id ? await getMeta(id) : null;
     if (!m) { res.statusCode = 404; return res.end(); }

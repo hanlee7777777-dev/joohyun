@@ -197,7 +197,7 @@ async function studentLogin(req, res, phone, code) {
 // 수강 신청 (로그인 없이): 약관에 동의하고 강의를 골라 신청하면 관리자 신청 목록에 쌓이고 알림이 감
 async function classInfo(q) {
   const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
-  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, clip: '' })) } : null };
+  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, clip: '' })) } : null };
 }
 async function applyNew(req, b) {
   await ensureTables(); const q = await module.exports.db();
