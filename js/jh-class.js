@@ -30,7 +30,8 @@ var LECU={
 "help": "로그인이 안 되면 문의해 주세요",
 "mine": "내 강의",
 "guide": "[제이주현 온라인 강의]\n{n}님, 수강 등록이 완료됐어요.\n\n▶ 강의 보기\n{u}\n\n전화번호: {p}\n로그인 번호: {c}\n수강 기간: {d}까지\n\n휴대폰과 컴퓨터를 합쳐 2대까지 쓸 수 있어요. 로그인 번호는 다른 분께 알려주지 말아 주세요.",
-"learn": "배우는 내용"
+"learn": "배우는 내용",
+"rec": "이용 확인을 위해 로그인 기록과 시청 기록을 저장해요"
 },
 "en": {
 "teaser": "Preview video",
@@ -60,7 +61,8 @@ var LECU={
 "help": "Having trouble logging in? Contact us",
 "mine": "My course",
 "guide": "[J.JOOHYUN Online Course]\nHi {n}, your enrollment is complete.\n\n▶ Watch your course\n{u}\n\nPhone number: {p}\nLogin code: {c}\nAccess until: {d}\n\nYou can use up to 2 devices. Please do not share your login code.",
-"learn": "What you will learn"
+"learn": "What you will learn",
+"rec": "We keep login and viewing records to confirm course use"
 },
 "vi": {
 "teaser": "Video xem thử",
@@ -90,7 +92,8 @@ var LECU={
 "help": "Không đăng nhập được? Hãy liên hệ",
 "mine": "Khóa học của tôi",
 "guide": "[Khóa học online J.JOOHYUN]\nChào {n}, bạn đã đăng ký thành công.\n\n▶ Xem khóa học\n{u}\n\nSố điện thoại: {p}\nMã đăng nhập: {c}\nThời hạn học: đến {d}\n\nBạn có thể dùng tối đa 2 thiết bị. Vui lòng không chia sẻ mã đăng nhập.",
-"learn": "Nội dung học"
+"learn": "Nội dung học",
+"rec": "Chúng tôi lưu lịch sử đăng nhập và xem bài để xác nhận việc học"
 },
 "ja": {
 "teaser": "お試し動画",
@@ -120,7 +123,8 @@ var LECU={
 "help": "ログインできない場合はお問い合わせください",
 "mine": "マイ講座",
 "guide": "[J.JOOHYUN オンライン講座]\n{n}様、受講登録が完了しました。\n\n▶ 講座を見る\n{u}\n\n電話番号: {p}\nログイン番号: {c}\n受講期間: {d}まで\n\n端末は2台までご利用いただけます。ログイン番号は他の方に教えないでください。",
-"learn": "学べる内容"
+"learn": "学べる内容",
+"rec": "ご利用確認のため、ログインと視聴の記録を保存します"
 },
 "th": {
 "teaser": "วิดีโอตัวอย่าง",
@@ -150,7 +154,8 @@ var LECU={
 "help": "เข้าสู่ระบบไม่ได้? ติดต่อเรา",
 "mine": "คอร์สของฉัน",
 "guide": "[คอร์สออนไลน์ J.JOOHYUN]\nคุณ {n} ลงทะเบียนเรียนเรียบร้อยแล้ว\n\n▶ ดูคอร์ส\n{u}\n\nเบอร์โทรศัพท์: {p}\nรหัสเข้าสู่ระบบ: {c}\nเรียนได้ถึง: {d}\n\nใช้ได้สูงสุด 2 เครื่อง กรุณาอย่าแชร์รหัสให้ผู้อื่น",
-"learn": "สิ่งที่จะได้เรียน"
+"learn": "สิ่งที่จะได้เรียน",
+"rec": "เราเก็บประวัติการเข้าสู่ระบบและการรับชมเพื่อยืนยันการใช้งาน"
 },
 "zh-CN": {
 "teaser": "试看视频",
@@ -180,7 +185,8 @@ var LECU={
 "help": "无法登录？请咨询我们",
 "mine": "我的课程",
 "guide": "[J.JOOHYUN 线上课程]\n{n}，您已报名成功。\n\n▶ 观看课程\n{u}\n\n手机号码：{p}\n登录码：{c}\n有效期至：{d}\n\n最多可使用2台设备。请勿将登录码告诉他人。",
-"learn": "学习内容"
+"learn": "学习内容",
+"rec": "为确认使用情况，我们会保存登录和观看记录"
 },
 "zh-TW": {
 "teaser": "試看影片",
@@ -210,7 +216,8 @@ var LECU={
 "help": "無法登入？請諮詢我們",
 "mine": "我的課程",
 "guide": "[J.JOOHYUN 線上課程]\n{n}，您已報名成功。\n\n▶ 觀看課程\n{u}\n\n手機號碼：{p}\n登入碼：{c}\n有效期至：{d}\n\n最多可使用2台裝置。請勿將登入碼告訴他人。",
-"learn": "學習內容"
+"learn": "學習內容",
+"rec": "為確認使用情況，我們會保存登入和觀看紀錄"
 },
 "es": {
 "teaser": "Video de muestra",
@@ -240,7 +247,8 @@ var LECU={
 "help": "¿No puedes entrar? Escríbenos",
 "mine": "Mi curso",
 "guide": "[Curso online J.JOOHYUN]\nHola {n}, tu inscripción está completa.\n\n▶ Ver el curso\n{u}\n\nTeléfono: {p}\nCódigo de acceso: {c}\nAcceso hasta: {d}\n\nPuedes usar hasta 2 dispositivos. Por favor, no compartas tu código.",
-"learn": "Lo que aprenderás"
+"learn": "Lo que aprenderás",
+"rec": "Guardamos registros de acceso y visualización para confirmar el uso del curso"
 },
 "hy": {
 "teaser": "Ծանոթացման տեսանյութ",
@@ -270,7 +278,8 @@ var LECU={
 "help": "Չե՞ք կարողանում մուտք գործել։ Գրեք մեզ",
 "mine": "Իմ դասընթացը",
 "guide": "[J.JOOHYUN առցանց դասընթաց]\nԲարև, {n}։ Ձեր գրանցումն ավարտված է։\n\n▶ Դիտել դասընթացը\n{u}\n\nՀեռախոսահամար՝ {p}\nՄուտքի կոդ՝ {c}\nՀասանելի է մինչև՝ {d}\n\nԿարող եք օգտագործել մինչև 2 սարք։ Խնդրում ենք չկիսվել կոդով։",
-"learn": "Ինչ կսովորեք"
+"learn": "Ինչ կսովորեք",
+"rec": "Մենք պահպանում ենք մուտքի և դիտման գրառումները՝ դասընթացի օգտագործումը հաստատելու համար"
 }
 };
 var LECT={
