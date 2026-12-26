@@ -382,8 +382,8 @@ const A = {
   async 'course.tr'(q, b) {
     const tl = String(b.tl || ''); if (tl === 'ko' || TR_LANGS.indexOf(tl) < 0) throw new Error('지원하지 않는 언어예요');
     const add = {};
-    if (b.set && typeof b.set === 'object') for (const [k, v] of Object.entries(b.set).slice(0, 130)) { if (str(k, 1000) && str(v, 3000)) add[str(k, 1000)] = str(v, 3000); }
-    const L1 = [...new Set((Array.isArray(b.texts) ? b.texts : []).map(x => str(x, 1000)).filter(Boolean))].slice(0, 130); let err = null;
+    if (b.set && typeof b.set === 'object') for (const [k, v] of Object.entries(b.set).slice(0, 250)) { if (str(k, 1000) && str(v, 3000)) add[str(k, 1000)] = str(v, 3000); }
+    const L1 = [...new Set((Array.isArray(b.texts) ? b.texts : []).map(x => str(x, 1000)).filter(Boolean))].slice(0, 250); let err = null;
     for (let i = 0; i < L1.length && !err; i += 6) await Promise.all(L1.slice(i, i + 6).map(async x => { try { const t = (await translate(x, 'ko', tl)).text; if (t) add[x] = t; } catch (e) { err = e; } }));
     const r = (await q(`SELECT value FROM settings WHERE key='course_tr'`))[0], all = r ? JSON.parse(r.value) : {};
     all[tl] = Object.assign(all[tl] || {}, add);
@@ -394,9 +394,9 @@ const A = {
     const c = b.course || {}, price = int(c.price), days = int(c.days);
     if (price !== null && (price < 0 || price > 100000000)) throw new Error('가격을 확인해 주세요');
     if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요');
-    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map(l => ({ title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', pre: /^s?\d{1,9}$/.test(String(l.pre || '')) ? String(l.pre) : '' }));
+    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map(l => ({ title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '' }));
     if (lessons.some(l => !l.title)) throw new Error('강의 제목을 입력해 주세요');
-    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', price, days, lessons });
+    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', price, days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : '', lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
   async 'student.list'(q) { return q(`SELECT id, name, phone, memo, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
