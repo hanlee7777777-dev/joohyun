@@ -91,16 +91,18 @@ function pk(l){ return 'jhClass:'+D.id+':'+l.title; }
 function pos(l){ try{ return JSON.parse(get(pk(l)))||{}; }catch(e){ return {}; } }
 function mine(){ var c=D.course, last=null, hist=get('jhClass:'+D.id+':last');
   document.title='J.JOOHYUN · '+t('mine');
-  var rows=c.lessons.map(function(l,i){ var v=l.clip||l.pre, p=pos(l), r=p.d?Math.min(100,Math.round(p.t/p.d*100)):0; if(v&&hist===l.title&&!p.x&&r>0) last={i:i,l:l,r:r};
-    return '<button type="button" class="ls" data-i="'+i+'"'+(v?'':' disabled')+'><i>'+(i+1)+'</i><b>'+esc(tx(l.title))+(l.note?'<small>'+esc(tx(l.note))+'</small>':'')+'</b><span class="'+(v?'on':'')+'">'+(!v?t('soon'):p.x?t('done')+' ✓':r?r+'%':'▶ '+t('min',{m:l.min}))+'</span></button>'; }).join('');
-  m.innerHTML='<div class="card"><h1>'+esc(tx(c.title))+'</h1><p>'+esc(D.name)+' · '+t('until',{x:date(D.end)})+'</p></div>'+(last?'<div class="card"><b>'+(last.i+1)+'. '+esc(tx(last.l.title))+'</b><div class="bar"><u style="width:'+last.r+'%"></u></div><button class="go" id="ct" type="button">▶ '+t('cont')+'</button></div>':'')+'<div class="card" style="padding:6px 16px">'+rows+'</div>'+lecAskHtml(G,'')+'<button class="lo" type="button">'+t('out')+'</button>'+tl(); tlOn();
-  m.querySelectorAll('.ls').forEach(function(b){ b.onclick=function(){ open(c.lessons[+b.dataset.i]); }; });
+  var own=D.own, end=null, same=true; if(own) c.lessons.forEach(function(l){ var o=own[l.id]; if(o&&!o.over){ if(end&&end!==o.e) same=false; end=o.e; } }); else end=D.end;
+  var rows=c.lessons.map(function(l,i){ var o=own?own[l.id]:{on:true}; if(!o) return ''; var v=o.on&&(l.clip||l.pre), p=pos(l), r=p.d?Math.min(100,Math.round(p.t/p.d*100)):0; if(v&&hist===l.title&&!p.x&&r>0) last={i:i,l:l,r:r};
+    return '<button type="button" class="ls" data-i="'+i+'"'+(v?'':' disabled')+'><i>'+(i+1)+'</i><b>'+esc(tx(l.title))+(l.note?'<small>'+esc(tx(l.note))+'</small>':'')+(own&&!same&&!o.over?'<small>'+t('until',{x:date(o.e)})+'</small>':'')+'</b><span class="'+(v?'on':'')+'">'+(o.over?t('over'):!o.on?date(o.s)+' ~':!v?t('soon'):p.x?t('done')+' ✓':r?r+'%':'▶ '+t('min',{m:l.min}))+'</span></button>'; }).join('');
+  var etc=!own?'':c.lessons.map(function(l,i){ return own[l.id]?'':'<div class="ls" style="cursor:default"><i>'+(i+1)+'</i><b>'+esc(tx(l.title))+(l.note?'<small>'+esc(tx(l.note))+'</small>':'')+'</b><span>🔒 '+lecWon(l.price,G)+'</span></div>'; }).join('');
+  m.innerHTML='<div class="card"><h1>'+esc(tx(c.title))+'</h1><p>'+esc(D.name)+(same&&end?' · '+t('until',{x:date(end)}):'')+'</p></div>'+(last?'<div class="card"><b>'+(last.i+1)+'. '+esc(tx(last.l.title))+'</b><div class="bar"><u style="width:'+last.r+'%"></u></div><button class="go" id="ct" type="button">▶ '+t('cont')+'</button></div>':'')+'<div class="card" style="padding:6px 16px">'+rows+'</div>'+(etc?'<div class="card" style="padding:14px 16px 4px"><b style="color:var(--pk)">'+t('other')+'</b>'+etc+'</div>':'')+lecAskHtml(G,etc?t('ask'):'')+'<button class="lo" type="button">'+t('out')+'</button>'+tl(); tlOn();
+  m.querySelectorAll('button.ls').forEach(function(b){ b.onclick=function(){ open(c.lessons[+b.dataset.i]); }; });
   if(last) $('#ct').onclick=function(){ open(last.l); };
   $('.lo').onclick=function(){ api('logout').catch(function(){}).then(function(){ D=null; err=''; draw(); }); };
 }
 /* 수강 기간을 다시 확인한 뒤 재생 */
 function open(l){ if(off) return; var id=String(l.clip||l.pre);
-  Promise.all([api('me'),/^s/.test(id)?fetch('/admin-media/list.json',{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(a){ return a.find(function(x){ return x.id===id; }); }):{src:'/api/clip?id='+id}]).then(function(R){ if(!R[1]) throw new Error('err'); play(l,R[1]); })
+  Promise.all([api('me'),/^s/.test(id)?fetch('/admin-media/list.json',{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(a){ return a.find(function(x){ return x.id===id; }); }):{src:'/api/clip?id='+id}]).then(function(R){ if(!R[1]) throw new Error('err'); var o=R[0].own; if(o&&!(o[l.id]||{}).on){ load(); return; } play(l,R[1]); })
   .catch(function(e){ if(['login','ended','early','terms'].indexOf(e.message)>=0){ D=null; NA=e.message==='terms'; err=e.message==='login'?'':e.message; draw(); } else alert(msg(e)); });
 }
 var I={play:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>',x:'<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
