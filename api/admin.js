@@ -394,7 +394,7 @@ const A = {
     const c = b.course || {}, price = int(c.price), days = int(c.days);
     if (price !== null && (price < 0 || price > 100000000)) throw new Error('가격을 확인해 주세요');
     if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요');
-    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map(l => ({ title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '' }));
+    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map(l => ({ title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', pre: /^s?\d{1,9}$/.test(String(l.pre || '')) ? String(l.pre) : '' }));
     if (lessons.some(l => !l.title)) throw new Error('강의 제목을 입력해 주세요');
     const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', price, days, lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
