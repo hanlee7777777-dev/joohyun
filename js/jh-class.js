@@ -29,9 +29,15 @@ var LECU={
 "off": "자막 끄기",
 "help": "로그인이 안 되면 문의해 주세요",
 "mine": "내 강의",
-"guide": "[제이주현 온라인 강의]\n{n}님, 수강 등록이 완료됐어요.\n\n▶ 강의 보기\n{u}\n\n전화번호: {p}\n로그인 번호: {c}\n수강 기간: {d}까지\n\n휴대폰과 컴퓨터를 합쳐 2대까지 쓸 수 있어요. 로그인 번호는 다른 분께 알려주지 말아 주세요.",
+"guide": "[제이주현 온라인 강의]\n{n}님, 수강 등록이 완료됐어요.\n\n▶ 강의 보기\n{u}\n\n전화번호: {p}\n로그인 번호: {c}\n\n수강 강의:\n{l}\n\n휴대폰과 컴퓨터를 합쳐 2대까지 쓸 수 있어요. 로그인 번호는 다른 분께 알려주지 말아 주세요.",
 "learn": "배우는 내용",
-"rec": "이용 확인을 위해 로그인 기록과 시청 기록을 저장해요"
+"rec": "이용 확인을 위해 로그인 기록과 시청 기록을 저장해요",
+"own": "수강 강의",
+"each": "강의별로 구매할 수 있어요",
+"pack": "전체 {n}편 묶음",
+"other": "다른 강의",
+"over": "기간 끝남",
+"disc": "{x}% 할인"
 },
 "en": {
 "teaser": "Preview video",
@@ -60,9 +66,15 @@ var LECU={
 "off": "Subtitles off",
 "help": "Having trouble logging in? Contact us",
 "mine": "My course",
-"guide": "[J.JOOHYUN Online Course]\nHi {n}, your enrollment is complete.\n\n▶ Watch your course\n{u}\n\nPhone number: {p}\nLogin code: {c}\nAccess until: {d}\n\nYou can use up to 2 devices. Please do not share your login code.",
+"guide": "[J.JOOHYUN Online Course]\nHi {n}, your enrollment is complete.\n\n▶ Watch your course\n{u}\n\nPhone number: {p}\nLogin code: {c}\n\nYour lessons:\n{l}\n\nYou can use up to 2 devices. Please do not share your login code.",
 "learn": "What you will learn",
-"rec": "We keep login and viewing records to confirm course use"
+"rec": "We keep login and viewing records to confirm course use",
+"own": "Your lessons",
+"each": "Lessons can be bought one by one",
+"pack": "All {n} lessons",
+"other": "Other lessons",
+"over": "Expired",
+"disc": "{x}% off"
 },
 "vi": {
 "teaser": "Video xem thử",
@@ -91,9 +103,15 @@ var LECU={
 "off": "Tắt phụ đề",
 "help": "Không đăng nhập được? Hãy liên hệ",
 "mine": "Khóa học của tôi",
-"guide": "[Khóa học online J.JOOHYUN]\nChào {n}, bạn đã đăng ký thành công.\n\n▶ Xem khóa học\n{u}\n\nSố điện thoại: {p}\nMã đăng nhập: {c}\nThời hạn học: đến {d}\n\nBạn có thể dùng tối đa 2 thiết bị. Vui lòng không chia sẻ mã đăng nhập.",
+"guide": "[Khóa học online J.JOOHYUN]\nChào {n}, bạn đã đăng ký thành công.\n\n▶ Xem khóa học\n{u}\n\nSố điện thoại: {p}\nMã đăng nhập: {c}\n\nBài học của bạn:\n{l}\n\nBạn có thể dùng tối đa 2 thiết bị. Vui lòng không chia sẻ mã đăng nhập.",
 "learn": "Nội dung học",
-"rec": "Chúng tôi lưu lịch sử đăng nhập và xem bài để xác nhận việc học"
+"rec": "Chúng tôi lưu lịch sử đăng nhập và xem bài để xác nhận việc học",
+"own": "Bài học của bạn",
+"each": "Có thể mua từng bài",
+"pack": "Trọn gói {n} bài",
+"other": "Bài học khác",
+"over": "Đã hết hạn",
+"disc": "Giảm {x}%"
 },
 "ja": {
 "teaser": "お試し動画",
@@ -122,9 +140,15 @@ var LECU={
 "off": "字幕オフ",
 "help": "ログインできない場合はお問い合わせください",
 "mine": "マイ講座",
-"guide": "[J.JOOHYUN オンライン講座]\n{n}様、受講登録が完了しました。\n\n▶ 講座を見る\n{u}\n\n電話番号: {p}\nログイン番号: {c}\n受講期間: {d}まで\n\n端末は2台までご利用いただけます。ログイン番号は他の方に教えないでください。",
+"guide": "[J.JOOHYUN オンライン講座]\n{n}様、受講登録が完了しました。\n\n▶ 講座を見る\n{u}\n\n電話番号: {p}\nログイン番号: {c}\n\n受講する講座:\n{l}\n\n端末は2台までご利用いただけます。ログイン番号は他の方に教えないでください。",
 "learn": "学べる内容",
-"rec": "ご利用確認のため、ログインと視聴の記録を保存します"
+"rec": "ご利用確認のため、ログインと視聴の記録を保存します",
+"own": "受講する講座",
+"each": "講座ごとに購入できます",
+"pack": "全{n}回セット",
+"other": "ほかの講座",
+"over": "期間終了",
+"disc": "{x}%割引"
 },
 "th": {
 "teaser": "วิดีโอตัวอย่าง",
@@ -153,9 +177,15 @@ var LECU={
 "off": "ปิดคำบรรยาย",
 "help": "เข้าสู่ระบบไม่ได้? ติดต่อเรา",
 "mine": "คอร์สของฉัน",
-"guide": "[คอร์สออนไลน์ J.JOOHYUN]\nคุณ {n} ลงทะเบียนเรียนเรียบร้อยแล้ว\n\n▶ ดูคอร์ส\n{u}\n\nเบอร์โทรศัพท์: {p}\nรหัสเข้าสู่ระบบ: {c}\nเรียนได้ถึง: {d}\n\nใช้ได้สูงสุด 2 เครื่อง กรุณาอย่าแชร์รหัสให้ผู้อื่น",
+"guide": "[คอร์สออนไลน์ J.JOOHYUN]\nคุณ {n} ลงทะเบียนเรียนเรียบร้อยแล้ว\n\n▶ ดูคอร์ส\n{u}\n\nเบอร์โทรศัพท์: {p}\nรหัสเข้าสู่ระบบ: {c}\n\nบทเรียนของคุณ:\n{l}\n\nใช้ได้สูงสุด 2 เครื่อง กรุณาอย่าแชร์รหัสให้ผู้อื่น",
 "learn": "สิ่งที่จะได้เรียน",
-"rec": "เราเก็บประวัติการเข้าสู่ระบบและการรับชมเพื่อยืนยันการใช้งาน"
+"rec": "เราเก็บประวัติการเข้าสู่ระบบและการรับชมเพื่อยืนยันการใช้งาน",
+"own": "บทเรียนของคุณ",
+"each": "ซื้อแยกทีละบทได้",
+"pack": "ชุดรวม {n} บท",
+"other": "บทเรียนอื่น",
+"over": "หมดเวลาแล้ว",
+"disc": "ลด {x}%"
 },
 "zh-CN": {
 "teaser": "试看视频",
@@ -184,9 +214,15 @@ var LECU={
 "off": "关闭字幕",
 "help": "无法登录？请咨询我们",
 "mine": "我的课程",
-"guide": "[J.JOOHYUN 线上课程]\n{n}，您已报名成功。\n\n▶ 观看课程\n{u}\n\n手机号码：{p}\n登录码：{c}\n有效期至：{d}\n\n最多可使用2台设备。请勿将登录码告诉他人。",
+"guide": "[J.JOOHYUN 线上课程]\n{n}，您已报名成功。\n\n▶ 观看课程\n{u}\n\n手机号码：{p}\n登录码：{c}\n\n您的课程:\n{l}\n\n最多可使用2台设备。请勿将登录码告诉他人。",
 "learn": "学习内容",
-"rec": "为确认使用情况，我们会保存登录和观看记录"
+"rec": "为确认使用情况，我们会保存登录和观看记录",
+"own": "您的课程",
+"each": "可单节购买",
+"pack": "全部{n}节套餐",
+"other": "其他课程",
+"over": "已到期",
+"disc": "优惠{x}%"
 },
 "zh-TW": {
 "teaser": "試看影片",
@@ -215,9 +251,15 @@ var LECU={
 "off": "關閉字幕",
 "help": "無法登入？請諮詢我們",
 "mine": "我的課程",
-"guide": "[J.JOOHYUN 線上課程]\n{n}，您已報名成功。\n\n▶ 觀看課程\n{u}\n\n手機號碼：{p}\n登入碼：{c}\n有效期至：{d}\n\n最多可使用2台裝置。請勿將登入碼告訴他人。",
+"guide": "[J.JOOHYUN 線上課程]\n{n}，您已報名成功。\n\n▶ 觀看課程\n{u}\n\n手機號碼：{p}\n登入碼：{c}\n\n您的課程:\n{l}\n\n最多可使用2台裝置。請勿將登入碼告訴他人。",
 "learn": "學習內容",
-"rec": "為確認使用情況，我們會保存登入和觀看紀錄"
+"rec": "為確認使用情況，我們會保存登入和觀看紀錄",
+"own": "您的課程",
+"each": "可單堂購買",
+"pack": "全部{n}堂套組",
+"other": "其他課程",
+"over": "已到期",
+"disc": "優惠{x}%"
 },
 "es": {
 "teaser": "Video de muestra",
@@ -246,9 +288,15 @@ var LECU={
 "off": "Sin subtítulos",
 "help": "¿No puedes entrar? Escríbenos",
 "mine": "Mi curso",
-"guide": "[Curso online J.JOOHYUN]\nHola {n}, tu inscripción está completa.\n\n▶ Ver el curso\n{u}\n\nTeléfono: {p}\nCódigo de acceso: {c}\nAcceso hasta: {d}\n\nPuedes usar hasta 2 dispositivos. Por favor, no compartas tu código.",
+"guide": "[Curso online J.JOOHYUN]\nHola {n}, tu inscripción está completa.\n\n▶ Ver el curso\n{u}\n\nTeléfono: {p}\nCódigo de acceso: {c}\n\nTus clases:\n{l}\n\nPuedes usar hasta 2 dispositivos. Por favor, no compartas tu código.",
 "learn": "Lo que aprenderás",
-"rec": "Guardamos registros de acceso y visualización para confirmar el uso del curso"
+"rec": "Guardamos registros de acceso y visualización para confirmar el uso del curso",
+"own": "Tus clases",
+"each": "Puedes comprar las clases por separado",
+"pack": "Paquete de {n} clases",
+"other": "Otras clases",
+"over": "Vencida",
+"disc": "{x} % de descuento"
 },
 "hy": {
 "teaser": "Ծանոթացման տեսանյութ",
@@ -277,9 +325,15 @@ var LECU={
 "off": "Անջատել ենթագրերը",
 "help": "Չե՞ք կարողանում մուտք գործել։ Գրեք մեզ",
 "mine": "Իմ դասընթացը",
-"guide": "[J.JOOHYUN առցանց դասընթաց]\nԲարև, {n}։ Ձեր գրանցումն ավարտված է։\n\n▶ Դիտել դասընթացը\n{u}\n\nՀեռախոսահամար՝ {p}\nՄուտքի կոդ՝ {c}\nՀասանելի է մինչև՝ {d}\n\nԿարող եք օգտագործել մինչև 2 սարք։ Խնդրում ենք չկիսվել կոդով։",
+"guide": "[J.JOOHYUN առցանց դասընթաց]\nԲարև, {n}։ Ձեր գրանցումն ավարտված է։\n\n▶ Դիտել դասընթացը\n{u}\n\nՀեռախոսահամար՝ {p}\nՄուտքի կոդ՝ {c}\n\nՁեր դասերը:\n{l}\n\nԿարող եք օգտագործել մինչև 2 սարք։ Խնդրում ենք չկիսվել կոդով։",
 "learn": "Ինչ կսովորեք",
-"rec": "Մենք պահպանում ենք մուտքի և դիտման գրառումները՝ դասընթացի օգտագործումը հաստատելու համար"
+"rec": "Մենք պահպանում ենք մուտքի և դիտման գրառումները՝ դասընթացի օգտագործումը հաստատելու համար",
+"own": "Ձեր դասերը",
+"each": "Դասերը կարող եք գնել առանձին",
+"pack": "Բոլոր {n} դասերը",
+"other": "Այլ դասեր",
+"over": "Ժամկետն ավարտվել է",
+"disc": "{x}% զեղչ"
 }
 };
 var LECT={
@@ -460,7 +514,10 @@ var LECD={
 ]
 };
 /* 저장된 강의가 없으면 예시 강의를 씀. 설명 칸이 생기기 전에 저장한 강의에는 기본 설명과 테스트 영상을 채움 */
-function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser||''; c.lessons.forEach(function(l){ if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
+function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser||''; if(c.disc===undefined||c.disc===null) c.disc=20; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
+/* 전체 묶음 가격: 강의 가격을 모두 더하고 할인 (100원 단위). 가격이 안 정해진 강의가 있으면 null */
+function lecPack(c){ var s=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; }); return {sum:s,price:Math.round(s*(100-c.disc)/10000)*100}; }
+function lecWon(n,g){ return n==null?LECU[g].tbd:(g==='ko'?Number(n).toLocaleString('ko-KR')+'원':'₩'+Number(n).toLocaleString('en-US')); }
 /* 문의 버튼 (홈페이지와 같은 디자인): 한국어는 카카오 먼저, 외국어는 DM 먼저 */
 function lecAskHtml(lang,title){
   var k='<a class="lcB kk" href="https://pf.kakao.com/_DQYZT/chat" target="_blank" rel="noopener"><span class="tk">TALK</span>Kakao</a>',
