@@ -630,7 +630,7 @@ var LECD={
 ]
 };
 /* 저장된 강의가 없으면 예시 강의를 씀. 설명 칸이 생기기 전에 저장한 강의에는 기본 설명과 테스트 영상을 채움 */
-function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser==='none'?'':(c.teaser||'s6'); /* 맛보기를 안 골랐으면 테스트 영상 */ if(c.disc===undefined||c.disc===null) c.disc=20; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
+function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser==='none'?'':(c.teaser||'s6'); /* 맛보기를 안 골랐으면 테스트 영상 */ if(c.disc===undefined||c.disc===null) c.disc=0; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
 /* 전체 묶음 가격: 강의 가격을 모두 더하고 할인 (100원 단위). 가격이 안 정해진 강의가 있으면 null */
 function lecPack(c){ var s=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; }); return {sum:s,price:Math.round(s*(100-c.disc)/10000)*100}; }
 function lecWon(n,g){ return n==null?LECU[g].tbd:(g==='ko'?Number(n).toLocaleString('ko-KR')+'원':'₩'+Number(n).toLocaleString('en-US')); }
