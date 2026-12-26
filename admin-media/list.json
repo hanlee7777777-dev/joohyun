@@ -4,7 +4,7 @@
   "title": "테스트 · 붙임머리 이론 맛보기",
   "note": "온라인 강의 맛보기 화면을 시험하는 영상이에요.",
   "source": "",
-  "src": "/admin-media/course-teaser-wide.mp4",
+  "src": "/admin-media/course-teaser-ko.mp4",
   "poster": "/admin-media/course-teaser-wide.jpg",
   "pos": "50% 0",
   "subs": {
@@ -70,7 +70,7 @@
   },
   "wide": 1,
   "voice": {
-   "en": "/admin-media/course-teaser-wide-en.mp4"
+   "en": "/admin-media/course-teaser-en.mp4"
   }
  },
  {
