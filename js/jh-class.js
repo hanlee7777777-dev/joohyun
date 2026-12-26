@@ -37,7 +37,18 @@ var LECU={
 "pack": "전체 {n}편 묶음",
 "other": "다른 강의",
 "over": "기간 끝남",
-"disc": "{x}% 할인"
+"disc": "{x}% 할인",
+"aT": "수강 신청",
+"pick": "강의를 골라 주세요",
+"nm": "이름",
+"cid": "카톡 · 인스타 · 라인 아이디 (선택)",
+"send": "동의하고 신청하기",
+"ok1": "신청이 접수됐어요",
+"ok2": "입금 방법을 안내해 드릴게요. 아래로 연락 주시면 더 빨라요. 입금이 확인되면 로그인 번호를 보내드려요.",
+"tot": "합계",
+"need": "강의를 하나 이상 골라 주세요",
+"chk": "이름과 전화번호를 확인해 주세요",
+"many": "신청이 너무 많아요. 15분 뒤에 다시 해 주세요"
 },
 "en": {
 "teaser": "Preview video",
@@ -74,7 +85,18 @@ var LECU={
 "pack": "All {n} lessons",
 "other": "Other lessons",
 "over": "Expired",
-"disc": "{x}% off"
+"disc": "{x}% off",
+"aT": "Course application",
+"pick": "Choose your lessons",
+"nm": "Name",
+"cid": "KakaoTalk, Instagram or LINE ID (optional)",
+"send": "Agree and apply",
+"ok1": "Your application was received",
+"ok2": "We will tell you how to pay. Message us below for a faster reply. We send your login code once your payment is confirmed.",
+"tot": "Total",
+"need": "Please choose at least one lesson",
+"chk": "Please check your name and phone number",
+"many": "Too many applications. Please try again in 15 minutes"
 },
 "vi": {
 "teaser": "Video xem thử",
@@ -111,7 +133,18 @@ var LECU={
 "pack": "Trọn gói {n} bài",
 "other": "Bài học khác",
 "over": "Đã hết hạn",
-"disc": "Giảm {x}%"
+"disc": "Giảm {x}%",
+"aT": "Đăng ký học",
+"pick": "Chọn bài học",
+"nm": "Họ tên",
+"cid": "ID KakaoTalk, Instagram hoặc LINE (không bắt buộc)",
+"send": "Đồng ý và đăng ký",
+"ok1": "Đã nhận đăng ký của bạn",
+"ok2": "Chúng tôi sẽ hướng dẫn cách thanh toán. Nhắn cho chúng tôi bên dưới để được trả lời nhanh hơn. Mã đăng nhập sẽ được gửi sau khi xác nhận thanh toán.",
+"tot": "Tổng cộng",
+"need": "Vui lòng chọn ít nhất một bài",
+"chk": "Vui lòng kiểm tra họ tên và số điện thoại",
+"many": "Quá nhiều lượt đăng ký. Vui lòng thử lại sau 15 phút"
 },
 "ja": {
 "teaser": "お試し動画",
@@ -148,7 +181,18 @@ var LECU={
 "pack": "全{n}回セット",
 "other": "ほかの講座",
 "over": "期間終了",
-"disc": "{x}%割引"
+"disc": "{x}%割引",
+"aT": "受講申込",
+"pick": "講座を選んでください",
+"nm": "お名前",
+"cid": "カカオトーク・インスタ・LINEのID（任意）",
+"send": "同意して申し込む",
+"ok1": "お申し込みを受け付けました",
+"ok2": "お支払い方法をご案内します。下からご連絡いただくと早くご案内できます。ご入金の確認後、ログイン番号をお送りします。",
+"tot": "合計",
+"need": "講座を1つ以上選んでください",
+"chk": "お名前と電話番号をご確認ください",
+"many": "お申し込みが多すぎます。15分後にもう一度お試しください"
 },
 "th": {
 "teaser": "วิดีโอตัวอย่าง",
@@ -185,7 +229,18 @@ var LECU={
 "pack": "ชุดรวม {n} บท",
 "other": "บทเรียนอื่น",
 "over": "หมดเวลาแล้ว",
-"disc": "ลด {x}%"
+"disc": "ลด {x}%",
+"aT": "สมัครเรียน",
+"pick": "เลือกบทเรียน",
+"nm": "ชื่อ",
+"cid": "ไอดี KakaoTalk, Instagram หรือ LINE (ไม่บังคับ)",
+"send": "ยอมรับและสมัคร",
+"ok1": "ได้รับใบสมัครแล้ว",
+"ok2": "เราจะแจ้งวิธีชำระเงิน ติดต่อเราด้านล่างเพื่อรับคำตอบเร็วขึ้น เราจะส่งรหัสเข้าสู่ระบบเมื่อยืนยันการชำระเงินแล้ว",
+"tot": "รวม",
+"need": "กรุณาเลือกอย่างน้อยหนึ่งบท",
+"chk": "กรุณาตรวจสอบชื่อและเบอร์โทรศัพท์",
+"many": "มีการสมัครมากเกินไป กรุณาลองใหม่ใน 15 นาที"
 },
 "zh-CN": {
 "teaser": "试看视频",
@@ -222,7 +277,18 @@ var LECU={
 "pack": "全部{n}节套餐",
 "other": "其他课程",
 "over": "已到期",
-"disc": "优惠{x}%"
+"disc": "优惠{x}%",
+"aT": "课程报名",
+"pick": "请选择课程",
+"nm": "姓名",
+"cid": "KakaoTalk、Instagram 或 LINE 账号（选填）",
+"send": "同意并报名",
+"ok1": "已收到您的报名",
+"ok2": "我们会告知付款方式。通过下方联系我们可更快获得回复。确认付款后会发送登录码。",
+"tot": "合计",
+"need": "请至少选择一节课程",
+"chk": "请检查姓名和手机号码",
+"many": "报名次数过多，请15分钟后再试"
 },
 "zh-TW": {
 "teaser": "試看影片",
@@ -259,7 +325,18 @@ var LECU={
 "pack": "全部{n}堂套組",
 "other": "其他課程",
 "over": "已到期",
-"disc": "優惠{x}%"
+"disc": "優惠{x}%",
+"aT": "課程報名",
+"pick": "請選擇課程",
+"nm": "姓名",
+"cid": "KakaoTalk、Instagram 或 LINE 帳號（選填）",
+"send": "同意並報名",
+"ok1": "已收到您的報名",
+"ok2": "我們會告知付款方式。透過下方聯絡我們可更快獲得回覆。確認付款後會發送登入碼。",
+"tot": "合計",
+"need": "請至少選擇一堂課程",
+"chk": "請檢查姓名和手機號碼",
+"many": "報名次數過多，請15分鐘後再試"
 },
 "es": {
 "teaser": "Video de muestra",
@@ -296,7 +373,18 @@ var LECU={
 "pack": "Paquete de {n} clases",
 "other": "Otras clases",
 "over": "Vencida",
-"disc": "{x} % de descuento"
+"disc": "{x} % de descuento",
+"aT": "Solicitud de inscripción",
+"pick": "Elige tus clases",
+"nm": "Nombre",
+"cid": "ID de KakaoTalk, Instagram o LINE (opcional)",
+"send": "Aceptar y solicitar",
+"ok1": "Recibimos tu solicitud",
+"ok2": "Te diremos cómo pagar. Escríbenos abajo para una respuesta más rápida. Enviaremos tu código de acceso cuando se confirme el pago.",
+"tot": "Total",
+"need": "Elige al menos una clase",
+"chk": "Revisa tu nombre y tu teléfono",
+"many": "Demasiadas solicitudes. Inténtalo de nuevo en 15 minutos"
 },
 "hy": {
 "teaser": "Ծանոթացման տեսանյութ",
@@ -333,7 +421,18 @@ var LECU={
 "pack": "Բոլոր {n} դասերը",
 "other": "Այլ դասեր",
 "over": "Ժամկետն ավարտվել է",
-"disc": "{x}% զեղչ"
+"disc": "{x}% զեղչ",
+"aT": "Դասընթացի հայտ",
+"pick": "Ընտրեք դասերը",
+"nm": "Անուն",
+"cid": "KakaoTalk, Instagram կամ LINE ID (ըստ ցանկության)",
+"send": "Համաձայնել և դիմել",
+"ok1": "Ձեր հայտն ստացվել է",
+"ok2": "Մենք կասենք, թե ինչպես վճարել։ Ավելի արագ պատասխանի համար գրեք մեզ ստորև։ Մուտքի կոդը կուղարկենք վճարումը հաստատվելուց հետո։",
+"tot": "Ընդամենը",
+"need": "Ընտրեք առնվազն մեկ դաս",
+"chk": "Ստուգեք անունը և հեռախոսահամարը",
+"many": "Չափազանց շատ հայտեր։ Փորձեք 15 րոպեից"
 }
 };
 var LECT={
