@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#c2185b">
+<title>제이주현 온라인 강의</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--pk:#c2185b;--ln:#f4bcd0;--tx:#2b2230;--mu:#7d6b77}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fde6f0;color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#ec4899,#c2185b);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
+header a{color:#fff;text-decoration:none;font-weight:800;font-size:18px;letter-spacing:.3px;margin-right:auto;white-space:nowrap}
+header select{max-width:46%;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.92);color:var(--pk);font-weight:700;font-size:14.5px;padding:7px 10px}
+main{max-width:520px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.card{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:18px 16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(194,24,91,.07)}
+h1{margin:0 0 6px;font-size:21px;line-height:1.4;color:var(--pk);word-break:keep-all;overflow-wrap:anywhere}
+p{margin:0;color:var(--mu);font-size:14.5px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+label{display:block;margin-top:14px;font-weight:700;font-size:14.5px}
+input{display:block;width:100%;margin-top:6px;border:1.5px solid var(--ln);border-radius:13px;padding:13px 14px;font-size:18px;background:#fff;outline:none}input:focus{border-color:#ec4899}
+#code{letter-spacing:6px;font-weight:700}
+.go{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;background:var(--pk);color:#fff;font-weight:800;font-size:17px;padding:15px;cursor:pointer}.go:disabled{opacity:.55}
+.er{color:#c62828;font-weight:700;margin-top:12px}.er:empty{display:none}
+.ls{display:flex;align-items:center;gap:11px;width:100%;padding:14px 0;border:0;border-bottom:1px solid #fbe3ec;background:none;text-align:left;font-size:16px;cursor:pointer}.ls:last-child{border-bottom:0}
+.ls i{flex:none;width:29px;height:29px;border-radius:50%;background:#fde6f0;color:var(--pk);font-style:normal;font-weight:800;font-size:14px;line-height:29px;text-align:center}.ls b{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4}.ls b small{display:block;color:var(--mu);font-weight:500;font-size:13.5px;margin-top:2px;white-space:pre-wrap}.ls span{flex:none;color:var(--mu);font-size:13.5px}.ls span.on{color:var(--pk);font-weight:700}
+.bar{height:7px;border-radius:9px;background:#fbe3ec;overflow:hidden;margin-top:11px}.bar u{display:block;height:100%;background:#ec4899}
+.lo{display:block;margin:16px auto 0;border:0;background:none;color:var(--mu);text-decoration:underline;font-size:14.5px;padding:8px;cursor:pointer}
+.hp{text-align:center;margin:4px 0 10px;font-weight:700;color:var(--tx)}
+.fs{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fs video{display:block;width:100%;height:100%;object-fit:contain}
+.wm{position:absolute;z-index:2;color:rgba(255,255,255,.42);text-shadow:0 0 3px rgba(0,0,0,.5);font-size:14px;font-weight:600;white-space:nowrap;transform:rotate(-16deg);pointer-events:none;transition:left 1.5s,top 1.5s}
+.sb{position:absolute;z-index:2;left:14px;right:14px;bottom:calc(128px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}.sb span{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:rgba(0,0,0,.66);color:#fff;font-size:18px;font-weight:700;line-height:1.75;padding:4px 9px;border-radius:7px;word-break:keep-all;overflow-wrap:anywhere}
+.lg{position:absolute;z-index:4;right:14px;top:calc(14px + env(safe-area-inset-top));max-width:60%;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(255,255,255,.88);color:var(--pk);font-weight:700;font-size:14.5px;padding:9px 12px}
+.sk{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 0 4px #000}.sk input{flex:1;min-width:0;margin:0;padding:0;height:28px;border:0;background:none;accent-color:#ec4899}
+.bt{position:absolute;z-index:3;right:14px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:10px}.bt button{width:50px;height:50px;padding:0;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(255,255,255,.85);color:var(--pk);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}.bt .on{background:var(--pk);color:#fff}
+</style>
+</head>
+<body>
+<header><a href="/" id="home">J.JOOHYUN</a><select id="lang" aria-label="Language"></select></header>
+<main id="m"></main>
+<script src="/js/jh-class.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){ return (r||document).querySelector(s); }, m=$('#m'), D=null, off=null;
+var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function put(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+/* 언어: 안내문 링크(?lang=) → 전에 고른 언어 → 휴대폰 언어 */
+function pick(x){ if(!x) return ''; x=String(x); if(x==='zh') x='zh-CN'; if(LECU[x]) return x; if(/^zh/i.test(x)) return /tw|hk|hant/i.test(x)?'zh-TW':'zh-CN'; x=x.slice(0,2).toLowerCase(); return LECU[x]?x:''; }
+var G=pick(new URLSearchParams(location.search).get('lang'))||pick(get('jhClassLang'))||pick(get('jhLang'))||pick(navigator.language)||'en', SG=null;
+function t(k,o){ var s=LECU[G][k]; for(var x in o||{}) s=s.replace('{'+x+'}',o[x]); return s; }
+function tx(s){ return G==='ko'||!s?s:((D&&D.tr&&D.tr[G]||{})[s]||LECT[G][s]||s); }
+function date(e){ try{ return new Intl.DateTimeFormat(G,{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',calendar:'gregory'}).format(new Date(e+'T12:00:00+09:00')); }catch(x){ return e; } }
+function api(a,b){ return fetch('/api/class',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(Object.assign({action:a},b||{}))}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'err'); return j; }); }); }
+function msg(e){ var k=e&&e.message; return t(['bad','locked','ended','early'].indexOf(k)<0?'err':k); }
+var L=$('#lang'); L.innerHTML=LECN.map(function(x){ return '<option value="'+x[0]+'">🌐 '+x[1]+'</option>'; }).join('');
+L.onchange=function(){ G=L.value; SG=null; put('jhClassLang',G); draw(); };
+var err='';
+function draw(){ L.value=G; document.documentElement.lang=G; $('#home').href=G==='ko'?'/':'/'+({'zh-CN':'zh','zh-TW':'zh-tw'}[G]||G); if(D) mine(); else login(); }
+function login(){
+  var p=$('#ph')?$('#ph').value:'', c=$('#code')?$('#code').value:''; document.title='J.JOOHYUN · '+t('login');
+  m.innerHTML='<form class="card" id="f"><h1>'+t('login')+'</h1><p>'+t('hint')+'</p><label>'+t('phone')+'<input id="ph" type="tel" autocomplete="tel" maxlength="20" required></label><label>'+t('code')+'<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label><p class="er" role="alert"></p><button class="go">'+t('go')+'</button></form><p class="hp">'+t('help')+'</p>'+lecAskHtml(G,'');
+  $('#ph').value=p; $('#code').value=c; $('.er').textContent=err?msg({message:err}):'';
+  $('#f').onsubmit=function(e){ e.preventDefault(); var b=$('.go'); b.disabled=true; err=''; $('.er').textContent='';
+    api('login',{phone:$('#ph').value,code:$('#code').value}).then(load).catch(function(x){ b.disabled=false; err=x.message; $('.er').textContent=msg(x); }); };
+}
+function load(){ return api('me').then(function(d){ d.course=lecNorm(d.course); D=d; err=''; draw(); }); }
+function pk(l){ return 'jhClass:'+D.id+':'+l.title; }
+function pos(l){ try{ return JSON.parse(get(pk(l)))||{}; }catch(e){ return {}; } }
+function mine(){ var c=D.course, last=null, hist=get('jhClass:'+D.id+':last');
+  document.title='J.JOOHYUN · '+t('mine');
+  var rows=c.lessons.map(function(l,i){ var v=l.clip||l.pre, p=pos(l), r=p.d?Math.min(100,Math.round(p.t/p.d*100)):0; if(v&&hist===l.title&&!p.x&&r>0) last={i:i,l:l,r:r};
+    return '<button type="button" class="ls" data-i="'+i+'"'+(v?'':' disabled')+'><i>'+(i+1)+'</i><b>'+esc(tx(l.title))+(l.note?'<small>'+esc(tx(l.note))+'</small>':'')+'</b><span class="'+(v?'on':'')+'">'+(!v?t('soon'):p.x?t('done')+' ✓':r?r+'%':'▶ '+t('min',{m:l.min}))+'</span></button>'; }).join('');
+  m.innerHTML='<div class="card"><h1>'+esc(tx(c.title))+'</h1><p>'+esc(D.name)+' · '+t('until',{x:date(D.end)})+'</p></div>'+(last?'<div class="card"><b>'+(last.i+1)+'. '+esc(tx(last.l.title))+'</b><div class="bar"><u style="width:'+last.r+'%"></u></div><button class="go" id="ct" type="button">▶ '+t('cont')+'</button></div>':'')+'<div class="card" style="padding:6px 16px">'+rows+'</div>'+lecAskHtml(G,'')+'<button class="lo" type="button">'+t('out')+'</button>';
+  m.querySelectorAll('.ls').forEach(function(b){ b.onclick=function(){ open(c.lessons[+b.dataset.i]); }; });
+  if(last) $('#ct').onclick=function(){ open(last.l); };
+  $('.lo').onclick=function(){ api('logout').catch(function(){}).then(function(){ D=null; err=''; draw(); }); };
+}
+/* 수강 기간을 다시 확인한 뒤 재생 */
+function open(l){ if(off) return; var id=String(l.clip||l.pre);
+  Promise.all([api('me'),/^s/.test(id)?fetch('/admin-media/list.json',{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(a){ return a.find(function(x){ return x.id===id; }); }):{src:'/api/clip?id='+id}]).then(function(R){ if(!R[1]) throw new Error('err'); play(l,R[1]); })
+  .catch(function(e){ if(['login','ended','early'].indexOf(e.message)>=0){ D=null; err=e.message==='login'?'':e.message; draw(); } else alert(msg(e)); });
+}
+var I={play:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>',x:'<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
+function mm(s){ s=Math.floor(s||0); return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60; }
+function play(l,x){ if(off) return;
+  var o=document.createElement('div'), p=pos(l), n=esc(D.name)+' · ****-'+esc(D.tail); o.className='fs';
+  o.innerHTML='<video playsinline preload="auto" disablepictureinpicture controlslist="nodownload"></video><div class="wm" style="left:8%;top:24%">'+n+'</div><div class="wm" style="left:38%;top:58%">'+n+'</div><div class="sb"></div><select class="lg" aria-label="Subtitles">'+LECN.map(function(y){ return '<option value="'+y[0]+'">💬 '+y[1]+'</option>'; }).join('')+'<option value="off">'+t('off')+'</option></select><div class="sk"><span class="a">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="seek"><span class="b">0:00</span></div><div class="bt"><button type="button" data-a="p" class="on"></button><button type="button" data-a="s">🔊</button><button type="button" data-a="2">2X</button><button type="button" data-a="x" aria-label="close">'+I.x+'</button></div>';
+  document.body.appendChild(o); document.documentElement.style.overflow='hidden';
+  var v=$('video',o), sb=$('.sb',o), sl=$('.lg',o), rg=$('.sk input',o), drag=false, sv=0, B=function(a){ return $('[data-a="'+a+'"]',o); }, u=x.subs;
+  sl.style.display=u?'':'none'; sl.value=SG||G; sl.onchange=function(){ SG=sl.value; };
+  if(x.poster) v.poster=x.poster; v.src=x.src;
+  v.oncontextmenu=function(e){ e.preventDefault(); };
+  v.onloadedmetadata=function(){ if(p.t&&!p.x&&p.t<v.duration-3) v.currentTime=p.t; $('.b',o).textContent=mm(v.duration); };
+  v.onerror=function(){ if(off) alert(t('err')); };
+  function ic(){ B('p').innerHTML=v.paused?I.play:I.pause; B('p').setAttribute('aria-label',v.paused?'play':'pause'); B('s').textContent=v.muted?'🔇':'🔊'; B('2').classList.toggle('on',v.playbackRate===2); }
+  function tog(){ if(v.paused){ var q=v.play(); if(q&&q.catch) q.catch(function(){}); } else v.pause(); }
+  function save(end){ if(!v.duration) return; put(pk(l),JSON.stringify({t:v.currentTime,d:v.duration,x:p.x=!!(end||p.x)})); put('jhClass:'+D.id+':last',l.title); }
+  ['play','pause','volumechange','ratechange'].forEach(function(e){ v.addEventListener(e,ic); }); v.addEventListener('pause',function(){ save(); }); v.onended=function(){ save(true); };
+  v.onclick=tog; B('p').onclick=tog; B('s').onclick=function(){ v.muted=!v.muted; }; B('2').onclick=function(){ v.playbackRate=v.playbackRate===2?1:2; }; B('x').onclick=function(){ history.back(); };
+  rg.oninput=function(){ drag=true; $('.a',o).textContent=mm(rg.value/1000*(v.duration||0)); }; rg.onchange=function(){ if(v.duration) v.currentTime=rg.value/1000*v.duration; drag=false; };
+  var T=setInterval(function(){ var c=v.currentTime, i=u?u.t.findIndex(function(z){ return c>=z[0]&&c<z[1]; }):-1, s=i<0||sl.value==='off'?'':((u[sl.value]||u.ko)[i]||''); if(sb.dataset.s!==s){ sb.dataset.s=s; sb.innerHTML=s?'<span>'+esc(s)+'</span>':''; }
+    if(!drag&&v.duration){ rg.value=c/v.duration*1000; $('.a',o).textContent=mm(c); } if(!v.paused&&Date.now()-sv>5000){ sv=Date.now(); save(); } },150);
+  /* 이름 표시는 20초마다 자리를 옮김 */
+  var W=setInterval(function(){ o.querySelectorAll('.wm').forEach(function(w,i){ w.style.left=(4+Math.random()*36)+'%'; w.style.top=(i?46:14)+Math.random()*24+'%'; }); },20000);
+  off=function(){ off=null; save(); clearInterval(T); clearInterval(W); v.pause(); v.removeAttribute('src'); v.load(); o.remove(); document.documentElement.style.overflow=''; if(D) mine(); };
+  history.pushState({p:1},''); ic(); tog();
+}
+window.addEventListener('popstate',function(){ if(off) off(); });
+draw(); m.style.visibility='hidden';
+load().catch(function(e){ if(e.message==='ended'||e.message==='early'){ err=e.message; draw(); } }).then(function(){ m.style.visibility=''; });
+})();
+</script>
+</body>
+</html>
