@@ -399,7 +399,7 @@ const A = {
     const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', price, days, lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
-  async 'student.list'(q) { return q(`SELECT id, name, phone, memo, days, start_day::text AS start_day, (start_day + days)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
+  async 'student.list'(q) { return q(`SELECT id, name, phone, memo, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {
     const name = str(b.name, 50), phone = phoneNorm(b.phone), days = int(b.days), st = String(b.start_day || '');
     if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || phone.length < 9) throw new Error('전화번호를 확인해 주세요');
@@ -408,9 +408,17 @@ const A = {
     if (int(b.id)) await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5 WHERE id=$6`, [...p, int(b.id)]);
     else {
       if ((await q(`SELECT 1 FROM students WHERE phone=$1`, [phone])).length) throw new Error('이미 등록된 전화번호예요');
-      await q(`INSERT INTO students(name, phone, start_day, days, memo) VALUES($1,$2,$3,$4,$5)`, p);
+      return (await q(`INSERT INTO students(name, phone, start_day, days, memo, code) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [...p, L.newCode()]))[0];
     }
     return { ok: true };
+  },
+  // 로그인 번호 보기. reset: 'code' = 새 번호(모든 기기 로그아웃), 'devices' = 모든 기기 로그아웃
+  async 'student.code'(q, b) {
+    const id = int(b.id), s = (await q(`SELECT id, name, phone, code, logins, (start_day + days - 1)::text AS end_day FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    if (!s.code || b.reset === 'code') { s.code = L.newCode(); await q(`UPDATE students SET code=$2 WHERE id=$1`, [id, s.code]); }
+    if (b.reset) { await q(`DELETE FROM student_devices WHERE student_id=$1`, [id]); await q(`DELETE FROM login_fails WHERE key=$1`, ['p:' + L.phoneKey(s.phone)]); }
+    const d = (await q(`SELECT count(*)::int AS n, (max(last_at) AT TIME ZONE 'Asia/Seoul')::date::text AS last FROM student_devices WHERE student_id=$1`, [id]))[0];
+    return Object.assign(s, { devices: d.n, last: d.last });
   },
   async 'student.delete'(q, b) { await q(`DELETE FROM students WHERE id=$1`, [int(b.id)]); return { ok: true }; },
 

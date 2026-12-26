@@ -1,4 +1,4 @@
-// 영상 보관함 재생 (로그인한 관리자만). 영상은 비공개 저장소에 조각으로 나눠 저장돼 있고, 필요한 부분만 이어서 보냄
+// 영상 보관함 재생 (로그인한 관리자, 그리고 수강 중인 수강생은 강의 영상만). 영상은 비공개 저장소에 조각으로 나눠 저장돼 있고, 필요한 부분만 이어서 보냄
 const L = require('./_lib');
 const meta = new Map(), parts = new Map(); // 잠깐 기억해 두는 값
 async function getMeta(id) {
@@ -15,11 +15,18 @@ async function getPart(path) {
   parts.set(path, buf); while (parts.size > 6) parts.delete(parts.keys().next().value);
   return buf;
 }
+// 수강생은 수강 기간 안에, 강의에 연결된 영상만 볼 수 있음
+async function studentCan(req, id) {
+  const s = id ? await L.studentOf(req) : null; if (!s || !s.live || !s.begun) return false;
+  const q = await L.db(), r = (await q(`SELECT value FROM settings WHERE key='course'`))[0];
+  return !!r && JSON.parse(r.value).lessons.some(l => String(l.clip) === String(id) || (!l.clip && String(l.pre) === String(id)));
+}
 module.exports = async (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
-  if (!(await L.isAuthed(req))) { res.statusCode = 401; return res.end('login'); }
+  const id = parseInt(new URL(req.url, 'http://x').searchParams.get('id'), 10);
+  try { if (!(await L.isAuthed(req)) && !(await studentCan(req, id))) { res.statusCode = 401; return res.end('login'); } } catch (e) { res.statusCode = 500; return res.end(); }
   try {
-    const id = parseInt(new URL(req.url, 'http://x').searchParams.get('id'), 10); const m = id ? await getMeta(id) : null;
+    const m = id ? await getMeta(id) : null;
     if (!m) { res.statusCode = 404; return res.end(); }
     res.setHeader('Content-Type', m.mime); res.setHeader('Accept-Ranges', 'bytes');
     const g = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');

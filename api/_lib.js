@@ -78,6 +78,10 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS clips (id SERIAL PRIMARY KEY, title TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', mime TEXT NOT NULL, size BIGINT NOT NULL, poster TEXT, parts JSONB NOT NULL DEFAULT '[]', ready BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`ALTER TABLE clips ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT ''`);
   await q(`CREATE TABLE IF NOT EXISTS students (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT, start_day DATE NOT NULL, days INT NOT NULL, memo TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS code TEXT`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS logins INT NOT NULL DEFAULT 0`);
+  await q(`CREATE TABLE IF NOT EXISTS student_devices (id SERIAL PRIMARY KEY, student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, token TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day)`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS prev TEXT`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS vid TEXT`);
@@ -117,6 +121,45 @@ async function pushAll(q, payload, onlyEndpoint) {
   return { sent, total: subs.length };
 }
 
+// ---------- 온라인 강의 수강생 로그인 ----------
+const SCOOKIE = 'jh_class', SDAYS = 180, SMAX = 2; // 한 사람이 쓸 수 있는 기기 수
+const sha = t => crypto.createHash('sha256').update(String(t)).digest('hex');
+const phoneKey = p => { let d = String(p || '').replace(/\D/g, ''); if (/^82(0)?1\d{8,9}$/.test(d)) d = '0' + d.replace(/^820?/, ''); return d.slice(0, 20); };
+const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+const SQL_ON = `(now() AT TIME ZONE 'Asia/Seoul')::date >= s.start_day AS begun, (now() AT TIME ZONE 'Asia/Seoul')::date < s.start_day + s.days AS live, (s.start_day + s.days - 1)::text AS end_day`;
+// 로그인한 수강생. 기간이 아니면 live/begun 이 false
+async function studentOf(req) {
+  const t = readCookie(req, SCOOKIE); if (!t || t.length > 100) return null;
+  await ensureTables(); const q = await module.exports.db();
+  return (await q(`SELECT s.id, s.name, s.phone, d.id AS device, ${SQL_ON} FROM student_devices d JOIN students s ON s.id=d.student_id WHERE d.token=$1`, [sha(t)]))[0] || null;
+}
+function classCookie(res, t) { res.setHeader('Set-Cookie', `${SCOOKIE}=${t || ''}; Path=/; Max-Age=${t ? SDAYS * 86400 : 0}; HttpOnly; Secure; SameSite=Lax`); }
+// 틀린 횟수를 먼저 올리고 확인 (15분 동안 max번을 넘으면 잠김)
+async function tryCount(q, key, max) {
+  const r = await q(`INSERT INTO login_fails AS f (key, n) VALUES($1, 1) ON CONFLICT (key) DO UPDATE SET n = CASE WHEN f.at < now() - interval '15 minutes' THEN 1 ELSE f.n + 1 END, at = CASE WHEN f.at < now() - interval '15 minutes' THEN now() ELSE f.at END RETURNING n`, [key]);
+  return r[0].n <= max;
+}
+async function studentLogin(req, res, phone, code) {
+  await ensureTables(); const q = await module.exports.db();
+  const pk = phoneKey(phone), ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60);
+  await q(`DELETE FROM login_fails WHERE at < now() - interval '1 day'`);
+  const a = await tryCount(q, 'i:' + sha(ip).slice(0, 24), 30), b = await tryCount(q, 'p:' + pk, 5);
+  if (!a || !b) return 'locked';
+  const list = pk.length >= 8 ? await q(`SELECT s.id, s.phone, s.code, ${SQL_ON} FROM students s WHERE s.code IS NOT NULL AND right(regexp_replace(s.phone, '[^0-9]', '', 'g'), 8) = $1`, [pk.slice(-8)]) : [];
+  const c = Buffer.from(sha(String(code || '').replace(/\D/g, '')));
+  const s = list.find(x => phoneKey(x.phone) === pk && crypto.timingSafeEqual(c, Buffer.from(sha(x.code))));
+  if (!s) { await new Promise(r => setTimeout(r, 500)); return 'bad'; }
+  await q(`DELETE FROM login_fails WHERE key=$1`, ['p:' + pk]); await q(`UPDATE login_fails SET n=n-1 WHERE key=$1`, ['i:' + sha(ip).slice(0, 24)]);
+  if (!s.live) return 'ended'; if (!s.begun) return 'early';
+  const cur = await studentOf(req); if (cur && cur.id === s.id) return null;
+  if (cur) await q(`DELETE FROM student_devices WHERE id=$1`, [cur.device]);
+  const t = crypto.randomBytes(32).toString('base64url');
+  await q(`INSERT INTO student_devices(student_id, token) VALUES($1,$2)`, [s.id, sha(t)]);
+  await q(`DELETE FROM student_devices WHERE student_id=$1 AND id NOT IN (SELECT id FROM student_devices WHERE student_id=$1 ORDER BY last_at DESC, id DESC LIMIT ${SMAX})`, [s.id]); // 가장 오래 안 쓴 기기부터 로그아웃
+  await q(`UPDATE students SET logins=logins+1 WHERE id=$1`, [s.id]);
+  classCookie(res, t); return null;
+}
+
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
-module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, pushAll, VAPID_PUBLIC };
+module.exports = { isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, studentOf, studentLogin, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
