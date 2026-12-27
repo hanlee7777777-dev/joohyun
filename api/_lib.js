@@ -137,12 +137,12 @@ async function webpush() {
 async function pushAll(q, payload, onlyEndpoint) {
   const wp = await webpush();
   const subs = onlyEndpoint ? await q(`SELECT * FROM push_subs WHERE endpoint=$1`, [onlyEndpoint]) : await q(`SELECT * FROM push_subs`);
-  let sent = 0;
+  let sent = 0, err = '';
   for (const s of subs) {
     try { await wp.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 60 * 60 * 6, urgency: 'high' }); sent++; }
-    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await q(`DELETE FROM push_subs WHERE id=$1`, [s.id]); }
+    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) { await q(`DELETE FROM push_subs WHERE id=$1`, [s.id]); err = '만료된 기기'; } else err = ((e && e.statusCode ? e.statusCode + ' ' : '') + String((e && (e.body || e.message)) || e)).slice(0, 200); }
   }
-  return { sent, total: subs.length };
+  return { sent, total: subs.length, err: err || undefined };
 }
 
 // ---------- 온라인 강의 수강생 로그인 ----------
@@ -233,7 +233,9 @@ async function applyNew(req, b) {
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, cut(b.lang, 6) || 'ko', TERMS]);
-  try { await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) {}
+  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
+  // 마지막 신청 알림이 갔는지 남겨 둠 (관리자 설정 화면에 보임)
+  try { await q(`INSERT INTO settings(key, value) VALUES('push_apply', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify({ ...last, at: new Date().toISOString() })]); } catch (e) {}
   return null;
 }
 

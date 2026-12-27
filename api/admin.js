@@ -277,8 +277,9 @@ const A = {
   },
   async 'push.unsubscribe'(q, b) { await q(`DELETE FROM push_subs WHERE endpoint=$1`, [String(b.endpoint || '')]); return { ok: true }; },
   async 'push.list'(q) { return q(`SELECT id, label, created_at, endpoint FROM push_subs ORDER BY id`); },
+  async 'push.last'(q) { const r = (await q(`SELECT value FROM settings WHERE key='push_apply'`))[0]; return r ? JSON.parse(r.value) : null; },
   async 'push.delete'(q, b) { await q(`DELETE FROM push_subs WHERE id=$1`, [int(b.id)]); return { ok: true }; },
-  async 'push.test'(q, b) { return L.pushAll(q, { title: '제이주현 관리자', body: '알림이 잘 도착했어요. 예약 12시간 전과 1시간 전에 이렇게 알려드려요 💗', url: '/admin' }, b.endpoint || null); },
+  async 'push.test'(q, b) { return L.pushAll(q, { title: '제이주현 관리자', body: '알림이 잘 도착했어요. 예약 시간 전과 온라인 수강 신청이 들어올 때 이렇게 알려드려요 💗', url: '/admin' }, b.endpoint || null); },
 
   // ---------- 매출 ----------
   async 'visits.stats'(q, b) {
