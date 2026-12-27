@@ -1,5 +1,16 @@
 [
  {
+  "slug": "tangle-free-hair-extension-care",
+  "file": "tangle-free-hair-extension-care-silent.mp4",
+  "page": "care",
+  "title": "붙임머리 엉킴 없이 관리하는 영상 | 제이주현",
+  "desc": "엉킴 없이 오래 유지하는 붙임머리 관리 방법 8가지와 깨끗한 매듭 영상.",
+  "i18n": {
+   "file": "care",
+   "key": "cr_tf_desc"
+  }
+ },
+ {
   "slug": "grow-out-hair-extensions",
   "file": "grow-out-hair-extensions-silent.mp4",
   "page": "gallery",
