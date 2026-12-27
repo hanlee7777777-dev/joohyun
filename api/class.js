@@ -20,10 +20,10 @@ module.exports = async (req, res) => {
     if (!s.agreed) return res.status(403).json({ error: 'terms' });
     const q = await L.db(); await q(`UPDATE student_devices SET last_at=now() WHERE id=$1`, [s.device]);
     if (b.action === 'watch') { // 시청 기록: seen = 10초 칸마다 봤으면 1
-      const t = String(b.t || '').trim().slice(0, 80), p = Number(b.p), d = Number(b.d), seen = String(b.b || '');
+      const t = String(b.t || '').trim().slice(0, 170), p = Number(b.p), d = Number(b.d), seen = String(b.b || '');
       if (!t || !(d > 0 && d < 36000) || !(p >= 0 && p <= d + 1) || !/^[01]+$/.test(seen) || seen.length !== Math.ceil(d / 10)) return res.status(400).json({ error: 'err' });
       const o = (await q(`SELECT seen FROM student_watch WHERE student_id=$1 AND title=$2`, [s.id, t]))[0];
-      if (!o && (await q(`SELECT count(*)::int AS n FROM student_watch WHERE student_id=$1`, [s.id]))[0].n >= 100) return res.status(400).json({ error: 'err' });
+      if (!o && (await q(`SELECT count(*)::int AS n FROM student_watch WHERE student_id=$1`, [s.id]))[0].n >= 400) return res.status(400).json({ error: 'err' });
       const m = o && o.seen.length === seen.length ? [...seen].map((x, i) => (x === '1' || o.seen[i] === '1' ? '1' : '0')).join('') : seen;
       await q(`INSERT INTO student_watch(student_id, title, pos, dur, seen) VALUES($1,$2,$3,$4,$5) ON CONFLICT (student_id, title) DO UPDATE SET pos=EXCLUDED.pos, dur=EXCLUDED.dur, seen=EXCLUDED.seen, at=now()`, [s.id, t, p, d, m]);
       return res.json({ ok: true });
@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
     const w = {}; for (const r of await q(`SELECT title, pos, dur, seen, extract(epoch FROM at)*1000 AS at FROM student_watch WHERE student_id=$1`, [s.id])) w[r.title] = { t: r.pos, d: r.dur, b: r.seen, a: Number(r.at) };
     const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
     const own = L.ownedOf(s); // 안 산 강의와 기간이 끝난 강의는 영상 정보를 보내지 않음
-    const c = v.course && { title: v.course.title, lessons: v.course.lessons.map((l, i) => { const id = L.lessonId(l, i); return !own || (own[id] || {}).on ? { ...l, id } : { ...l, id, clip: '', pre: '', more: l.more || '' }; }) };
+    const c = v.course && { title: v.course.title, lessons: v.course.lessons.map((l, i) => { const id = L.lessonId(l, i); return !own || (own[id] || {}).on ? { ...l, id } : { ...l, id, clip: '', pre: '', more: l.more || '', parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) }; }) };
     return res.json({ id: s.id, name: s.name, tail: L.phoneKey(s.phone).slice(-4), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w, own });
   } catch (e) { return res.status(500).json({ error: 'err' }); }
 };
