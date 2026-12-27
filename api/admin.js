@@ -390,9 +390,9 @@ const A = {
   },
   async 'course.save'(q, b) {
     const c = b.course || {}, disc = int(c.disc) || 0, days = int(c.days);
-    if (disc < 0 || disc > 90) throw new Error('할인율은 0~90 사이로 넣어 주세요');
+    if (disc < 0 || disc > 90 || (Array.isArray(c.lessons) ? c.lessons : []).some(l => (int(l.disc) || 0) < 0 || (int(l.disc) || 0) > 90)) throw new Error('할인율은 0~90 사이로 넣어 주세요');
     if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요');
-    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map((l, i) => ({ id: /^[a-z0-9]{1,14}$/.test(String(l.id || '')) ? String(l.id) : 'd' + (i + 1), price: int(l.price), title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '' }));
+    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map((l, i) => ({ id: /^[a-z0-9]{1,14}$/.test(String(l.id || '')) ? String(l.id) : 'd' + (i + 1), price: int(l.price), disc: int(l.disc) || 0, title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '' }));
     if (lessons.some(l => l.price !== null && (l.price < 0 || l.price > 100000000))) throw new Error('강의 가격을 확인해 주세요');
     if (new Set(lessons.map(l => l.id)).size !== lessons.length) throw new Error('강의를 다시 불러온 뒤 저장해 주세요');
     if (lessons.some(l => !l.title)) throw new Error('강의 제목을 입력해 주세요');

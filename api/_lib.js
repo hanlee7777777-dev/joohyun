@@ -197,8 +197,12 @@ async function studentLogin(req, res, phone, code) {
 // 수강 신청 (로그인 없이): 약관에 동의하고 강의를 골라 신청하면 관리자 신청 목록에 쌓이고 알림이 감
 async function classInfo(q) {
   const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
-  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, clip: '' })) } : null };
+  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, clip: '' })) } : null };
 }
+// 할인 계산 (100원 단위). js/jh-class.js lecOff와 같은 식이어야 함
+const offOf = (p, d) => d > 0 ? Math.round(p * (100 - d) / 10000) * 100 : p;
+// 묶음에서 원래 가격보다 실제로 내린 비율 (강의별 할인 + 묶음 할인). 가격이 빈 강의가 있으면 묶음 할인율 그대로
+const packOff = c => { const L = c.lessons || [], d = Number(c.disc) || 0; if (!d) return 0; if (!L.length || L.some(l => l.price === null || l.price === undefined)) return d; const s = L.reduce((a, l) => a + l.price, 0), n = offOf(L.reduce((a, l) => a + offOf(l.price, Number(l.disc) || 0), 0), d); return s ? Math.round((s - n) * 100 / s) : d; };
 async function applyNew(req, b) {
   await ensureTables(); const q = await module.exports.db();
   const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20), pk = phoneKey(phone);
@@ -208,8 +212,8 @@ async function applyNew(req, b) {
   if (!(await tryCount(q, 'a:' + sha(ip).slice(0, 24), 10))) return 'many';
   const { course } = await classInfo(q), all = course ? course.lessons : [1, 2, 3, 4, 5].map(n => ({ id: 'd' + n, title: n + '편', price: null }));
   const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
-  const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + l.price, 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
-  const amount = sum === null ? null : pack ? Math.round(sum * (100 - disc) / 10000) * 100 : sum;
+  const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
+  const amount = sum === null ? null : pack ? offOf(sum, disc) : sum;
   // 같은 번호로 다시 신청하면 새 신청으로 바꿈
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
@@ -226,4 +230,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
