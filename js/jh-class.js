@@ -630,9 +630,12 @@ var LECD={
 ]
 };
 /* 저장된 강의가 없으면 예시 강의를 씀. 설명 칸이 생기기 전에 저장한 강의에는 기본 설명과 테스트 영상을 채움 */
-function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser==='none'?'':(c.teaser||'s6'); /* 맛보기를 안 골랐으면 테스트 영상 */ if(c.disc===undefined||c.disc===null) c.disc=0; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
-/* 전체 묶음 가격: 강의 가격을 모두 더하고 할인 (100원 단위). 가격이 안 정해진 강의가 있으면 null */
-function lecPack(c){ var s=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; }); return {sum:s,price:Math.round(s*(100-c.disc)/10000)*100}; }
+function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser==='none'?'':(c.teaser||'s6'); /* 맛보기를 안 골랐으면 테스트 영상 */ if(c.disc===undefined||c.disc===null) c.disc=0; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; l.disc=+l.disc||0; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } delete l.pre; }); return c; }
+/* 할인 계산 (100원 단위). 서버(api/_lib.js offOf)와 같은 식이어야 함 */
+function lecOff(p,d){ return d>0?Math.round(p*(100-d)/10000)*100:p; }
+function lecPrice(l){ return l.price==null?null:lecOff(+l.price,+l.disc||0); }
+/* 전체 묶음 가격: 강의별 할인 가격을 모두 더하고 묶음 할인을 한 번 더. off = 원래 가격에서 실제로 내린 비율. 가격이 안 정해진 강의가 있으면 null */
+function lecPack(c){ var s=0,n=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; n+=lecPrice(l); }); n=lecOff(n,+c.disc||0); return {sum:s,price:n,off:s?Math.round((s-n)*100/s):0}; }
 function lecWon(n,g){ return n==null?LECU[g].tbd:(g==='ko'?Number(n).toLocaleString('ko-KR')+'원':'₩'+Number(n).toLocaleString('en-US')); }
 /* 문의 버튼 (홈페이지와 같은 디자인): 한국어는 카카오 먼저, 외국어는 DM 먼저 */
 function lecAskHtml(lang,title){
