@@ -59,6 +59,20 @@ async function db() {
 }
 
 let _ready = false;
+// 2026-12-27: 이미 저장된 강의 목록을 6편 구성으로 한 번만 바꿈 (목차는 js/jh-class.js LECP 기본값)
+// 커트 + 드라이 → '커트 & 드라이'(가격 · 할인은 커트 것 유지), 리터치 다음에 '포인트 붙임머리', '고객 상담과 디자인'
+const SIX = [["커트 & 드라이", "티 나지 않게 이어지도록 자르고, 붙인 부분이 상하지 않게 말리는 법을 배워요.", "길이와 층 맞추기\n경계선 없애기\n붙인 부분 말리는 순서\n자연스러운 웨이브 만들기"], ["포인트 붙임머리", "컬러 피스로 탈색 없이 포인트를 주는 법을 배워요.", "어울리는 색상 고르기\n붙일 위치 정하기\n본머리와 자연스럽게 섞기"], ["고객 상담과 디자인", "원하는 스타일을 정확히 알아내고 얼굴형에 맞게 디자인하는 법을 배워요.", "얼굴형과 모발에 맞는 디자인 제안하기\n길이, 양, 색상 정하기\n다시 찾아오게 하는 고객 관리"]];
+async function sixLessons(q) {
+  if (!(await q(`INSERT INTO settings(key, value) VALUES('course_six', '1') ON CONFLICT (key) DO NOTHING RETURNING key`)).length) return;
+  const r = (await q(`SELECT value FROM settings WHERE key='course'`))[0]; if (!r) return;
+  const c = JSON.parse(r.value), A = c.lessons, at = t => A.findIndex(l => l.title === t), mk = (k, id) => ({ id, price: null, disc: 0, title: SIX[k][0], min: 60, note: SIX[k][1], clip: '', more: SIX[k][2] });
+  A.forEach((l, i) => { l.id = lessonId(l, i); });
+  const x = at('커트 · 경계선 없애기'), y = at('드라이 & 스타일링');
+  if (x >= 0 && y >= 0 && at(SIX[0][0]) < 0) { A[x] = { ...mk(0, A[x].id), price: A[x].price === undefined ? null : A[x].price, disc: A[x].disc || 0 }; A.splice(y, 1); }
+  if (at(SIX[1][0]) < 0) { const z = at('리터치'); A.splice(z < 0 ? A.length : z + 1, 0, mk(1, 'pt1')); }
+  if (at(SIX[2][0]) < 0) A.push(mk(2, 'cs1'));
+  await q(`UPDATE settings SET value=$1, updated_at=now() WHERE key='course'`, [JSON.stringify(c)]);
+}
 async function ensureTables() {
   if (_ready) return;
   const q = await module.exports.db();
@@ -106,6 +120,7 @@ async function ensureTables() {
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ`);
   await q(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS grade_manual TEXT`);
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded1_at TIMESTAMPTZ`);
+  await sixLessons(q);
   _ready = true;
 }
 
@@ -197,7 +212,7 @@ async function studentLogin(req, res, phone, code) {
 // 수강 신청 (로그인 없이): 약관에 동의하고 강의를 골라 신청하면 관리자 신청 목록에 쌓이고 알림이 감
 async function classInfo(q) {
   const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
-  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, clip: '', parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
+  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, clip: '', pv: l.pv || (l.clip && l.clip !== 's6' ? 1 : undefined), parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
 }
 // 할인 계산 (100원 단위). js/jh-class.js lecOff와 같은 식이어야 함
 const offOf = (p, d) => d > 0 ? Math.round(p * (100 - d) / 10000) * 100 : p;
@@ -210,7 +225,7 @@ async function applyNew(req, b) {
   if (!name || pk.length < 8) return 'chk'; if (b.ver !== TERMS) return 'err';
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60);
   if (!(await tryCount(q, 'a:' + sha(ip).slice(0, 24), 10))) return 'many';
-  const { course } = await classInfo(q), all = course ? course.lessons : [1, 2, 3, 4, 5].map(n => ({ id: 'd' + n, title: n + '편', price: null }));
+  const { course } = await classInfo(q), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: null }));
   const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
   const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
   const amount = sum === null ? null : pack ? offOf(sum, disc) : sum;

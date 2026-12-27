@@ -393,7 +393,7 @@ const A = {
     if (disc < 0 || disc > 90 || (Array.isArray(c.lessons) ? c.lessons : []).some(l => (int(l.disc) || 0) < 0 || (int(l.disc) || 0) > 90)) throw new Error('할인율은 0~90 사이로 넣어 주세요');
     if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요');
     const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map((l, i) => ({ id: /^[a-z0-9]{1,14}$/.test(String(l.id || '')) ? String(l.id) : 'd' + (i + 1), price: int(l.price), disc: int(l.disc) || 0, title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '',
-      parts: (Array.isArray(l.parts) ? l.parts : []).slice(0, 30).map(p => ({ t: str(p.t, 80) || '', m: Math.min(Math.max(int(p.m) || 0, 0), 600), c: /^s?\d{1,9}$/.test(String(p.c || '')) ? String(p.c) : '' })).filter(p => p.t) }));
+      pv: 1, parts: (Array.isArray(l.parts) ? l.parts : []).slice(0, 30).map(p => ({ t: str(p.t, 80) || '', m: Math.min(Math.max(int(p.m) || 0, 0), 600), c: /^s?\d{1,9}$/.test(String(p.c || '')) ? String(p.c) : '' })).filter(p => p.t) }));
     for (const l of lessons) if (l.parts.length) l.min = l.parts.reduce((a, p) => a + p.m, 0);
     if (lessons.some(l => new Set(l.parts.map(p => p.t)).size !== l.parts.length)) throw new Error('한 강의 안에 제목이 같은 영상이 있어요');
     if (lessons.some(l => l.price !== null && (l.price < 0 || l.price > 100000000))) throw new Error('강의 가격을 확인해 주세요');
