@@ -1295,26 +1295,47 @@ var VAPID_PUBLIC='BH5bSGy-LesmPwgK9e6Y8wpwUcZmNDBD1LB8Yji7r3mTUIV3wSz2IHPVabwl7D
 function b64u(s){ var p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i); return a; }
 function devLabel(){ var u=navigator.userAgent; var m=/iPhone|iPad/.test(u)?'아이폰':/Android/.test(u)?'안드로이드':/Mac/.test(u)?'맥':/Windows/.test(u)?'윈도우 PC':'기기'; var br=/SamsungBrowser/.test(u)?'삼성 인터넷':/CriOS|Chrome/.test(u)?'크롬':/Safari/.test(u)?'사파리':''; return m+(br?' · '+br:''); }
 function swReg(){ return navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}); }
+/* 알림 확인: 서버가 보냄 → 휴대폰이 받음 → 화면에 띄움을 따로 보여 줌 */
+function pushSay(L){ var e=$('#pRes'); if(e) e.innerHTML='<div style="border:1.5px solid var(--pk2);border-radius:14px;padding:12px 14px;background:#fff8fb;line-height:1.65;font-size:14.5px">'+L.map(function(x){ return '<div>'+x+'</div>'; }).join('')+'</div>'; }
+function pushCheck(sub){ var tm=null;
+  function got(r){ var t=new Date(r.at); return pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds()); }
+  function lastGot(){ return 'caches' in window?caches.open('jh-push').then(function(c){ return c.match('/admin-last-push'); }).then(function(r){ return r?r.json():null; }).catch(function(){ return null; }):Promise.resolve(null); }
+  function dn(p){ return p.catch(function(e){ pushSay(['❌ 오류: '+esc(e.message||e)]); }); }
+  if($('#pTest')) $('#pTest').onclick=function(){ var b=this, t0=Date.now(), n=0; b.disabled=true; clearInterval(tm); pushSay(['⏳ 보내는 중…']);
+    dn(swReg().then(function(reg){ return reg.update().catch(function(){}); }).then(function(){ return api('push.test',{endpoint:sub.endpoint}); }).then(function(r){
+      if(!r.sent){ pushSay(['❌ 1. 서버가 보내지 못했어요'+(r.err?' ('+esc(r.err)+')':''),'→ <b>「알림 새로 등록」</b>을 누르고 다시 해 보세요']); return; }
+      pushSay(['✅ 1. 서버가 보냈어요','⏳ 2. 휴대폰이 받기를 기다리는 중… (30초까지)']);
+      tm=setInterval(function(){ n++; lastGot().then(function(g){
+        if(g&&g.at>=t0-2000){ clearInterval(tm); pushSay(['✅ 1. 서버가 보냈어요','✅ 2. 휴대폰이 받았어요 ('+got(g)+')',g.err?'❌ 3. 화면에 띄우지 못했어요 ('+esc(g.err)+')':'✅ 3. 화면에 띄웠어요','→ 그래도 안 보이면 휴대폰의 방해 금지 · 수면 모드 · 앱 알림 설정에서 막고 있는 거예요']); }
+        else if(n>=30){ clearInterval(tm); pushSay(['✅ 1. 서버가 보냈어요','❌ 2. 30초 동안 휴대폰이 받지 못했어요','→ <b>「알림 새로 등록」</b>을 누르고 다시 해 보세요']); } }); },1000); })).then(function(){ b.disabled=false; }); };
+  if($('#pLoc')) $('#pLoc').onclick=function(){ clearInterval(tm); dn(swReg().then(function(reg){ return reg.showNotification('제이주현 관리자',{body:'서버 없이 휴대폰에서 바로 띄운 알림이에요',icon:'/apple-touch-icon.png',tag:'jh-local-'+Date.now(),data:{url:'/admin'}}); }).then(function(){ pushSay(['✅ 휴대폰에 바로 띄웠어요. 화면 맨 위를 내려서 보세요','→ 안 보이면 휴대폰의 방해 금지 · 수면 모드 · 앱 알림 설정에서 막고 있는 거예요']); })); };
+  if($('#pNew')) $('#pNew').onclick=function(){ var b=this, old=sub.endpoint; b.disabled=true; clearInterval(tm); pushSay(['⏳ 새로 등록하는 중…']);
+    dn(sub.unsubscribe().then(function(){ return api('push.unsubscribe',{endpoint:old}); }).then(function(){ return navigator.serviceWorker.getRegistrations(); }).then(function(a){ return Promise.all(a.filter(function(r){ return /\/admin$/.test(r.scope); }).map(function(r){ return r.unregister(); })); }).then(swReg).then(swLive)
+      .then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}); }).then(function(s){ return api('push.subscribe',{sub:s.toJSON(),label:devLabel()}).then(function(){ return s; }); })
+      .then(function(s){ var same=s.endpoint===old; return renderPush().then(function(){ pushSay([same?'✅ 다시 등록했어요':'✅ 새 주소로 등록했어요','→ 이제 <b>「테스트 알림」</b>을 눌러 보세요']); }); })).then(function(){ b.disabled=false; }); };
+}
+/* 새로 등록한 알림 프로그램이 켜질 때까지 기다림 */
+function swLive(reg){ return new Promise(function(ok){ if(reg.active){ ok(reg); return; } var w=reg.installing||reg.waiting, d=setTimeout(function(){ ok(reg); },8000); if(w) w.addEventListener('statechange',function(){ if(w.state==='activated'){ clearTimeout(d); ok(reg); } }); }); }
 function renderPush(){
   var box=$('#pushBox'); if(!box) return;
   var ok=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
   if(!ok){ var ios=/iPhone|iPad/.test(navigator.userAgent); box.innerHTML=ios?'아이폰은 사파리에서 <b>공유 → 홈 화면에 추가</b>한 뒤, 홈 화면 아이콘으로 열어야 알림을 켤 수 있어요.':'이 브라우저는 알림을 지원하지 않아요. 크롬이나 삼성 인터넷으로 열어 주세요.'; return; }
-  swReg().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
+  return swReg().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
     var on=!!sub&&Notification.permission==='granted';
     box.className='';
     box.innerHTML='<p class="muted" style="margin:0 0 10px">예약 시간 <b>12시간 전</b>과 <b>1시간 전</b>에, 그리고 <b>온라인 수강 신청</b>이 들어오면 바로 이 휴대폰으로 알림이 와요. 알림을 켠 기기에서만 받고, 손님이나 다른 사람에게는 가지 않아요.</p>'+
       '<div class="row" style="gap:8px"><span class="chip '+(on?'st-완료':'st-취소')+'" style="text-decoration:none">'+(on?'이 기기 알림 켜짐':'이 기기 알림 꺼짐')+'</span></div>'+
       '<div class="row" style="gap:8px;margin-top:10px">'+(on?'<button class="btn sm gray grow" id="pOff">이 기기 알림 끄기</button><button class="btn sm line grow" id="pTest">테스트 알림</button>':'<button class="btn grow" id="pOn">이 기기에서 알림 받기</button>')+'</div>'+
       (Notification.permission==='denied'?'<p class="muted" style="color:#c62828;margin:10px 0 0">알림이 차단돼 있어요. 휴대폰 설정 → 앱 → 브라우저 → 알림에서 joo92.com 알림을 허용해 주세요.</p>':'')+
-      '<div id="pLast"></div><div id="pDevs" style="margin-top:12px"></div>';
+      (on?'<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm line grow" id="pLoc">휴대폰에 바로 띄우기</button><button class="btn sm line grow" id="pNew">알림 새로 등록</button></div><div id="pRes" role="status" style="margin-top:10px"></div>':'')+'<div id="pLast"></div><div id="pDevs" style="margin-top:12px"></div>';
     api('push.last').then(function(r){ var e=$('#pLast'); if(!r||!e) return; var bad=!r.sent; e.innerHTML='<p class="muted" style="margin:12px 0 0;line-height:1.55'+(bad?';color:#c62828':'')+'">최근 수강 신청 알림: '+stuWhen(r.at)+'<br>'+(r.sent?'기기 '+r.sent+'대로 보냈어요':r.err&&r.err!=='만료된 기기'?'보내지 못했어요 ('+esc(r.err)+')':'알림을 받는 기기가 없어서 보내지 못했어요. 위에서 알림을 켜 주세요')+'</p>'; }).catch(function(){});
     if($('#pOn')) $('#pOn').onclick=function(){ var btn=this; btn.disabled=true;
       Notification.requestPermission().then(function(p){ if(p!=='granted') throw new Error('알림 권한을 허용해 주세요');
-        return swReg().then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}); }); })
+        return swReg().then(swLive).then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}); }); })
       .then(function(s){ return api('push.subscribe',{sub:s.toJSON(),label:devLabel()}); })
       .then(function(){ toast('이 기기에서 알림을 받아요'); renderPush(); }).catch(function(e){ btn.disabled=false; fail(e); }); };
     if($('#pOff')) $('#pOff').onclick=function(){ sub.unsubscribe().then(function(){ return api('push.unsubscribe',{endpoint:sub.endpoint}); }).then(function(){ toast('알림을 껐어요'); renderPush(); }).catch(fail); };
-    if($('#pTest')) $('#pTest').onclick=function(){ api('push.test',{endpoint:sub.endpoint}).then(function(r){ toast(r.sent?'테스트 알림을 보냈어요':'보내지 못했어요. 알림을 껐다가 다시 켜 주세요'+(r.err?' ('+r.err+')':'')); }).catch(fail); };
+    pushCheck(sub);
     api('push.list').then(function(rows){ var el=$('#pDevs'); if(!el) return; el.innerHTML=rows.length?'<div class="muted" style="margin-bottom:4px">알림 받는 기기 '+rows.length+'대</div>'+rows.map(function(d){ var me=sub&&d.endpoint===sub.endpoint; return '<div class="log"><div>'+esc(d.label||'기기')+(me?' <b style="color:var(--pk)">(이 기기)</b>':'')+'<div class="muted">'+dateOf(d.created_at)+' 등록</div></div><button class="btn sm gray" data-del="'+d.id+'">삭제</button></div>'; }).join(''):'';
       el.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ if(!confirm('이 기기의 알림을 해제할까요?'))return; api('push.delete',{id:b.dataset.del}).then(renderPush).catch(fail); }; }); }).catch(function(){});
   }).catch(function(e){ box.textContent='알림 준비 중 오류: '+e.message; });
