@@ -165,6 +165,7 @@ textarea.i{min-height:80px;resize:vertical}
 .lcF{display:block;width:100%;height:calc(100vh - 330px);min-height:480px;border:1.5px solid var(--pk2);border-radius:18px;background:#ffeaf3}
 .lcode{text-align:center;font-size:36px;font-weight:800;color:var(--pk);letter-spacing:3px;margin:2px 0 6px}
 .lcW{position:absolute;z-index:3;color:rgba(255,255,255,.45);text-shadow:0 0 3px rgba(0,0,0,.45);font-size:14px;font-weight:600;white-space:nowrap;transform:rotate(-16deg);pointer-events:none}
+.dcR{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(0,0,0,.07)}.dcR span{flex:1;min-width:0}.dcR b{display:block;font-size:15px;word-break:keep-all}.dcR small{display:block;color:#8a7a86;font-size:12.5px;margin-top:2px}.dcR .i{width:62px;flex:none;text-align:center;margin:0}.dcR i{font-style:normal;font-weight:700}.dcP b{color:#c2185b}
 </style>
 </head>
 <body>
@@ -971,14 +972,19 @@ function wonIn(e){ e.oninput=function(){ var p=wonOf(e); e.value=p===null?'':p.t
 function lecSet(bx){ var c=S.course, pk=lecPack(c);
   bx.innerHTML=(S.courseNew?'<div class="card muted">아래 내용은 예시예요. 고쳐서 저장하면 신청 페이지와 수강생 화면에 바로 반영돼요.</div>':'')+
     '<div class="card"><div class="sec-h"><h3>수강 페이지 신청 버튼</h3></div><div class="seg" id="lCls"><button type="button" data-c="1" class="'+(S.cls?'on':'')+'">켜기</button><button type="button" data-c="0" class="'+(S.cls?'':'on')+'">끄기</button></div><p class="muted" style="margin:8px 0 0">켜면 홈페이지 수강 페이지 위쪽에 온라인 수강 신청 버튼이 나와요.</p></div>'+
-    '<div class="card"><label class="f"><span>강의 이름</span><input class="i" id="lT" maxlength="80"></label><label class="f"><span>소개 글</span><textarea class="i" id="lI" maxlength="1000"></textarea></label><div class="two"><label class="f"><span>전체 묶음 할인율 (%)</span><input class="i" id="lP" inputmode="numeric" maxlength="2"></label><label class="f"><span>수강 기간 (일)</span><input class="i" id="lD" inputmode="numeric"></label></div><label class="f"><span>맨 위 맛보기 영상 (없으면 사진이 나와요)</span><select class="i" id="lV"><option value="">없음 (사진)</option></select></label><button class="btn" id="lS" style="width:100%">저장</button></div>'+
-    '<div class="card"><div class="sec-h"><h3>강의 '+c.lessons.length+'편 · '+lecTot(c)+'분</h3><button class="btn sm line" id="lA">＋ 강의</button></div>'+c.lessons.map(function(l,i){ return lecRow(l,i,(l.price==null?'가격 미정':won(l.price))+' ›'); }).join('')+'<p class="muted" style="margin:10px 0 0">강의를 누르면 가격과 내용을 고칠 수 있어요.</p><p style="margin:10px 0 0;font-weight:700">전체 묶음: '+(pk?won(pk.sum)+' → '+won(pk.price)+' ('+c.disc+'% 할인)':'강의 가격을 모두 넣으면 자동으로 계산돼요')+'</p></div>';
+    '<div class="card"><label class="f"><span>강의 이름</span><input class="i" id="lT" maxlength="80"></label><label class="f"><span>소개 글</span><textarea class="i" id="lI" maxlength="1000"></textarea></label><label class="f"><span>수강 기간 (일)</span><input class="i" id="lD" inputmode="numeric"></label><label class="f"><span>맨 위 맛보기 영상 (없으면 사진이 나와요)</span><select class="i" id="lV"><option value="">없음 (사진)</option></select></label><button class="btn" id="lS" style="width:100%">저장</button></div>'+
+    '<div class="card"><div class="sec-h"><h3>강의 '+c.lessons.length+'편 · '+lecTot(c)+'분</h3><button class="btn sm line" id="lA">＋ 강의</button></div>'+c.lessons.map(function(l,i){ return lecRow(l,i,(l.price==null?'가격 미정':(l.disc?'<s style="opacity:.55;font-weight:400">'+won(l.price)+'</s> ':'')+won(lecPrice(l)))+' ›'); }).join('')+'<p class="muted" style="margin:10px 0 0">강의를 누르면 가격과 내용을 고칠 수 있어요.</p></div>'+
+    '<div class="card" id="dcB"><div class="sec-h"><h3>할인율</h3></div><p class="muted" style="margin:-4px 0 6px">할인이 없으면 0으로 두세요. 묶음은 강의별 할인을 뺀 금액에서 한 번 더 할인돼요.</p>'+c.lessons.map(function(l,i){ return '<label class="dcR"><span><b>'+(i+1)+'. '+esc(l.title)+'</b><small data-w="'+i+'"></small></span><input class="i" inputmode="numeric" maxlength="2" data-d="'+i+'" value="'+(l.disc||0)+'" aria-label="'+esc(l.title)+' 할인율"><i>%</i></label>'; }).join('')+'<label class="dcR dcP"><span><b>전체 묶음</b><small data-w="p"></small></span><input class="i" id="lP" inputmode="numeric" maxlength="2" aria-label="전체 묶음 할인율"><i>%</i></label><button class="btn" id="lS2" style="width:100%;margin-top:12px">할인율 저장</button></div>';
   bx.querySelectorAll('#lCls button').forEach(function(b){ b.onclick=function(){ var on=b.dataset.c==='1'; if(on===S.cls) return; var no=c.lessons.filter(function(l){ return l.price==null; }).length, nv=c.lessons.filter(function(l){ return !l.clip; }).length;
     if(on&&(no||nv)&&!confirm((no?'가격이 없는 강의가 '+no+'편 있어요. ':'')+(nv?'영상이 없는 강의가 '+nv+'편 있어요. ':'')+'그래도 켤까요?')) return;
     api('site.set',{cls:on}).then(function(r){ if(r.cls!==on) throw new Error('저장하지 못했어요'); toast(on?'신청 버튼을 켰어요':'신청 버튼을 껐어요'); renderLec(); }).catch(fail); }; });
   $('#lT').value=c.title; $('#lI').value=c.intro; $('#lP').value=c.disc; $('#lD').value=c.days; var tz=c.teaser||'', lv=$('#lV'); lv.onchange=function(){ tz=lv.value; }; lecClips().then(function(L){ L.forEach(function(x){ var o=document.createElement('option'); o.value=x.id; o.textContent=x.title||'제목 없음'; lv.appendChild(o); }); lv.value=tz; if(lv.selectedIndex<0) lv.value=''; });
-  function form(){ return {title:$('#lT').value.trim(),intro:$('#lI').value.trim(),disc:+$('#lP').value.replace(/[^0-9]/g,'')||0,days:+$('#lD').value.replace(/[^0-9]/g,''),teaser:tz,lessons:c.lessons.slice()}; }
-  $('#lS').onclick=function(){ var b=this; b.disabled=true; lecSave(form(),renderLec,function(){ b.disabled=false; }); };
+  function dv(e){ return +e.value.replace(/[^0-9]/g,'')||0; }
+  function dLs(){ return c.lessons.map(function(l,i){ return Object.assign({},l,{disc:dv(bx.querySelector('[data-d="'+i+'"]'))}); }); }
+  function dShow(){ var L=dLs(), k=lecPack({lessons:L,disc:dv($('#lP'))}), w=function(a,b){ return a===b?won(a):won(a)+' → '+won(b); }; L.forEach(function(l,i){ bx.querySelector('[data-w="'+i+'"]').textContent=l.price==null?'가격 미정':w(+l.price,lecPrice(l)); }); bx.querySelector('[data-w="p"]').textContent=k?w(k.sum,k.price)+(k.off?' (모두 '+k.off+'% 할인)':''):'강의 가격을 모두 넣으면 계산돼요'; }
+  bx.querySelectorAll('#dcB input').forEach(function(e){ e.oninput=function(){ e.value=e.value.replace(/[^0-9]/g,''); dShow(); }; e.onfocus=function(){ e.select(); }; }); dShow();
+  function form(){ return {title:$('#lT').value.trim(),intro:$('#lI').value.trim(),disc:dv($('#lP')),days:+$('#lD').value.replace(/[^0-9]/g,''),teaser:tz,lessons:dLs()}; }
+  $('#lS').onclick=$('#lS2').onclick=function(){ var b=this; b.disabled=true; lecSave(form(),renderLec,function(){ b.disabled=false; }); };
   $('#lA').onclick=function(){ lecSheet(form(),-1); };
   bx.querySelectorAll('.lcL').forEach(function(b){ b.onclick=function(){ lecSheet(form(),+b.dataset.i); }; });
 }
@@ -989,7 +995,7 @@ function lecSheet(c,i){ var l=i<0?{id:'n'+Date.now().toString(36),price:null,tit
   sel.onchange=function(){ clip=sel.value; };
   lecClips().then(function(L){ L.forEach(function(x){ var o=document.createElement('option'); o.value=x.id; o.textContent=x.title||'제목 없음'; sel.appendChild(o); }); sel.value=clip; if(sel.selectedIndex<0) sel.value=''; });
   function done(){ bg.close(); renderLec(); }
-  function val(){ return {id:l.id,price:wonOf($('#sR',bg)),title:$('#sT',bg).value.trim(),min:+$('#sM',bg).value.replace(/[^0-9]/g,'')||0,note:$('#sN',bg).value.trim(),clip:clip,more:$('#sQ',bg).value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n')}; }
+  function val(){ return {id:l.id,disc:l.disc||0,price:wonOf($('#sR',bg)),title:$('#sT',bg).value.trim(),min:+$('#sM',bg).value.replace(/[^0-9]/g,'')||0,note:$('#sN',bg).value.trim(),clip:clip,more:$('#sQ',bg).value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n')}; }
   $('#sX',bg).onclick=bg.close;
   $('#sS',bg).onclick=function(){ var b=this,n=val(); if(!n.title){ toast('강의 제목을 입력해 주세요'); return; } b.disabled=true; if(i<0) c.lessons.push(n); else c.lessons[i]=n; lecSave(c,done,function(){ b.disabled=false; if(i<0) c.lessons.pop(); }); };
   if(i<0) return;
@@ -1030,11 +1036,11 @@ function stuSheet(s,a){
   function show(){ $('#uA',bg).querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',+b.dataset.m===mode); }); K.classList.toggle('hide',!mode); $('b',K).textContent='전체 묶음 '+pack.length+'편'; R.forEach(function(r,i){ r.classList.toggle('hide',inP(i)); }); sumUp(); }
   var k0=had.length?own[had[0]]:null; put(K,k0?{s:k0.s,d:k0.d,p:had.some(function(x){ return own[x].p==null; })?null:had.reduce(function(a,x){ return a+own[x].p; },0)}:{s:todayStr(),d:days,p:pk?pk.price:null});
   wonIn(f(K,'p')); f(K,'p').addEventListener('input',sumUp);
-  R.forEach(function(r,i){ var l=C.lessons[i], o=own?own[l.id]:(s?{s:s.start_day,d:s.days,p:null}:null); wonIn(f(r,'p')); setR(r,o&&!o.b?o:null); on(r).onchange=function(){ setR(r,this.checked?((own&&own[l.id])||{s:todayStr(),d:days,p:l.price}):null); sumUp(); }; f(r,'p').addEventListener('input',sumUp); });
+  R.forEach(function(r,i){ var l=C.lessons[i], o=own?own[l.id]:(s?{s:s.start_day,d:s.days,p:null}:null); wonIn(f(r,'p')); setR(r,o&&!o.b?o:null); on(r).onchange=function(){ setR(r,this.checked?((own&&own[l.id])||{s:todayStr(),d:days,p:lecPrice(l)}):null); sumUp(); }; f(r,'p').addEventListener('input',sumUp); });
   $('#uA',bg).querySelectorAll('button').forEach(function(b){ b.onclick=function(){ mode=+b.dataset.m; show(); }; });
   /* 신청에서 온 경우: 이름, 전화번호, 고른 강의, 금액을 채움 */
   if(a){ if(!s){ $('#uN',bg).value=a.name; $('#uP',bg).value=phoneFmt(a.phone); } if(a.payer&&a.payer!==a.name&&!$('#uM',bg).value) $('#uM',bg).value='입금자 '+a.payer;
-    if(a.pack){ mode=1; pack=C.lessons.map(function(l){ return l.id; }); put(K,{s:todayStr(),d:days,p:a.amount}); } else R.forEach(function(r,i){ var l=C.lessons[i]; if(a.lessons.indexOf(l.id)>=0) setR(r,{s:todayStr(),d:days,p:l.price}); }); }
+    if(a.pack){ mode=1; pack=C.lessons.map(function(l){ return l.id; }); put(K,{s:todayStr(),d:days,p:a.amount}); } else R.forEach(function(r,i){ var l=C.lessons[i]; if(a.lessons.indexOf(l.id)>=0) setR(r,{s:todayStr(),d:days,p:lecPrice(l)}); }); }
   show();
   function ownVal(){ var o={}; if(own) for(var k in own) if(!C.lessons.some(function(l){ return l.id===k; })) o[k]=own[k];
     if(mode){ var g=get(K), n=pack.length, q=g.p===null?null:Math.floor(g.p/n); pack.forEach(function(id,i){ o[id]={s:g.s,d:g.d,p:q===null?null:(i<n-1?q:g.p-q*(n-1)),b:1}; }); }
