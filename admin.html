@@ -1302,18 +1302,19 @@ function renderPush(){
   swReg().then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
     var on=!!sub&&Notification.permission==='granted';
     box.className='';
-    box.innerHTML='<p class="muted" style="margin:0 0 10px">예약 시간 <b>12시간 전</b>과 <b>1시간 전</b>에 이 휴대폰으로 알림이 와요. 알림을 누르면 그 날짜 예약 화면이 열려요. 알림을 켠 기기에서만 받고, 손님이나 다른 사람에게는 가지 않아요.</p>'+
+    box.innerHTML='<p class="muted" style="margin:0 0 10px">예약 시간 <b>12시간 전</b>과 <b>1시간 전</b>에, 그리고 <b>온라인 수강 신청</b>이 들어오면 바로 이 휴대폰으로 알림이 와요. 알림을 켠 기기에서만 받고, 손님이나 다른 사람에게는 가지 않아요.</p>'+
       '<div class="row" style="gap:8px"><span class="chip '+(on?'st-완료':'st-취소')+'" style="text-decoration:none">'+(on?'이 기기 알림 켜짐':'이 기기 알림 꺼짐')+'</span></div>'+
       '<div class="row" style="gap:8px;margin-top:10px">'+(on?'<button class="btn sm gray grow" id="pOff">이 기기 알림 끄기</button><button class="btn sm line grow" id="pTest">테스트 알림</button>':'<button class="btn grow" id="pOn">이 기기에서 알림 받기</button>')+'</div>'+
       (Notification.permission==='denied'?'<p class="muted" style="color:#c62828;margin:10px 0 0">알림이 차단돼 있어요. 휴대폰 설정 → 앱 → 브라우저 → 알림에서 joo92.com 알림을 허용해 주세요.</p>':'')+
-      '<div id="pDevs" style="margin-top:12px"></div>';
+      '<div id="pLast"></div><div id="pDevs" style="margin-top:12px"></div>';
+    api('push.last').then(function(r){ var e=$('#pLast'); if(!r||!e) return; var bad=!r.sent; e.innerHTML='<p class="muted" style="margin:12px 0 0;line-height:1.55'+(bad?';color:#c62828':'')+'">최근 수강 신청 알림: '+stuWhen(r.at)+'<br>'+(r.sent?'기기 '+r.sent+'대로 보냈어요':r.err&&r.err!=='만료된 기기'?'보내지 못했어요 ('+esc(r.err)+')':'알림을 받는 기기가 없어서 보내지 못했어요. 위에서 알림을 켜 주세요')+'</p>'; }).catch(function(){});
     if($('#pOn')) $('#pOn').onclick=function(){ var btn=this; btn.disabled=true;
       Notification.requestPermission().then(function(p){ if(p!=='granted') throw new Error('알림 권한을 허용해 주세요');
         return swReg().then(function(reg){ return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)}); }); })
       .then(function(s){ return api('push.subscribe',{sub:s.toJSON(),label:devLabel()}); })
       .then(function(){ toast('이 기기에서 알림을 받아요'); renderPush(); }).catch(function(e){ btn.disabled=false; fail(e); }); };
     if($('#pOff')) $('#pOff').onclick=function(){ sub.unsubscribe().then(function(){ return api('push.unsubscribe',{endpoint:sub.endpoint}); }).then(function(){ toast('알림을 껐어요'); renderPush(); }).catch(fail); };
-    if($('#pTest')) $('#pTest').onclick=function(){ api('push.test',{endpoint:sub.endpoint}).then(function(r){ toast(r.sent?'테스트 알림을 보냈어요':'보내지 못했어요. 알림을 다시 켜 주세요'); }).catch(fail); };
+    if($('#pTest')) $('#pTest').onclick=function(){ api('push.test',{endpoint:sub.endpoint}).then(function(r){ toast(r.sent?'테스트 알림을 보냈어요':'보내지 못했어요. 알림을 껐다가 다시 켜 주세요'+(r.err?' ('+r.err+')':'')); }).catch(fail); };
     api('push.list').then(function(rows){ var el=$('#pDevs'); if(!el) return; el.innerHTML=rows.length?'<div class="muted" style="margin-bottom:4px">알림 받는 기기 '+rows.length+'대</div>'+rows.map(function(d){ var me=sub&&d.endpoint===sub.endpoint; return '<div class="log"><div>'+esc(d.label||'기기')+(me?' <b style="color:var(--pk)">(이 기기)</b>':'')+'<div class="muted">'+dateOf(d.created_at)+' 등록</div></div><button class="btn sm gray" data-del="'+d.id+'">삭제</button></div>'; }).join(''):'';
       el.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ if(!confirm('이 기기의 알림을 해제할까요?'))return; api('push.delete',{id:b.dataset.del}).then(renderPush).catch(fail); }; }); }).catch(function(){});
   }).catch(function(e){ box.textContent='알림 준비 중 오류: '+e.message; });
