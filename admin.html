@@ -162,7 +162,6 @@ textarea.i{min-height:80px;resize:vertical}
 .uL{border:1.5px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:8px}.uL>label{display:flex;align-items:center;gap:10px;font-weight:700}.uL>label input{width:21px;height:21px;margin:0;accent-color:#c2185b;flex:none}.uL>div{display:grid;grid-template-columns:1.35fr .75fr 1.1fr;gap:7px;margin-top:10px}.uL>div label{font-size:12.5px;color:var(--mu);min-width:0}.uL>div .i{padding:9px 8px;font-size:14.5px;margin-top:3px;min-width:0}
 .lcPr s{font-size:15px;color:var(--mu);font-weight:600}.lcO{font-style:normal;background:var(--pk);color:#fff;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700}.rfB{background:#fdf3f7;border:1.5px solid var(--pk2);border-radius:14px;padding:13px 14px;margin-top:12px}.rfB b{display:block;font-size:22px;color:var(--pk);margin:2px 0 6px}.rfB p{margin:3px 0;font-size:14px;line-height:1.5}
 .apN{font-style:normal;background:#e53935;color:#fff;border-radius:999px;padding:1px 6px;font-size:11.5px;font-weight:800}.apC{border:1.5px solid var(--pk2)}.apC p{margin:5px 0 0;font-size:14.5px;line-height:1.5}
-.lcF{display:block;width:100%;height:calc(100vh - 330px);min-height:480px;border:1.5px solid var(--pk2);border-radius:18px;background:#ffeaf3}
 .lcode{text-align:center;font-size:36px;font-weight:800;color:var(--pk);letter-spacing:3px;margin:2px 0 6px}
 .lcW{position:absolute;z-index:3;color:rgba(255,255,255,.45);text-shadow:0 0 3px rgba(0,0,0,.45);font-size:14px;font-weight:600;white-space:nowrap;transform:rotate(-16deg);pointer-events:none}
 .dcR{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(0,0,0,.07)}.dcR span{flex:1;min-width:0}.dcR b{display:block;font-size:15px;word-break:keep-all}.dcR small{display:block;color:#8a7a86;font-size:12.5px;margin-top:2px}.dcR .i{width:62px;flex:none;text-align:center;margin:0}.dcR i{font-style:normal;font-weight:700}.dcP b{color:#c2185b}
@@ -257,7 +256,7 @@ function readLoc(){
   var m=(location.hash||'').replace('#','').split('/');
   if(['resv','cust','retouch','inv','stats','set','memo','trans','visits','clips','lec'].indexOf(m[0])<0) return null;
   S.tab=m[0]; if(m[0]==='clips') S.clipId=/^\d+$/.test(m[1]||'')?+m[1]:(/^s\d+$/.test(m[1]||'')?m[1]:null);
-  if(m[0]==='lec') S.lecV=['set','stu','p1','p2'].indexOf(m[1])<0?'set':m[1];
+  if(m[0]==='lec') S.lecV=['set','stu','p2'].indexOf(m[1])<0?'set':m[1];
   if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
   if(m[0]==='trans'&&(m[1]==='in'||m[1]==='out'||m[1]==='chat')) trState().dir=m[1];
@@ -957,15 +956,18 @@ document.addEventListener('click',function(e){ if(e.target.closest&&e.target.clo
 function lecOpen(k){ S.lecV=k; go('lec'); }
 function renderLec(){
   var v=$('#view'), k=S.lecV||(S.lecV='set'); $('#fab').classList.toggle('hide',k!=='stu');
-  v.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm gray" id="lBack">‹ '+(S.lecFrom==='visits'?'방문자분석':'예약')+'</button><a class="btn sm" href="/class?apply=1" target="_blank" rel="noopener" style="text-decoration:none">신청 페이지 바로가기 ›</a></div><p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['p1','신청 페이지'],['p2','수강생 화면']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
+  v.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm gray" id="lBack">‹ '+(S.lecFrom==='visits'?'방문자분석':'예약')+'</button><a class="btn sm" href="/class?apply=1" target="_blank" rel="noopener" style="text-decoration:none">신청 페이지 바로가기 ›</a></div><p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['p2','수강생 화면']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
   $('#lBack').onclick=function(){ go(S.lecFrom==='visits'?'visits':'resv'); };
   v.querySelectorAll('#lSeg button').forEach(function(b){ b.onclick=function(){ lecOpen(b.dataset.k); }; });
   var bx=$('#lBody');
   Promise.all([api('course.get'),k==='stu'?api('student.list'):[],api('apply.list').catch(function(){ return []; }),api('site.get').catch(function(){ return {}; })]).then(function(R){ if(!bx.isConnected) return; S.cls=!!R[3].cls; $('#lInfo').textContent=S.cls?'수강 페이지에 신청 버튼이 나오고 있어요.':'수강 페이지의 신청 버튼이 꺼져 있어요. 손님에게는 안 보여요.'; var ab=$('#lSeg [data-k=stu]'); if(ab&&R[2].length) ab.innerHTML='수강생 <em class="apN">'+R[2].length+'</em>'; S.course=lecNorm(R[0].course); S.courseNew=!R[0].course; S.courseTr=R[0].tr||{};
-    if(k==='stu') lecStu(bx,R[1],R[2]); else if(k==='p1') lecIntro(bx); else if(k==='p2') lecMine(bx); else lecSet(bx);
+    if(k==='stu') lecStu(bx,R[1],R[2]); else if(k==='p2') lecMine(bx); else lecSet(bx);
   }).catch(function(e){ bx.innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
 }
-function lecSave(c,ok,no){ api('course.save',{course:c}).then(function(){ toast('저장했어요'); ok(); }).catch(function(e){ fail(e); if(no) no(); }); }
+/* 저장하면 새로 쓴 글을 8개 언어로 자동 번역 (이미 번역된 글은 건너뜀). 고치기는 수강생 화면 탭에서 */
+function lecTrAll(c){ var now=S.lecL, C=S.course, jobs=[]; S.course=lecNorm(JSON.parse(JSON.stringify(c))); LECN.forEach(function(x){ if(x[0]==='ko') return; S.lecL=x[0]; var m=lecMiss(); if(m.length) jobs.push([x[0],m]); }); S.lecL=now; S.course=C; if(!jobs.length) return;
+  var bad=0; jobs.reduce(function(p,j){ return p.then(function(){ return api('course.tr',{tl:j[0],texts:j[1]}).then(function(r){ S.courseTr=S.courseTr||{}; S.courseTr[j[0]]=r.tr; if(r.failed) bad++; }).catch(function(){ bad++; }); }); },Promise.resolve()).then(function(){ toast(bad?'번역하지 못한 글이 있어요. 수강생 화면 탭에서 언어를 골라 주세요':'외국어 번역도 마쳤어요'); }); }
+function lecSave(c,ok,no){ api('course.save',{course:c}).then(function(){ toast('저장했어요'); lecTrAll(c); ok(); }).catch(function(e){ fail(e); if(no) no(); }); }
 function lecTot(c){ return c.lessons.reduce(function(s,l){ return s+(+l.min||0); },0); }
 function lecRow(l,i,r){ return '<button type="button" class="lcL" data-i="'+i+'"><i>'+(i+1)+'</i><b>'+esc(l.title)+'</b><span>'+r+'</span></button>'; }
 function wonOf(e){ var p=e.value.replace(/[^0-9]/g,''); return p===''?null:+p; }
@@ -1111,7 +1113,6 @@ function lecFix(bx,draw){ var l=S.lecL, T=lecTexts(), nm=LECN.find(function(x){ 
 }
 function lecAsk(t){ var l=S.lecL||'ko'; return lecAskHtml(l,t?lecU('ask'):''); }
 function lecPre(id){ lecClips().then(function(L){ var x=L.find(function(y){ return String(y.id)===id; }); if(!x){ toast('영상이 보관함에 없어요'); return; } S.clips=[x]; clipPlay(x); }).catch(fail); }
-function lecIntro(bx){ var g=S.lecL||'ko'; bx.innerHTML=lecBar('손님이 보는 신청 페이지 그대로예요')+'<iframe class="lcF" title="신청 페이지" src="/class?apply=1&lang='+g+'"></iframe>'; lecBarOn(bx,lecIntro); }
 function lecDate(e,g){ try{ return new Intl.DateTimeFormat(g,{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',calendar:'gregory'}).format(new Date(e+'T12:00:00+09:00')); }catch(x){ return e; } }
 function lecMine(bx){ var c=S.course, g=S.lecL||'ko', dt=lecDate(addDays(todayStr(),+c.days-1),g);
   bx.innerHTML=lecBar('수강생이 로그인하면 보게 될 화면 미리보기')+'<div class="lcP"><div class="card"><div class="lcT">'+esc(lecTx(c.title))+'</div><div class="muted" style="margin-top:5px">'+lecU('name')+' · '+lecU('until',{x:dt})+'</div></div><div class="card">'+c.lessons.map(function(l,i){ return lecRow({title:lecTx(l.title)},i,l.parts.length?l.parts.length+'개 · '+lecU('min',{m:l.min}):l.clip?'▶ '+lecU('min',{m:l.min}):lecU('soon')); }).join('')+'</div>'+lecAsk()+'</div>';
