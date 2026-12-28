@@ -282,6 +282,11 @@ const A = {
   async 'push.test'(q, b) { return L.pushAll(q, { title: '제이주현 관리자', body: '알림이 잘 도착했어요. 예약 시간 전과 온라인 수강 신청이 들어올 때 이렇게 알려드려요 💗', url: '/admin' }, b.endpoint || null); },
 
   // ---------- 매출 ----------
+  // 현재 접속자: 100초 안에 신호가 온 사람 (화면을 보고 있으면 40초마다 신호가 옴)
+  async 'visits.live'(q) {
+    await q(`DELETE FROM live_now WHERE at < now() - interval '10 minutes'`);
+    return q(`SELECT path, lang, country, device FROM live_now WHERE at > now() - interval '100 seconds' ORDER BY at DESC LIMIT 500`);
+  },
   async 'visits.stats'(q, b) {
     const from = /^\d{4}-\d{2}-\d{2}$/.test(b.from || '') ? b.from : null, to = /^\d{4}-\d{2}-\d{2}$/.test(b.to || '') ? b.to : null;
     if (!from || !to) throw new Error('기간이 올바르지 않아요');

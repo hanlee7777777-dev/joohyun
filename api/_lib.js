@@ -115,6 +115,7 @@ async function ensureTables() {
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS region TEXT`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS city TEXT`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_vid ON pageviews(vid)`);
+  await q(`CREATE TABLE IF NOT EXISTS live_now (sid TEXT PRIMARY KEY, vid TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now(), path TEXT NOT NULL, lang TEXT, country TEXT, device TEXT)`); // 지금 접속 중인 사람 (나가면 지움)
   await q(`CREATE TABLE IF NOT EXISTS page_clicks (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), day DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Seoul')::date, path TEXT, kind TEXT NOT NULL, lang TEXT, sid TEXT)`);
   await q(`CREATE INDEX IF NOT EXISTS page_clicks_day ON page_clicks(day)`);
   await q(`CREATE TABLE IF NOT EXISTS push_subs (id SERIAL PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
@@ -148,7 +149,7 @@ async function pushAll(q, payload, onlyEndpoint) {
 
 // ---------- 온라인 강의 수강생 로그인 ----------
 const SCOOKIE = 'jh_class', SDAYS = 180, SMAX = 2; // 한 사람이 쓸 수 있는 기기 수
-const TERMS = '2026-12-27'; // 약관 날짜 (js/jh-terms.js 의 JHT_DATE 와 같게). 바꾸면 수강생이 다시 동의해야 강의가 열림
+const TERMS = '2026-12-29'; // 약관 날짜 (js/jh-terms.js 의 JHT_DATE 와 같게). 바꾸면 수강생이 다시 동의해야 강의가 열림
 const sha = t => crypto.createHash('sha256').update(String(t)).digest('hex');
 const phoneKey = p => { let d = String(p || '').replace(/\D/g, ''); if (/^82(0)?1\d{8,9}$/.test(d)) d = '0' + d.replace(/^820?/, ''); return d.slice(0, 20); };
 const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
