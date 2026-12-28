@@ -1,5 +1,16 @@
 [
  {
+  "slug": "other-salon-two-strand-braid-extensions-repair",
+  "file": "other-salon-two-strand-braid-extensions-repair-silent.mp4",
+  "page": "restoration",
+  "title": "두 가닥 땋기 타샵 붙임머리 복구 영상 | 제이주현",
+  "desc": "전체를 두 가닥씩 땋은 타샵 붙임머리 복구 영상. 두상과 모량에 맞춘 디자인이 중요한 이유.",
+  "i18n": {
+   "file": "restoration",
+   "key": "rs_ts_desc"
+  }
+ },
+ {
   "slug": "tangle-free-hair-extension-care",
   "file": "tangle-free-hair-extension-care-silent.mp4",
   "page": "care",
