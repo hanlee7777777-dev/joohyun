@@ -183,7 +183,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 홈페이지 제작 팝업 (index만) */
 (function(){try{function go(){var P={web:['jhWebPop','wpMore','wpHide','wpClose','jhWebPopHide'],event:['jhEvtPop','epMore','epHide','epClose','jhEvtPopHide'],class:['jhClsPop','opMore','opHide','opClose','jhClsPopHide']},oc=null;if(!document.getElementById('jhWebPop')&&!document.getElementById('jhEvtPop'))return;var d=new Date(),t=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),which=null,tm=false,done=false;
 function show(){if(done||!tm||!which)return;done=true;var c=P[which];if(!c)return;var p=document.getElementById(c[0]);if(!p)return;try{if(localStorage.getItem(c[4])===t)return;}catch(e){}
-if(which==='class'){if(oc){['n','d','x'].forEach(function(k){p.querySelectorAll('[data-oc="'+k+'"]').forEach(function(e){if(oc[k]){e.textContent=oc[k];}else if(k==='x')e.closest('small').hidden=true;});});}
+if(which==='class'){if(oc){if(oc.xE!==undefined&&(document.documentElement.getAttribute('data-jhlang')||document.documentElement.lang||'ko')!=='ko')oc.x=oc.xE;['n','d','x'].forEach(function(k){p.querySelectorAll('[data-oc="'+k+'"]').forEach(function(e){if(oc[k]){e.textContent=oc[k];}else if(k==='x')e.closest('small').hidden=true;});});}
 p.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.e3S');if(a)a.href='/class?apply=1&lang='+(document.documentElement.getAttribute('data-jhlang')||document.documentElement.lang||'ko');});}
 var cd=p.querySelector('.wpCard'),mr=document.getElementById(c[1]);if(cd&&mr)cd.addEventListener('click',function(e){if(e.target.closest('a,button'))return;location.href=mr.href;});
 function close(){p.hidden=true;document.documentElement.style.overflow='';}

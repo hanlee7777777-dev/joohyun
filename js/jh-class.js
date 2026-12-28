@@ -92,7 +92,7 @@ var LECU={
 "nm": "Name",
 "send": "Agree and apply",
 "ok1": "Your application was received",
-"ok2": "Make the transfer or message us below. We send your login code once your payment is confirmed.",
+"ok2": "Message us below and we will tell you how to pay from your country. We send your login code once your payment is confirmed.",
 "tot": "Total",
 "need": "Please choose at least one lesson",
 "chk": "Please check your name and phone number",
@@ -141,7 +141,7 @@ var LECU={
 "nm": "Họ tên",
 "send": "Đồng ý và đăng ký",
 "ok1": "Đã nhận đăng ký của bạn",
-"ok2": "Hãy chuyển khoản hoặc liên hệ với chúng tôi bên dưới. Mã đăng nhập sẽ được gửi sau khi xác nhận thanh toán.",
+"ok2": "Hãy nhắn cho chúng tôi bên dưới, chúng tôi sẽ hướng dẫn cách thanh toán từ nước bạn. Mã đăng nhập sẽ được gửi sau khi xác nhận thanh toán.",
 "tot": "Tổng cộng",
 "need": "Vui lòng chọn ít nhất một bài",
 "chk": "Vui lòng kiểm tra họ tên và số điện thoại",
@@ -190,7 +190,7 @@ var LECU={
 "nm": "お名前",
 "send": "同意して申し込む",
 "ok1": "お申し込みを受け付けました",
-"ok2": "ご入金いただくか、下からご連絡ください。ご入金の確認後、ログイン番号をお送りします。",
+"ok2": "下からご連絡ください。お住まいの国からのお支払い方法をご案内します。ご入金の確認後、ログイン番号をお送りします。",
 "tot": "合計",
 "need": "講座を1つ以上選んでください",
 "chk": "お名前と電話番号をご確認ください",
@@ -239,7 +239,7 @@ var LECU={
 "nm": "ชื่อ",
 "send": "ยอมรับและสมัคร",
 "ok1": "ได้รับใบสมัครแล้ว",
-"ok2": "โอนเงินหรือติดต่อเราด้านล่างได้เลย เราจะส่งรหัสเข้าสู่ระบบเมื่อยืนยันการชำระเงินแล้ว",
+"ok2": "ทักหาเราด้านล่างได้เลย เราจะแนะนำวิธีชำระเงินจากประเทศของคุณ และจะส่งรหัสเข้าสู่ระบบเมื่อยืนยันการชำระเงินแล้ว",
 "tot": "รวม",
 "need": "กรุณาเลือกอย่างน้อยหนึ่งบท",
 "chk": "กรุณาตรวจสอบชื่อและเบอร์โทรศัพท์",
@@ -288,7 +288,7 @@ var LECU={
 "nm": "姓名",
 "send": "同意并报名",
 "ok1": "已收到您的报名",
-"ok2": "请汇款，或通过下方联系我们。确认付款后会发送登录码。",
+"ok2": "请通过下方联系我们，我们会告知从您所在国家付款的方式。确认付款后会发送登录码。",
 "tot": "合计",
 "need": "请至少选择一节课程",
 "chk": "请检查姓名和手机号码",
@@ -337,7 +337,7 @@ var LECU={
 "nm": "姓名",
 "send": "同意並報名",
 "ok1": "已收到您的報名",
-"ok2": "請匯款，或透過下方聯絡我們。確認付款後會發送登入碼。",
+"ok2": "請透過下方聯絡我們，我們會告知從您所在國家付款的方式。確認付款後會發送登入碼。",
 "tot": "合計",
 "need": "請至少選擇一堂課程",
 "chk": "請檢查姓名和手機號碼",
@@ -386,7 +386,7 @@ var LECU={
 "nm": "Nombre",
 "send": "Aceptar y solicitar",
 "ok1": "Recibimos tu solicitud",
-"ok2": "Haz la transferencia o escríbenos abajo. Enviaremos tu código de acceso cuando se confirme el pago.",
+"ok2": "Escríbenos abajo y te diremos cómo pagar desde tu país. Enviaremos tu código de acceso cuando se confirme el pago.",
 "tot": "Total",
 "need": "Elige al menos una clase",
 "chk": "Revisa tu nombre y tu teléfono",
@@ -435,7 +435,7 @@ var LECU={
 "nm": "Անուն",
 "send": "Համաձայնել և դիմել",
 "ok1": "Ձեր հայտն ստացվել է",
-"ok2": "Կատարեք փոխանցումը կամ գրեք մեզ ստորև։ Մուտքի կոդը կուղարկենք վճարումը հաստատվելուց հետո։",
+"ok2": "Գրեք մեզ ստորև, և մենք կասենք, թե ինչպես վճարել ձեր երկրից։ Մուտքի կոդը կուղարկենք վճարումը հաստատվելուց հետո։",
 "tot": "Ընդամենը",
 "need": "Ընտրեք առնվազն մեկ դաս",
 "chk": "Ստուգեք անունը և հեռախոսահամարը",
@@ -1037,14 +1037,18 @@ var LECD={
 /* 기본 목차: 관리자에서 그 강의를 한 번 저장하면(pv) 저장한 목차를 씀 */
 var LECP={"붙임머리 이론":[["인사와 배울 내용",5],["모발과 두피 상태 보기",12],["붙임머리 종류와 차이",12],["시술하면 안 되는 경우",9],["도구와 재료 준비",10],["붙임머리 관리 기초",12]],"초슬림땋기":[["섹션 나누기",10],["가닥 양 맞추기",8],["땋기 손동작 천천히 보기",14],["작고 단단한 매듭 만들기",12],["당기지 않게 힘 조절하기",8],["자주 하는 실수 고치기",8]],"리터치":[["리터치 시기 확인하기",8],["매듭 안전하게 풀기",14],["엉킨 모발 정리하기",10],["모발 상태 다시 보기",8],["다시 붙이기",20]],"고객 상담과 디자인":[["원하는 스타일 알아내기",10],["얼굴형에 맞는 디자인",14],["길이와 양 정하기",12],["색상 맞추기",10],["가격과 시간 안내하기",6],["다시 찾아오게 하는 고객 관리",8]],"커트 & 드라이":[["커트 전 길이 확인하기",6],["길이와 층 맞추기",12],["경계선 없애기",12],["숱 조절하기",8],["붙인 부분 말리는 순서",8],["자연스러운 웨이브 만들기",14]],"포인트 붙임머리":[["포인트 붙임머리 종류 보기",6],["어울리는 색상 고르기",10],["붙일 위치 정하기",12],["컬러 피스 붙이기",16],["본머리와 자연스럽게 섞기",10],["관리와 색상 바꾸는 법",6]]};
 function lecNorm(c){ c=c||JSON.parse(JSON.stringify(LEC0)); c.teaser=c.teaser==='none'?'':(c.teaser||'s6'); /* 맛보기를 안 골랐으면 테스트 영상 */ if(c.disc===undefined||c.disc===null) c.disc=0; c.lessons.forEach(function(l,i){ l.id=l.id||'d'+(i+1); if(l.price===undefined) l.price=null; l.disc=+l.disc||0; l.parts=l.parts||[]; if(l.more===undefined){ var d=LECD[l.title]||['','']; l.note=l.note||d[0]; l.more=d[1]; l.clip=l.clip||l.pre||(l.title==='붙임머리 이론'?'s6':''); } if(!l.pv&&!l.parts.length&&!(l.clip&&l.clip!=='s6')&&LECP[l.title]){ l.parts=LECP[l.title].map(function(x,k){ return {t:x[0],m:x[1],c:k?'':l.clip||''}; }); l.min=60; } l.pv=1; delete l.pre; }); return c; }
-/* 할인 계산 (100원 단위). 서버(api/_lib.js offOf)와 같은 식이어야 함 */
+/* 할인 계산 (원은 100원 단위, 달러는 1달러 단위). 서버(api/_lib.js offOf)와 같은 식이어야 함 */
 function lecVid(l){ return l.parts&&l.parts.length?l.parts.some(function(p){ return p.c; }):!!l.clip; }
 var LECS=' › '; /* 시청 기록 이름: 강의 제목 › 영상 제목 */
-function lecOff(p,d){ return d>0?Math.round(p*(100-d)/10000)*100:p; }
-function lecPrice(l){ return l.price==null?null:lecOff(+l.price,+l.disc||0); }
+function lecOff(p,d,u){ return d>0?(u?Math.round(p*(100-d)/100):Math.round(p*(100-d)/10000)*100):p; }
+function lecPrice(l){ return l.price==null?null:lecOff(+l.price,+l.disc||0,l.u); }
 /* 전체 묶음 가격: 강의별 할인 가격을 모두 더하고 묶음 할인을 한 번 더. off = 원래 가격에서 실제로 내린 비율. 가격이 안 정해진 강의가 있으면 null */
-function lecPack(c){ var s=0,n=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; n+=lecPrice(l); }); n=lecOff(n,+c.disc||0); return {sum:s,price:n,off:s?Math.round((s-n)*100/s):0}; }
-function lecWon(n,g){ return n==null?LECU[g].tbd:(g==='ko'?Number(n).toLocaleString('ko-KR')+'원':'₩'+Number(n).toLocaleString('en-US')); }
+function lecPack(c){ var s=0,n=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; n+=lecPrice(l); }); n=lecOff(n,+c.disc||0,c.u); return {sum:s,price:n,off:s?Math.round((s-n)*100/s):0}; }
+/* 가격은 두 가지: 한국어 강의(price · disc, 원)와 영어 음성 포함 강의(usd · discE, 달러). 달러 가격을 비우면 LECUSD, 할인을 비우면 0. 서버(api/_lib.js sideOf)와 같은 식이어야 함 */
+var LECUSD=290;
+function lecSide(c,g){ if(g==='ko') return c; return Object.assign({},c,{u:1,disc:+c.discE||0,lessons:c.lessons.map(function(l){ return Object.assign({},l,{u:1,price:l.usd===null||l.usd===undefined?LECUSD:+l.usd,disc:+l.discE||0}); })}); }
+function lecUsd(n){ return '$'+Number(n).toLocaleString('en-US'); }
+function lecWon(n,g){ return n==null?LECU[g].tbd:(g==='ko'?Number(n).toLocaleString('ko-KR')+'원':lecUsd(n)); }
 /* 문의 버튼 (홈페이지와 같은 디자인): 한국어는 카카오 먼저, 외국어는 DM 먼저 */
 function lecAskHtml(lang,title){
   var k='<a class="lcB kk" href="https://pf.kakao.com/_DQYZT/chat" target="_blank" rel="noopener"><span class="tk">TALK</span>Kakao</a>',
