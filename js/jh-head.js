@@ -106,10 +106,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var src=(location.search.match(/[?&]src=([\w-]{1,30})/)||[])[1]||''; if(src){ try{ var cu=new URL(location.href); cu.searchParams.delete('src'); history.replaceState(history.state,'',cu.pathname+cu.search+cu.hash); }catch(e){} }
  /* PC처럼 접속하는 아이패드·갤럭시탭 구분: 손가락 터치 + 맥/리눅스 표시 */
  function dev(){ var n=navigator, a=n.userAgent||''; if((n.maxTouchPoints||0)>1&&/Macintosh|X11; Linux/i.test(a)&&!/CrOS/.test(a)) return Math.min(screen.width,screen.height)>=600?'tablet':'phone'; return ''; }
- function pv(){ var o={p:location.pathname,l:l,r:document.referrer||'',u:u,vid:vid,sid:sid,d:dev()}; if(src){o.s=src;src='';} post(o); }
+ function pv(){ var o={p:location.pathname,l:l,r:document.referrer||'',u:u,vid:vid,sid:sid,d:dev()}; if(src){o.s=src;src='';} gone=false; post(o); if(document.visibilityState!=='visible') bye(); }
  function dur(){ var ms=visMs+(visAt?Date.now()-visAt:0); if(ms-durSent<1000) return; durSent=ms; post({t:'dur',vid:vid,ms:Math.round(ms)}); }
- document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); } else { visAt=Date.now(); } });
- window.addEventListener('pagehide',function(){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); });
+ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); bye(); } else { visAt=Date.now(); beat(); } });
+ window.addEventListener('pagehide',function(){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); bye(); });
+ /* 현재 접속자: 화면을 보고 있는 동안 40초마다 알림. 1시간 동안 아무것도 안 만지면 멈춤 */
+ var act=Date.now(), gone=true; function beat(){ if(document.visibilityState!=='visible'||Date.now()-act>3600000) return; gone=false; post({t:'live',p:location.pathname,l:l,vid:vid,sid:sid,d:dev()}); }
+ function bye(){ if(gone) return; gone=true; post({t:'bye',vid:vid,sid:sid}); }
+ ['pointerdown','scroll','keydown'].forEach(function(e){ window.addEventListener(e,function(){ act=Date.now(); },{passive:true,capture:true}); }); setInterval(beat,40000); window.addEventListener('pageshow',function(e){ if(e.persisted) beat(); });
  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href],[onclick*="jhSendInquiry"]'); if(!a)return; var k='', h=a.getAttribute('href')||'', oc=a.getAttribute('onclick')||''; if(oc.indexOf('jhGoToInquiry')>=0) return;
    var f=oc.match(/jhSendInquiry\(this,\s*'(\w+)'/); if(f){ if(window.jhInqNeedsGuide&&jhInqNeedsGuide(a,f[1])) return; k='form_'+f[1]; }
    else if(/pf\.kakao\.com|kakao\.com\/_/.test(h)) k='kakao'; else if(/line\.me/.test(h)) k='line'; else if(/^tel:/.test(h)) k='tel'; else if(/^sms:/.test(h)) k='sms';
