@@ -102,6 +102,7 @@ async function ensureTables() {
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS applied_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS applies (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, contact TEXT, lessons JSONB NOT NULL, pack BOOLEAN NOT NULL DEFAULT FALSE, amount INT, lang TEXT, terms_ver TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS payer TEXT`);
+  await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS cur TEXT`); // usd = 달러, 비어 있으면 원
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_ver TEXT`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_at TIMESTAMPTZ`);
   await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
@@ -161,10 +162,11 @@ async function studentOf(req) {
 // 산 강의: students.lessons = { 강의id: { s:시작일, d:일수, p:낸 금액 } }, 비어 있으면 전체 강의
 const dayAdd = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const lessonId = (l, i) => l.id || 'd' + (i + 1);
+// en: 영어 음성 · 외국어 자막 포함 여부 (예전에 등록한 강의는 포함으로 봄)
 function ownedOf(s) {
   const m = typeof s.lessons === 'string' ? JSON.parse(s.lessons) : s.lessons; if (!m) return null;
   const now = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), o = {};
-  for (const id in m) { const e = dayAdd(m[id].s, m[id].d - 1); o[id] = { s: m[id].s, e, on: now >= m[id].s && now <= e, over: now > e }; }
+  for (const id in m) { const e = dayAdd(m[id].s, m[id].d - 1); o[id] = { s: m[id].s, e, on: now >= m[id].s && now <= e, over: now > e, en: m[id].e !== 0 }; }
   return o;
 }
 function classCookie(res, t) { res.setHeader('Set-Cookie', `${SCOOKIE}=${t || ''}; Path=/; Max-Age=${t ? SDAYS * 86400 : 0}; HttpOnly; Secure; SameSite=Lax`); }
@@ -212,12 +214,15 @@ async function studentLogin(req, res, phone, code) {
 // 수강 신청 (로그인 없이): 약관에 동의하고 강의를 골라 신청하면 관리자 신청 목록에 쌓이고 알림이 감
 async function classInfo(q) {
   const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
-  const c = v.course; return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, clip: '', pv: l.pv || (l.clip && l.clip !== 's6' ? 1 : undefined), parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
+  const c = v.course, nz = x => (x === undefined || x === null ? null : Number(x)); return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, discE: nz(c.discE), teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, usd: nz(l.usd), discE: nz(l.discE), clip: '', pv: l.pv || (l.clip && l.clip !== 's6' ? 1 : undefined), parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
 }
 // 할인 계산 (100원 단위). js/jh-class.js lecOff와 같은 식이어야 함
-const offOf = (p, d) => d > 0 ? Math.round(p * (100 - d) / 10000) * 100 : p;
+const offOf = (p, d, u) => d > 0 ? (u ? Math.round(p * (100 - d) / 100) : Math.round(p * (100 - d) / 10000) * 100) : p; // u = 달러
 // 묶음에서 원래 가격보다 실제로 내린 비율 (강의별 할인 + 묶음 할인). 가격이 빈 강의가 있으면 묶음 할인율 그대로
-const packOff = c => { const L = c.lessons || [], d = Number(c.disc) || 0; if (!d) return 0; if (!L.length || L.some(l => l.price === null || l.price === undefined)) return d; const s = L.reduce((a, l) => a + l.price, 0), n = offOf(L.reduce((a, l) => a + offOf(l.price, Number(l.disc) || 0), 0), d); return s ? Math.round((s - n) * 100 / s) : d; };
+// 영어 음성 포함 강의: 달러 가격(usd, 비우면 290)과 할인(discE, 비우면 0). js/jh-class.js lecSide 와 같게
+const USD = 290;
+const sideOf = (c, en) => !en || !c ? c : { ...c, u: 1, disc: Number(c.discE) || 0, lessons: (c.lessons || []).map(l => ({ ...l, u: 1, price: l.usd === null || l.usd === undefined ? USD : Number(l.usd), disc: Number(l.discE) || 0 })) };
+const packOff = c => { const L = c.lessons || [], d = Number(c.disc) || 0; if (!d) return 0; if (!L.length || L.some(l => l.price === null || l.price === undefined)) return d; const s = L.reduce((a, l) => a + l.price, 0), n = offOf(L.reduce((a, l) => a + offOf(l.price, Number(l.disc) || 0, c.u), 0), d, c.u); return s ? Math.round((s - n) * 100 / s) : d; };
 async function applyNew(req, b) {
   await ensureTables(); const q = await module.exports.db();
   const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20), pk = phoneKey(phone);
@@ -225,15 +230,16 @@ async function applyNew(req, b) {
   if (!name || pk.length < 8) return 'chk'; if (b.ver !== TERMS) return 'err';
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60);
   if (!(await tryCount(q, 'a:' + sha(ip).slice(0, 24), 10))) return 'many';
-  const { course } = await classInfo(q), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: null }));
+  const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko', eng = lang !== 'ko'; // 외국어 화면에서 신청하면 영어 음성 포함 강의
+  const course = sideOf((await classInfo(q)).course, eng), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: eng ? USD : null, disc: 0 }));
   const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
-  const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
-  const amount = sum === null ? null : pack ? offOf(sum, disc) : sum;
+  const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc, eng), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
+  const amount = sum === null ? null : pack ? offOf(sum, disc, eng) : sum;
   // 같은 번호로 다시 신청하면 새 신청으로 바꿈
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
-  await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, cut(b.lang, 6) || 'ko', TERMS]);
-  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (amount === null ? '' : ' · ' + amount.toLocaleString('ko-KR') + '원'), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
+  await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, lang, TERMS, eng ? 'usd' : 'krw']);
+  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
   // 마지막 신청 알림이 갔는지 남겨 둠 (관리자 설정 화면에 보임)
   try { await q(`INSERT INTO settings(key, value) VALUES('push_apply', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify({ ...last, at: new Date().toISOString() })]); } catch (e) {}
   return null;
@@ -247,4 +253,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };

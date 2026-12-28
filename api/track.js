@@ -1,5 +1,5 @@
 // 홈페이지 방문 기록(공개). 개인정보(IP 등)는 저장하지 않고 숫자 집계용 정보만 남김
-const { db, ensureTables, popNow, packOff } = require('./_lib');
+const { db, ensureTables, popNow, packOff, sideOf } = require('./_lib');
 
 let ready = false;
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|axios|node-fetch/i;
@@ -28,17 +28,17 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET' && /[?&]cfg=1/.test(req.url || '')) {
     // 홈페이지 설정(공개): 홈 팝업과 온라인 강의 신청 버튼 표시 여부만 알려줌
-    let pop = 'web', cls = false, disc = 0, oc = null;
+    let pop = 'web', cls = false, disc = 0, discE = 0, oc = null; // E = 외국어 화면(영어 음성 포함 강의)
     try {
       if (!ready) { await ensureTables(); ready = true; }
       const q = await db(), one = async k => { const r = await q(`SELECT value FROM settings WHERE key=$1`, [k]); return JSON.parse(r[0] ? r[0].value : '{}') || {}; };
       const c = await one('site_cfg'); cls = c.cls === true; pop = popNow(c);
       if (cls || pop === 'class') { // 온라인 수강 카드·팝업에 쓰는 숫자: 편수·기간·할인율
-        const v = await one('course'), x = packOff(v); if (cls) disc = x;
-        oc = { n: Array.isArray(v.lessons) && v.lessons.length ? v.lessons.length : 5, d: Number(v.days) || 90, x };
+        const v = await one('course'), x = packOff(v), xE = packOff(sideOf(v, true)); if (cls) { disc = x; discE = xE; }
+        oc = { n: Array.isArray(v.lessons) && v.lessons.length ? v.lessons.length : 5, d: Number(v.days) || 90, x, xE };
       }
     } catch (e) {}
-    res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ webPop: pop === 'web', pop, cls, disc, oc }));
+    res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ webPop: pop === 'web', pop, cls, disc, discE, oc }));
   }
   if (req.method !== 'POST') { res.statusCode = 204; return res.end(); }
   try {

@@ -391,19 +391,20 @@ const A = {
   },
   async 'course.save'(q, b) {
     const c = b.course || {}, disc = int(c.disc) || 0, days = int(c.days);
-    if (disc < 0 || disc > 90 || (Array.isArray(c.lessons) ? c.lessons : []).some(l => (int(l.disc) || 0) < 0 || (int(l.disc) || 0) > 90)) throw new Error('할인율은 0~90 사이로 넣어 주세요');
+    const bad = x => (int(x) || 0) < 0 || (int(x) || 0) > 90;
+    if (bad(c.disc) || bad(c.discE) || (Array.isArray(c.lessons) ? c.lessons : []).some(l => bad(l.disc) || bad(l.discE))) throw new Error('할인율은 0~90 사이로 넣어 주세요');
     if (!days || days < 1 || days > 3650) throw new Error('수강 기간을 확인해 주세요');
-    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map((l, i) => ({ id: /^[a-z0-9]{1,14}$/.test(String(l.id || '')) ? String(l.id) : 'd' + (i + 1), price: int(l.price), disc: int(l.disc) || 0, title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '',
+    const lessons = (Array.isArray(c.lessons) ? c.lessons : []).slice(0, 60).map((l, i) => ({ id: /^[a-z0-9]{1,14}$/.test(String(l.id || '')) ? String(l.id) : 'd' + (i + 1), price: int(l.price), disc: int(l.disc) || 0, usd: int(l.usd), discE: int(l.discE), title: str(l.title, 80) || '', min: Math.min(Math.max(int(l.min) || 0, 0), 600), note: str(l.note, 1000) || '', clip: /^s?\d{1,9}$/.test(String(l.clip || '')) ? String(l.clip) : '', more: str(l.more, 1000) || '',
       pv: 1, parts: (Array.isArray(l.parts) ? l.parts : []).slice(0, 30).map(p => ({ t: str(p.t, 80) || '', m: Math.min(Math.max(int(p.m) || 0, 0), 600), c: /^s?\d{1,9}$/.test(String(p.c || '')) ? String(p.c) : '' })).filter(p => p.t) }));
     for (const l of lessons) if (l.parts.length) l.min = l.parts.reduce((a, p) => a + p.m, 0);
     if (lessons.some(l => new Set(l.parts.map(p => p.t)).size !== l.parts.length)) throw new Error('한 강의 안에 제목이 같은 영상이 있어요');
-    if (lessons.some(l => l.price !== null && (l.price < 0 || l.price > 100000000))) throw new Error('강의 가격을 확인해 주세요');
+    if (lessons.some(l => (l.price !== null && (l.price < 0 || l.price > 100000000)) || (l.usd !== null && (l.usd < 1 || l.usd > 100000)))) throw new Error('강의 가격을 확인해 주세요');
     if (new Set(lessons.map(l => l.id)).size !== lessons.length) throw new Error('강의를 다시 불러온 뒤 저장해 주세요');
     if (lessons.some(l => !l.title)) throw new Error('강의 제목을 입력해 주세요');
-    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', disc, days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : 'none', lessons });
+    const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', disc, discE: int(c.discE), days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : 'none', lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
-  async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
+  async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
   async 'apply.delete'(q, b) { await q(`DELETE FROM applies WHERE id=$1`, [int(b.id)]); return { ok: true }; },
   async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lessons, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {
@@ -413,7 +414,7 @@ const A = {
       if (!/^[a-z0-9]{1,14}$/.test(k)) continue;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || isNaN(Date.parse(s))) throw new Error('시작일을 확인해 주세요'); if (!d || d < 1 || d > 3650) throw new Error('수강 기간을 확인해 주세요');
       if (p !== null && (p < 0 || p > 100000000)) throw new Error('받은 금액을 확인해 주세요');
-      own[k] = v.b ? { s, d, p, b: 1 } : { s, d, p }; // b = 전체 묶음으로 구매
+      own[k] = { s, d, p }; if (v.b) own[k].b = 1; if (v.e === 0 || v.e === 1) own[k].e = v.e; // b = 전체 묶음으로 구매, e = 영어 음성 포함(1, 받은 금액은 달러) · 한국어만(0). 없으면 예전 등록(원)
     }
     if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || phone.length < 9) throw new Error('전화번호를 확인해 주세요');
     const V = Object.values(own); if (!V.length) throw new Error('수강할 강의를 골라 주세요');
