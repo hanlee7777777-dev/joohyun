@@ -100,6 +100,7 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS student_watch (student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, title TEXT NOT NULL, pos REAL NOT NULL, dur REAL NOT NULL, seen TEXT NOT NULL, first_at TIMESTAMPTZ NOT NULL DEFAULT now(), at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(student_id, title))`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS lessons JSONB`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS applied_at TIMESTAMPTZ`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS lang TEXT`); // 안내문 언어 (신청한 화면 언어)
   await q(`CREATE TABLE IF NOT EXISTS applies (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, contact TEXT, lessons JSONB NOT NULL, pack BOOLEAN NOT NULL DEFAULT FALSE, amount INT, lang TEXT, terms_ver TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS payer TEXT`);
   await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS cur TEXT`); // usd = 달러, 비어 있으면 원
