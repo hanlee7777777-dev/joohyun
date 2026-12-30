@@ -88,7 +88,7 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
   ]
 }
 </script>
-<script>try{var __l=localStorage.getItem('jhLang');if(__l&&__l!=='ko'){["/i18n/common.js?v=20261230b","/i18n/price.js?v=20261230c"].forEach(function(u){var k=document.createElement('link');k.rel='preload';k.as='script';k.href=u;document.head.appendChild(k);});}}catch(e){}</script>
+<script>try{var __l=localStorage.getItem('jhLang');if(__l&&__l!=='ko'){["/i18n/common.js?v=20261230b","/i18n/price.js?v=20261230d"].forEach(function(u){var k=document.createElement('link');k.rel='preload';k.as='script';k.href=u;document.head.appendChild(k);});}}catch(e){}</script>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -4288,7 +4288,7 @@ document.addEventListener('touchend', function(e){
   document.addEventListener("click",function(){ menu.style.display="none"; });
 
   var I18N = {};
-  var __jhI18nFiles = ["/i18n/common.js?v=20261230b","/i18n/price.js?v=20261230c"];
+  var __jhI18nFiles = ["/i18n/common.js?v=20261230b","/i18n/price.js?v=20261230d"];
   var __jhI18nState = 0, __jhI18nCbs = [];
   function __jhLoadI18n(cb){
     if(__jhI18nState===2){ cb(); return; }
@@ -7113,6 +7113,11 @@ function jhDoSend(type, text, skipConfirm){
         <p data-i18n-html="sp12n_p5a">늦은 밤과 새벽에도 예약하시면 시술받으실 수 있어요.</p>
       </div>
       <div class="item">
+        <h2 data-i18n="pr_inch_t">📏 인치가 아니라 내 몸에 맞춘 길이</h2>
+        <p data-i18n-html="pr_inch_1">같은 20인치라도 키와 체형에 따라 허리까지 오기도 하고, 가슴까지만 오기도 해요. 그래서 제이주현은 인치로 정하지 않고 <b>가슴선, 허리선, 배꼽선, 골반선</b>처럼 내 몸을 기준으로 길이를 맞춰요.</p>
+        <p style="margin-top:8px;" data-i18n-html="pr_inch_2">원하는 선만 골라주세요. 키와 체형, 전체 비율을 보고 가장 예쁜 길이로 디자인해 드려요.</p>
+      </div>
+      <div class="item">
         <h2 data-i18n="sp12n_h2">🎨 컬러는 두 가지로 나뉘어요</h2>
         <ul class="qaList">
           <li data-i18n-html="sp12n_c1"><b>기본컬러</b> : 1~4번, 어두운 계열</li>
@@ -7150,7 +7155,6 @@ function jhDoSend(type, text, skipConfirm){
         </table>
         <p style="margin-top:16px;font-size:15px;" data-i18n-html="sp12_option"><b>OPTION</b> · 부분시술 +5만원 &nbsp;|&nbsp; 스페셜컬러&컬러믹스 +5만원</p>
         <ul class="qaList">
-          <li style="font-size:15px;" data-i18n="sp12_li1">제이주현은 인치 개념이 없으며, 기장선으로 구분합니다</li>
           <li style="font-size:15px;" data-i18n="sp12_li2">기장선은 신체적 조건에 따라 달라지며, 평균적인 기장선이기 때문에 조금씩 차이가 날 수 있습니다</li>
         </ul>
       </div>
@@ -7178,6 +7182,7 @@ function jhDoSend(type, text, skipConfirm){
       <div class="item">
         <h2 data-i18n="sp12n_h6">🤍 다른 샵과 가격이 다른 이유</h2>
         <p data-i18n-html="sp12n_p6a">붙임머리는 샵마다 모발, 매듭 방식, 시술 시간이 모두 달라서 가격도 달라요. 제이주현은 100% 인모와 1mm 슬림 땋기로, 원장이 한 분만 맡아 시술하는 기준으로 가격을 정했어요.</p>
+        <p style="margin-top:8px;" data-i18n="pr_inch_3">길이도 인치가 아니라 고객님 체형에 맞춰 정해요.</p>
         <p style="margin-top:8px;" data-i18n-html="sp12n_p6b">그래서 <b>다른 샵 가격과 비교한 할인이나 금액 조정은 어려워요.</b> 가격을 충분히 확인하신 뒤 예약해 주세요.</p>
       </div>
     </section>
