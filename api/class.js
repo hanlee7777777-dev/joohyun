@@ -5,7 +5,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
   try {
-    if (b.action === 'login') { const e = await L.studentLogin(req, res, String(b.phone || '').slice(0, 40), String(b.code || '').slice(0, 20)); return e ? res.status(e === 'locked' ? 429 : 401).json({ error: e }) : res.json({ ok: true }); }
+    if (b.action === 'login') { const e = await L.studentLogin(req, res, String(b.phone || '').slice(0, 90), String(b.code || '').slice(0, 20)); return e ? res.status(e === 'locked' ? 429 : 401).json({ error: e }) : res.json({ ok: true }); }
     if (b.action === 'info') { await L.ensureTables(); return res.json(await L.classInfo(await L.db())); }
     if (b.action === 'apply') { const e = await L.applyNew(req, b); return e ? res.status(e === 'many' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
     const s = await L.studentOf(req);
@@ -34,6 +34,6 @@ module.exports = async (req, res) => {
     const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
     const own = L.ownedOf(s); // 안 산 강의와 기간이 끝난 강의는 영상 정보를 보내지 않음
     const c = v.course && { title: v.course.title, lessons: v.course.lessons.map((l, i) => { const id = L.lessonId(l, i); return !own || (own[id] || {}).on ? { ...l, id } : { ...l, id, clip: '', pre: '', more: l.more || '', parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) }; }) };
-    return res.json({ id: s.id, name: s.name, tail: L.phoneKey(s.phone).slice(-4), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w, own });
+    return res.json({ id: s.id, name: s.name, tail: (p => p.includes('@') ? p.replace(/^(.{1,2})[^@]*/, '$1***') : p.slice(-4))(L.phoneKey(s.phone)), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w, own });
   } catch (e) { return res.status(500).json({ error: 'err' }); }
 };

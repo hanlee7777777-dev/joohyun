@@ -413,7 +413,7 @@ const A = {
   async 'apply.delete'(q, b) { await q(`DELETE FROM applies WHERE id=$1`, [int(b.id)]); return { ok: true }; },
   async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lang, lessons, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {
-    const name = str(b.name, 50), phone = phoneNorm(b.phone), own = {};
+    const name = str(b.name, 50), phone = L.contactOf(b.phone), own = {};
     for (const [k, v] of Object.entries(b.lessons || {}).slice(0, 60)) {
       const d = int(v && v.d), s = String((v && v.s) || ''), p = int(v && v.p);
       if (!/^[a-z0-9]{1,14}$/.test(k)) continue;
@@ -421,7 +421,7 @@ const A = {
       if (p !== null && (p < 0 || p > 100000000)) throw new Error('받은 금액을 확인해 주세요');
       own[k] = { s, d, p }; if (v.b) own[k].b = 1; if (v.e === 0 || v.e === 1) own[k].e = v.e; // b = 전체 묶음으로 구매, e = 영어 음성 포함(1, 받은 금액은 달러) · 한국어만(0). 없으면 예전 등록(원)
     }
-    if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || phone.length < 9) throw new Error('전화번호를 확인해 주세요');
+    if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || phone.length < 9) throw new Error('전화번호나 이메일을 확인해 주세요');
     const V = Object.values(own); if (!V.length) throw new Error('수강할 강의를 골라 주세요');
     const st = V.map(v => v.s).sort()[0], days = Math.round((Date.parse(V.map(v => L.dayAdd(v.s, v.d)).sort().pop()) - Date.parse(st)) / 86400000); // 전체 기간 = 가장 빠른 시작일부터 가장 늦은 끝까지
     const p = [name, phone, st, days, str(b.memo, 500), JSON.stringify(own)];
@@ -429,7 +429,7 @@ const A = {
     const from = async id => { const a = int(b.apply) ? (await q(`DELETE FROM applies WHERE id=$1 RETURNING created_at, lang`, [int(b.apply)]))[0] : null; if (a) await q(`UPDATE students SET applied_at=$2, lang=$3 WHERE id=$1`, [id, a.created_at, a.lang || 'ko']); };
     if (int(b.id)) { await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5, lessons=$6::jsonb WHERE id=$7`, [...p, int(b.id)]); await from(int(b.id)); }
     else {
-      if ((await q(`SELECT 1 FROM students WHERE phone=$1`, [phone])).length) throw new Error('이미 등록된 전화번호예요');
+      if ((await q(`SELECT 1 FROM students WHERE phone=$1`, [phone])).length) throw new Error('이미 등록된 전화번호나 이메일이에요');
       const n = (await q(`INSERT INTO students(name, phone, start_day, days, memo, lessons, code) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) RETURNING id`, [...p, L.newCode()]))[0]; await from(n.id); return n;
     }
     return { ok: true };

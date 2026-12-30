@@ -153,7 +153,10 @@ async function pushAll(q, payload, onlyEndpoint) {
 const SCOOKIE = 'jh_class', SDAYS = 180, SMAX = 2; // 한 사람이 쓸 수 있는 기기 수
 const TERMS = '2026-12-29'; // 약관 날짜 (js/jh-terms.js 의 JHT_DATE 와 같게). 바꾸면 수강생이 다시 동의해야 강의가 열림
 const sha = t => crypto.createHash('sha256').update(String(t)).digest('hex');
-const phoneKey = p => { let d = String(p || '').replace(/\D/g, ''); if (/^82(0)?1\d{8,9}$/.test(d)) d = '0' + d.replace(/^820?/, ''); return d.slice(0, 20); };
+// 연락처는 전화번호 또는 이메일 (외국어 화면은 이메일로 신청). 둘 다 phone 칸에 저장
+const isMail = p => { p = String(p || ''); return p.length <= 80 && /^[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[^\s@.<>"'(),;:]{2,}$/.test(p); };
+const contactOf = p => { p = String(p || '').normalize('NFKC').trim(); return p.includes('@') ? (isMail(p) ? p.toLowerCase() : '') : p.replace(/[^0-9+]/g, '').slice(0, 20); };
+const phoneKey = p => { if (String(p || '').includes('@')) return contactOf(p); let d = String(p || '').replace(/\D/g, ''); if (/^82(0)?1\d{8,9}$/.test(d)) d = '0' + d.replace(/^820?/, ''); return d.slice(0, 20); };
 const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 const SQL_ON = `(now() AT TIME ZONE 'Asia/Seoul')::date >= s.start_day AS begun, (now() AT TIME ZONE 'Asia/Seoul')::date < s.start_day + s.days AS live, (s.start_day + s.days - 1)::text AS end_day`;
 // 로그인한 수강생. 기간이 아니면 live/begun 이 false
@@ -198,7 +201,7 @@ async function studentLogin(req, res, phone, code) {
   await q(`DELETE FROM login_fails WHERE at < now() - interval '1 day'`);
   const a = await tryCount(q, 'i:' + sha(ip).slice(0, 24), 30), b = await tryCount(q, 'p:' + pk, 5);
   if (!a || !b) return 'locked';
-  const list = pk.length >= 8 ? await q(`SELECT s.id, s.phone, s.code, ${SQL_ON} FROM students s WHERE s.code IS NOT NULL AND right(regexp_replace(s.phone, '[^0-9]', '', 'g'), 8) = $1`, [pk.slice(-8)]) : [];
+  const list = pk.includes('@') ? await q(`SELECT s.id, s.phone, s.code, ${SQL_ON} FROM students s WHERE s.code IS NOT NULL AND lower(s.phone) = $1`, [pk]) : pk.length >= 8 ? await q(`SELECT s.id, s.phone, s.code, ${SQL_ON} FROM students s WHERE s.code IS NOT NULL AND right(regexp_replace(s.phone, '[^0-9]', '', 'g'), 8) = $1`, [pk.slice(-8)]) : [];
   const c = Buffer.from(sha(String(code || '').replace(/\D/g, '')));
   const s = list.find(x => phoneKey(x.phone) === pk && crypto.timingSafeEqual(c, Buffer.from(sha(x.code))));
   if (!s) { await new Promise(r => setTimeout(r, 500)); return 'bad'; }
@@ -228,7 +231,7 @@ const sideOf = (c, en) => !en || !c ? c : { ...c, u: 1, disc: Number(c.discE) ||
 const packOff = c => { const L = c.lessons || [], d = Number(c.disc) || 0; if (!d) return 0; if (!L.length || L.some(l => l.price === null || l.price === undefined)) return d; const s = L.reduce((a, l) => a + l.price, 0), n = offOf(L.reduce((a, l) => a + offOf(l.price, Number(l.disc) || 0, c.u), 0), d, c.u); return s ? Math.round((s - n) * 100 / s) : d; };
 async function applyNew(req, b) {
   await ensureTables(); const q = await module.exports.db();
-  const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 20), pk = phoneKey(phone);
+  const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = contactOf(b.phone), pk = phoneKey(phone);
   if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
   if (!name || pk.length < 8) return 'chk'; if (b.ver !== TERMS) return 'err';
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60);
@@ -242,7 +245,7 @@ async function applyNew(req, b) {
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, lang, TERMS, eng ? 'usd' : 'krw']);
-  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + pk.slice(-4) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
+  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + sha(pk).slice(0, 8) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
   // 마지막 신청 알림이 갔는지 남겨 둠 (관리자 설정 화면에 보임)
   try { await q(`INSERT INTO settings(key, value) VALUES('push_apply', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify({ ...last, at: new Date().toISOString() })]); } catch (e) {}
   return null;
@@ -256,4 +259,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
