@@ -1046,7 +1046,10 @@ function lecPrice(l){ return l.price==null?null:lecOff(+l.price,+l.disc||0,l.u);
 function lecPack(c){ var s=0,n=0; if(!c.lessons.length||c.lessons.some(function(l){ return l.price==null; })) return null; c.lessons.forEach(function(l){ s+=+l.price; n+=lecPrice(l); }); n=lecOff(n,+c.disc||0,c.u); return {sum:s,price:n,off:s?Math.round((s-n)*100/s):0}; }
 /* 가격은 두 가지: 한국어 강의(price · disc, 원)와 영어 음성 포함 강의(usd · discE, 달러). 달러 가격을 비우면 LECUSD, 할인을 비우면 0. 서버(api/_lib.js sideOf)와 같은 식이어야 함 */
 var LECUSD=290;
-function lecSide(c,g){ if(g==='ko') return c; return Object.assign({},c,{u:1,disc:+c.discE||0,lessons:c.lessons.map(function(l){ return Object.assign({},l,{u:1,price:l.usd===null||l.usd===undefined?LECUSD:+l.usd,disc:+l.discE||0}); })}); }
+/* 달러 가격(usd)은 '받고 싶은 금액'. 손님에게는 PayPal 수수료(4.4% + 0.30달러)를 더해 5달러 단위로 올린 값이 보임. 서버(api/_lib.js feeUp)와 같은 식이어야 함 */
+function lecFeeUp(n){ return n>0?Math.ceil(((+n+.3)/.956)/5-1e-9)*5:0; }
+function lecNet(n){ return n>0?Math.round(n*.956-.3):0; } /* 손님이 n달러를 내면 수수료를 빼고 들어오는 돈 */
+function lecSide(c,g){ if(g==='ko') return c; return Object.assign({},c,{u:1,disc:+c.discE||0,lessons:c.lessons.map(function(l){ return Object.assign({},l,{u:1,price:lecFeeUp(l.usd===null||l.usd===undefined?LECUSD:+l.usd),disc:+l.discE||0}); })}); }
 function lecUsd(n){ return '$'+Number(n).toLocaleString('en-US'); }
 function lecWon(n,g){ return n==null?LECU[g].tbd:(g==='ko'?Number(n).toLocaleString('ko-KR')+'원':lecUsd(n)); }
 /* 문의 버튼 (홈페이지와 같은 디자인): 한국어는 카카오 먼저, 외국어는 DM 먼저 */
