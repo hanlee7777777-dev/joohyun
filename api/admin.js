@@ -421,7 +421,7 @@ const A = {
       if (p !== null && (p < 0 || p > 100000000)) throw new Error('받은 금액을 확인해 주세요');
       own[k] = { s, d, p }; if (v.b) own[k].b = 1; if (v.e === 0 || v.e === 1) own[k].e = v.e; // b = 전체 묶음으로 구매, e = 영어 음성 포함(1, 받은 금액은 달러) · 한국어만(0). 없으면 예전 등록(원)
     }
-    if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || phone.length < 9) throw new Error('전화번호나 이메일을 확인해 주세요');
+    if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || (!phone.includes('@') && phone.length < 9)) throw new Error('전화번호나 이메일을 확인해 주세요');
     const V = Object.values(own); if (!V.length) throw new Error('수강할 강의를 골라 주세요');
     const st = V.map(v => v.s).sort()[0], days = Math.round((Date.parse(V.map(v => L.dayAdd(v.s, v.d)).sort().pop()) - Date.parse(st)) / 86400000); // 전체 기간 = 가장 빠른 시작일부터 가장 늦은 끝까지
     const p = [name, phone, st, days, str(b.memo, 500), JSON.stringify(own)];

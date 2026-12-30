@@ -227,17 +227,19 @@ const offOf = (p, d, u) => d > 0 ? (u ? Math.round(p * (100 - d) / 100) : Math.r
 // 묶음에서 원래 가격보다 실제로 내린 비율 (강의별 할인 + 묶음 할인). 가격이 빈 강의가 있으면 묶음 할인율 그대로
 // 영어 음성 포함 강의: 달러 가격(usd, 비우면 290)과 할인(discE, 비우면 0). js/jh-class.js lecSide 와 같게
 const USD = 290;
-const sideOf = (c, en) => !en || !c ? c : { ...c, u: 1, disc: Number(c.discE) || 0, lessons: (c.lessons || []).map(l => ({ ...l, u: 1, price: l.usd === null || l.usd === undefined ? USD : Number(l.usd), disc: Number(l.discE) || 0 })) };
+// usd = 받고 싶은 금액. PayPal 수수료(4.4% + 0.30달러)를 더해 5달러 단위로 올림. js/jh-class.js lecFeeUp 과 같게
+const feeUp = n => n > 0 ? Math.ceil(((n + 0.3) / 0.956) / 5 - 1e-9) * 5 : 0;
+const sideOf = (c, en) => !en || !c ? c : { ...c, u: 1, disc: Number(c.discE) || 0, lessons: (c.lessons || []).map(l => ({ ...l, u: 1, price: feeUp(l.usd === null || l.usd === undefined ? USD : Number(l.usd)), disc: Number(l.discE) || 0 })) };
 const packOff = c => { const L = c.lessons || [], d = Number(c.disc) || 0; if (!d) return 0; if (!L.length || L.some(l => l.price === null || l.price === undefined)) return d; const s = L.reduce((a, l) => a + l.price, 0), n = offOf(L.reduce((a, l) => a + offOf(l.price, Number(l.disc) || 0, c.u), 0), d, c.u); return s ? Math.round((s - n) * 100 / s) : d; };
 async function applyNew(req, b) {
   await ensureTables(); const q = await module.exports.db();
   const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = contactOf(b.phone), pk = phoneKey(phone);
   if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
-  if (!name || pk.length < 8) return 'chk'; if (b.ver !== TERMS) return 'err';
+  if (!name || (pk.includes('@') ? false : pk.length < 8)) return 'chk'; if (b.ver !== TERMS) return 'err';
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60);
   if (!(await tryCount(q, 'a:' + sha(ip).slice(0, 24), 10))) return 'many';
   const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko', eng = lang !== 'ko'; // 외국어 화면에서 신청하면 영어 음성 포함 강의
-  const course = sideOf((await classInfo(q)).course, eng), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: eng ? USD : null, disc: 0 }));
+  const course = sideOf((await classInfo(q)).course, eng), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: eng ? feeUp(USD) : null, disc: 0 }));
   const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
   const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc, eng), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
   const amount = sum === null ? null : pack ? offOf(sum, disc, eng) : sum;
