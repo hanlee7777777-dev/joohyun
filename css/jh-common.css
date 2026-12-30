@@ -371,3 +371,9 @@ html[data-jhlang="zh"] .jhWD .e3In.lg::before{content:"点击照片即可放大�
 html[data-jhlang="zh-TW"] .jhWD .e3In.lg::before{content:"點擊照片即可放大觀看"}
 html[data-jhlang="es"] .jhWD .e3In.lg::before{content:"Toca una foto para ampliarla"}
 html[data-jhlang="hy"] .jhWD .e3In.lg::before{content:"Հպեք լուսանկարին՝ մեծացնելու համար"}
+
+/* 설명 박스 테두리 통일: 베이지·연분홍이라 안 보이던 박스를 다른 박스와 같은 분홍 선으로 */
+[id^="subPage"] .item:not([class*="jhInqForm"]):not(.jhFormNoZoom),.item.jhRateTxt,.closing,main.wrap:not(.jhWD)>section.sect,
+[id^="subPage"] div[style*="border:1px solid #f8bbd0"]{border:1px solid #f48fb1!important}
+/* 박스 안의 연분홍 박스 */
+[id^="subPage"] div[style*="background:#fff5f9"]{border:1px solid #f8bbd0!important}
