@@ -285,7 +285,7 @@ const A = {
   // 현재 접속자: 100초 안에 신호가 온 사람 (화면을 보고 있으면 40초마다 신호가 옴)
   async 'visits.live'(q) {
     await q(`DELETE FROM live_now WHERE at < now() - interval '10 minutes'`);
-    return q(`SELECT path, lang, country, device FROM live_now WHERE at > now() - interval '100 seconds' ORDER BY at DESC LIMIT 500`);
+    return q(`SELECT path, lang, country, device, (left_at IS NOT NULL OR at < now() - interval '100 seconds') AS gone, GREATEST(0, EXTRACT(EPOCH FROM now() - COALESCE(left_at, at)))::int AS ago FROM live_now WHERE COALESCE(left_at, at) > now() - interval '5 minutes' ORDER BY COALESCE(left_at, at) DESC LIMIT 500`); // gone = 최근 5분 안에 나간 사람
   },
   async 'visits.stats'(q, b) {
     const from = /^\d{4}-\d{2}-\d{2}$/.test(b.from || '') ? b.from : null, to = /^\d{4}-\d{2}-\d{2}$/.test(b.to || '') ? b.to : null;
