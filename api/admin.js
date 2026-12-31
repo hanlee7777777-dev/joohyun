@@ -178,7 +178,7 @@ const A = {
   async 'msg.save'(q, b) {
     const m = b.msg || {}, s = m.s || {}, t = (v, n) => String(v == null ? '' : v).slice(0, n), num = (v) => (Number(v) > 0 ? Math.round(Number(v)) : null);
     if (!/^\d{10,16}$/.test(String(m.id)) || !t(m.name, 40).trim()) throw new Error('손님 이름을 입력해 주세요');
-    const v = { name: t(m.name, 40).trim(), date: t(m.date, 10), time: t(m.time, 5), svc: t(m.svc, 60), dep: num(m.dep), s: { len: t(s.len, 10), col: t(s.col, 10), no: t(s.no, 30), sty: t(s.sty, 10), tip: t(s.tip, 10), add: t(s.add, 10), boss: t(s.boss, 20), sum: num(s.sum) }, kind: Number(m.kind) || 0, txt: t(m.txt, 4000) };
+    const v = { name: t(m.name, 40).trim(), date: t(m.date, 10), time: t(m.time, 5), svc: t(m.svc, 60), dep: num(m.dep), s: { len: t(s.len, 10), col: t(s.col, 10), no: t(s.no, 30), sty: t(s.sty, 10), tip: t(s.tip, 10), add: t(s.add, 10), rm: t(s.rm, 10), sh: t(s.sh, 10), boss: t(s.boss, 20), sum: num(s.sum) }, kind: Number(m.kind) || 0, txt: t(m.txt, 4000) };
     await q(`INSERT INTO settings(key, value) VALUES($1, $2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, ['msg:' + m.id, JSON.stringify(v)]);
     await q(`DELETE FROM settings WHERE key LIKE 'msg:%' AND key NOT IN (SELECT key FROM settings WHERE key LIKE 'msg:%' ORDER BY updated_at DESC LIMIT 100)`);
     return { ok: true };
