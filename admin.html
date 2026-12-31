@@ -573,7 +573,7 @@ function renderResv(){
   v.querySelectorAll('#rView button').forEach(function(b){ b.onclick=function(){ S.resvView=b.dataset.v; renderResv(); }; });
   $('#memoBtn').onclick=function(){ go('memo'); };
   $('#trBtn').onclick=function(){ go('trans'); };
-  $('#msgBtn').onclick=function(){ rcSheet({quick:1, name:'', date:S.day, time:'', svc:'붙임머리 신규', dep:null, price:null, memo:''}); };
+  $('#msgBtn').onclick=function(){ rcSheet(); };
   function shiftMonth(n){ var y=+S.day.slice(0,4), m=+S.day.slice(5,7)-1+n, d=+S.day.slice(8); var last=new Date(Date.UTC(y,m+1,0)).getUTCDate(); S.day=new Date(Date.UTC(y,m,Math.min(d,last))).toISOString().slice(0,10); }
   $('#pw1').onclick=function(){ if(month) shiftMonth(-1); else S.day=addDays(S.day,-1); renderResv(); };
   $('#nw1').onclick=function(){ if(month) shiftMonth(1); else S.day=addDays(S.day,1); renderResv(); };
@@ -623,18 +623,12 @@ function resvSheet(r, presetCustomer){
     '<label class="f"><span>상태</span><div class="seg" id="rSt">'+STATUSES.map(function(s){return '<button type="button" data-s="'+s+'" class="'+((r.status||'대기')===s?'on':'')+'">'+s+'</button>';}).join('')+'</div></label>'+
     '<label class="f"><span>메모</span><textarea class="i" id="rMemo" placeholder="요청사항, 길이·컬러 등">'+esc(r.memo||'')+'</textarea></label>'+
     '<p class="muted" style="margin:-4px 0 12px">상태를 <b>완료</b>로 저장하면 고객의 시술 기록에 자동으로 남아요.</p>'+
-    '<button type="button" class="btn line" id="rMsg" style="width:100%;margin-bottom:8px">📋 예약 확인 문구 만들기</button>'+
     '<div class="acts">'+(isNew?'':'<button class="btn red" id="rDel">삭제</button>')+'<button class="btn gray" id="rCancel">닫기</button><button class="btn" id="rSave">저장</button></div>'+
     (isNew?'':'<button class="btn line" id="rGoCust" style="width:100%;margin-top:8px">고객 정보 보기</button>'));
   var st=r.status||'대기';
   bg.querySelectorAll('#rSt button').forEach(function(b){ b.onclick=function(){ st=b.dataset.s; bg.querySelectorAll('#rSt button').forEach(function(x){x.classList.toggle('on',x===b);}); }; });
   custPicker($('#custBox',bg), cust, function(c){ cust=c; });
   $('#rCancel',bg).onclick=bg.close;
-  $('#rMsg',bg).onclick=function(){
-    if(!cust||!cust.name){ toast('고객을 먼저 선택해 주세요'); return; } if(!$('#rDate',bg).value){ toast('날짜를 선택해 주세요'); return; }
-    var so=$('#rStaff',bg), nm=so.selectedIndex>=0?so.options[so.selectedIndex].text:'', N=function(id){ var x=$(id,bg).value.replace(/[^0-9]/g,''); return x?+x:null; };
-    rcSheet({name:cust.name, date:$('#rDate',bg).value, time:$('#rTime',bg).value||'', svc:$('#rSvc',bg).value.trim(), boss:/원장/.test(nm), dep:N('#rDep'), price:N('#rPrice'), memo:$('#rMemo',bg).value}, function(m){ $('#rMemo',bg).value=m; });
-  };
   if(!isNew){
     $('#rDel',bg).onclick=function(){ if(!confirm('이 예약을 삭제할까요?'))return; api('resv.delete',{id:r.id}).then(function(){ bg.close(); toast('삭제했어요'); renderResv(); }).catch(fail); };
     $('#rGoCust',bg).onclick=function(){ bg.close(); go('cust',r.customer_id); };
@@ -651,13 +645,15 @@ function resvSheet(r, presetCustomer){
 /* ---------- 예약 확인 문구 (가격은 홈페이지 가격표와 같은 값: 가격이 바뀌면 RCP, RCT도 함께 고치기) ---------- */
 var RCP={'기본':[[43,11],[46,13],[50,15],[56,17]],'특수':[null,[53,18],[58,20],[65,22]]}, RCT={'유팁':0,'소프트팁':8,'노팁':13};
 var RCO={len:['가슴선','허리선','배꼽선','골반선'],col:['기본','특수'],sty:['생머리','웨이브'],tip:['유팁','소프트팁','노팁'],add:['없음','1회','2회','3회'],boss:['원장 직급 +15만원']};
-function rcSheet(x, onMemo){
+/* 최근에 만든 문구 10개: 이 휴대폰에만 저장 */
+function rcList(){ try{ var a=JSON.parse(localStorage.getItem('jhMsg')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function rcSheet(pick){
+  var x=pick?{name:pick.name,date:pick.date,time:pick.time,svc:pick.svc,dep:pick.dep}:{name:'',date:S.day,time:'',svc:'붙임머리 신규',dep:null}, RL=rcList(), mid=pick?pick.id:Date.now();
   var LB={len:'기장',col:'컬러',sty:'스타일',tip:'팁 종류',add:'숱 추가',boss:'원장 시술'}, isN, nt, calc=function(){ isN=!x.svc||x.svc==='붙임머리 신규'; var hr=x.time?+x.time.slice(0,2):null; nt=hr===null?0:hr===21?10:(hr>=22||hr<6)?15:0; }; calc();
-  /* 메모에 남겨 둔 [확인] 줄이 있으면 그때 고른 내용을 그대로 불러옴 */
-  var old=null, m=/^\[확인\] (.*)$/m.exec(x.memo||''); if(m){ old={}; m[1].split(' · ').forEach(function(p){ var i=p.indexOf(' '), k=p.slice(0,i), v=p.slice(i+1); ({기장:function(){old.len=v;},컬러:function(){ var s=v.split(' '); old.col=s[0]; old.no=s.slice(1).join(' '); },스타일:function(){old.sty=v;},팁:function(){old.tip=v;},숱:function(){old.add=v;},원장:function(){old.boss=RCO.boss[0];},총:function(){old.sum=+v.replace(/[^0-9]/g,'')||null;}}[k]||function(){})(); }); }
-  var s=old?Object.assign({},old):{tip:isN?'유팁':'',add:isN?'없음':'',col:isN?'기본':'',boss:x.boss?RCO.boss[0]:''}, kind=0, man=false;
-  var bg=sheet('<h2>확인 문구 만들기</h2><div class="seg" id="kK" style="margin-bottom:14px">'+['예약 확인','당일 변경','시술 끝난 뒤'].map(function(t,i){ return '<button type="button" data-i="'+i+'">'+t+'</button>'; }).join('')+'</div>'+(x.quick?'<label class="f"><span>손님 이름</span><input class="i" id="qN" maxlength="40" placeholder="예: 김서하"></label>':'')+'<div id="kF">'+
-    (x.quick?'<div class="two"><label class="f"><span>날짜</span><input class="i" type="date" id="qD" value="'+x.date+'"></label><label class="f"><span>시간</span><input class="i" type="time" id="qH" step="600"></label></div><div class="two"><label class="f"><span>시술 종류</span><input class="i" id="qS" list="svcList" value="'+esc(x.svc)+'">'+serviceList()+'</label><label class="f"><span>예약금(원)</span><input class="i" id="qP" inputmode="numeric" placeholder="0"></label></div>':'')+
+  var old=pick?pick.s:null;
+  var s=old?Object.assign({},old):{tip:isN?'유팁':'',add:isN?'없음':'',col:isN?'기본':'',boss:''}, kind=0, man=false;
+  var bg=sheet('<h2>확인 문구 만들기</h2><div class="seg" id="kK" style="margin-bottom:14px">'+['예약 확인','당일 변경','시술 끝난 뒤'].map(function(t,i){ return '<button type="button" data-i="'+i+'">'+t+'</button>'; }).join('')+'</div>'+(RL.length?'<label class="f"><span>최근 문구 불러와서 고치기</span><select class="i" id="qR"><option value="">'+(pick?'새로 만들기':'선택')+'</option>'+RL.map(function(a,i){ return '<option value="'+i+'"'+(pick&&pick.id===a.id?' selected':'')+'>'+esc(a.name)+' · '+(a.date?fmtDay(a.date):'')+(a.s.len?' · '+a.s.len:'')+'</option>'; }).join('')+'</select></label>':'')+'<label class="f"><span>손님 이름</span><input class="i" id="qN" maxlength="40" placeholder="예: 홍길동" value="'+esc(x.name)+'"></label>'+'<div id="kF">'+
+    '<div class="two"><label class="f"><span>날짜</span><input class="i" type="date" id="qD" value="'+x.date+'"></label><label class="f"><span>시간</span><input class="i" type="time" id="qH" step="600" value="'+esc(x.time)+'"></label></div><div class="two"><label class="f"><span>시술 종류</span><input class="i" id="qS" list="svcList" value="'+esc(x.svc)+'">'+serviceList()+'</label><label class="f"><span>예약금(원)</span><input class="i" id="qP" inputmode="numeric" placeholder="0" value="'+(x.dep?x.dep.toLocaleString('ko-KR'):'')+'"></label></div>'+
     Object.keys(RCO).map(function(k){ return '<div class="f" style="margin-bottom:12px"><span style="display:block;margin-bottom:6px">'+LB[k]+'</span><div class="seg" data-k="'+k+'">'+RCO[k].map(function(o){ return '<button type="button" data-v="'+o+'">'+o+'</button>'; }).join('')+'</div>'+(k==='col'?'<input class="i" id="kNo" maxlength="30" style="margin-top:8px" placeholder="컬러 번호 (예: 1번 블랙)" value="'+esc(s.no||'')+'">':'')+'</div>'; }).join('')+
     '<label class="f"><span>총 금액(원)</span><input class="i" id="kSum" inputmode="numeric" placeholder="직접 입력"></label><p class="muted" id="kWhy" style="margin:-6px 0 12px"></p></div>'+
     '<label class="f"><span>보낼 문구 <span style="font-weight:400">— 직접 고쳐도 돼요</span></span><textarea class="i" id="kT" rows="13"></textarea></label><div class="acts"><button class="btn gray" id="kX">닫기</button><button class="btn" id="kC">📋 복사하기</button></div>');
@@ -689,22 +685,19 @@ function rcSheet(x, onMemo){
   }
   bg.querySelectorAll('#kK button').forEach(function(b){ b.onclick=function(){ kind=+b.dataset.i; draw(); }; });
   bg.querySelectorAll('[data-k] button').forEach(function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k; s[k]=s[k]===b.dataset.v?'':b.dataset.v; draw(); }; });
-  if(x.quick){
-    $('#qN',bg).oninput=function(){ x.name=this.value; draw(); }; $('#qD',bg).onchange=function(){ x.date=this.value; draw(); }; $('#qH',bg).onchange=function(){ x.time=this.value; calc(); draw(); };
-    $('#qS',bg).oninput=function(){ x.svc=this.value.trim(); calc(); draw(); }; $('#qP',bg).oninput=function(){ x.dep=wonOf(this); this.value=x.dep===null?'':x.dep.toLocaleString('ko-KR'); draw(); };
-  }
+  if($('#qR',bg)) $('#qR',bg).onchange=function(){ var a=RL[+this.value], p=this.value===''?null:a; bg.remove(); setTimeout(function(){ rcSheet(p); },0); };
+  $('#qN',bg).oninput=function(){ x.name=this.value; draw(); }; $('#qD',bg).onchange=function(){ x.date=this.value; draw(); }; $('#qH',bg).onchange=function(){ x.time=this.value; calc(); draw(); };
+  $('#qS',bg).oninput=function(){ x.svc=this.value.trim(); calc(); draw(); }; $('#qP',bg).oninput=function(){ x.dep=wonOf(this); this.value=x.dep===null?'':x.dep.toLocaleString('ko-KR'); draw(); };
   $('#kNo',bg).oninput=function(){ s.no=this.value.trim(); draw(); };
   su.oninput=function(){ var n=sum(); man=!!n; su.value=n?n.toLocaleString('ko-KR'):''; if(man) draw(); else { $('#kWhy',bg).textContent=''; tx.value=text(); } }; su.onblur=function(){ if(!man) draw(); };
-  var pre=x.price||(old&&old.sum); if(pre&&pre!==auto()){ man=true; su.value=pre.toLocaleString('ko-KR'); }
+  var pre=old&&old.sum; if(pre&&pre!==auto()){ man=true; su.value=pre.toLocaleString('ko-KR'); }
   $('#kX',bg).onclick=bg.close;
   $('#kC',bg).onclick=function(){
     if(!x.name.trim()){ toast('손님 이름을 입력해 주세요'); $('#qN',bg).focus(); return; }
     if(kind!==2&&!sum()&&!confirm('총 금액이 비어 있어요. 그대로 복사할까요?')) return;
     copyText(tx.value).then(function(ok){ if(!ok){ toast('복사가 안 됐어요. 문구를 길게 눌러 복사해 주세요'); return; }
-      if(x.quick){ toast('복사했어요. 카톡에 붙여넣어 주세요'); return; } if(kind===2){ toast('복사했어요'); bg.close(); return; }
-      var q=[]; if(s.len) q.push('기장 '+s.len); if(s.col) q.push('컬러 '+s.col+(s.no?' '+s.no.replace(/ · /g,' '):'')); if(s.sty) q.push('스타일 '+s.sty); if(s.tip) q.push('팁 '+s.tip); if(s.add) q.push('숱 '+s.add); if(s.boss) q.push('원장 직급'); if(sum()) q.push('총 '+W(sum()));
-      var l='[확인] '+q.join(' · '), mm=x.memo||''; onMemo(/^\[확인\] .*$/m.test(mm)?mm.replace(/^\[확인\] .*$/m,function(){return l;}):(mm.trim()?mm.replace(/\s+$/,'')+'\n':'')+l);
-      bg.close(); toast('복사했어요. 예약도 저장을 눌러주세요'); });
+      if(kind!==2) try{ var a={id:mid,name:x.name.trim(),date:x.date,time:x.time,svc:x.svc,dep:x.dep,s:Object.assign({},s,{sum:sum()})}; localStorage.setItem('jhMsg',JSON.stringify([a].concat(rcList().filter(function(b){ return b.id!==a.id; })).slice(0,10))); }catch(e){}
+      toast('복사했어요. 카톡에 붙여넣어 주세요'); });
   };
   draw();
 }
