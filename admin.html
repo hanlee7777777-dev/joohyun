@@ -645,18 +645,19 @@ function resvSheet(r, presetCustomer){
 /* ---------- 예약 확인 문구 (가격은 홈페이지 가격표와 같은 값: 가격이 바뀌면 RCP, RCT도 함께 고치기) ---------- */
 var RCP={'기본':[[43,11],[46,13],[50,15],[56,17]],'특수':[null,[53,18],[58,20],[65,22]]}, RCT={'유팁':0,'소프트팁':8,'노팁':13};
 var RCO={len:['가슴선','허리선','배꼽선','골반선'],col:['기본','특수'],sty:['생머리','웨이브'],tip:['유팁','소프트팁','노팁'],add:['없음','1회','2회','3회'],boss:['원장 직급 +15만원']};
-/* 최근에 만든 문구 10개: 이 휴대폰에만 저장 */
-function rcList(){ try{ var a=JSON.parse(localStorage.getItem('jhMsg')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-function rcSheet(pick){
-  var x=pick?{name:pick.name,date:pick.date,time:pick.time,svc:pick.svc,dep:pick.dep}:{name:'',date:S.day,time:'',svc:'붙임머리 신규',dep:null}, RL=rcList(), mid=pick?pick.id:Date.now();
+/* 저장한 문구는 서버에 보관(최근 100개). 예전에 휴대폰에만 저장된 것은 한 번 서버로 옮김 */
+function rcList(){ var o=[]; try{ o=JSON.parse(localStorage.getItem('jhMsg')||'[]')||[]; }catch(e){}
+  return o.reduce(function(p,m){ return p.then(function(){ return api('msg.save',{msg:m}); }); },Promise.resolve()).then(function(){ if(o.length) try{ localStorage.removeItem('jhMsg'); }catch(e){} return api('msg.list'); }); }
+function rcSheet(pick, RL){
+  var x=pick?{name:pick.name,date:pick.date,time:pick.time,svc:pick.svc,dep:pick.dep}:{name:'',date:S.day,time:'',svc:'붙임머리 신규',dep:null}, mid=pick?pick.id:String(Date.now()), edt=false;
   var LB={len:'기장',col:'컬러',sty:'스타일',tip:'팁 종류',add:'숱 추가',boss:'원장 시술'}, isN, nt, calc=function(){ isN=!x.svc||x.svc==='붙임머리 신규'; var hr=x.time?+x.time.slice(0,2):null; nt=hr===null?0:hr===21?10:(hr>=22||hr<6)?15:0; }; calc();
   var old=pick?pick.s:null;
   var s=old?Object.assign({},old):{tip:isN?'유팁':'',add:isN?'없음':'',col:isN?'기본':'',boss:''}, kind=0, man=false;
-  var bg=sheet('<h2>확인 문구 만들기</h2><div class="seg" id="kK" style="margin-bottom:14px">'+['예약 확인','당일 변경','시술 끝난 뒤'].map(function(t,i){ return '<button type="button" data-i="'+i+'">'+t+'</button>'; }).join('')+'</div>'+(RL.length?'<label class="f"><span>최근 문구 불러와서 고치기</span><select class="i" id="qR"><option value="">'+(pick?'새로 만들기':'선택')+'</option>'+RL.map(function(a,i){ return '<option value="'+i+'"'+(pick&&pick.id===a.id?' selected':'')+'>'+esc(a.name)+' · '+(a.date?fmtDay(a.date):'')+(a.s.len?' · '+a.s.len:'')+'</option>'; }).join('')+'</select></label>':'')+'<label class="f"><span>손님 이름</span><input class="i" id="qN" maxlength="40" placeholder="예: 홍길동" value="'+esc(x.name)+'"></label>'+'<div id="kF">'+
+  var bg=sheet('<h2>확인 문구 만들기</h2><div class="seg" id="kK" style="margin-bottom:14px">'+['예약 확인','당일 변경','시술 끝난 뒤'].map(function(t,i){ return '<button type="button" data-i="'+i+'">'+t+'</button>'; }).join('')+'</div>'+'<div class="f" id="qB" style="display:none;margin-bottom:12px"><span style="display:block;margin-bottom:6px">저장한 문구 불러와서 고치기</span><div class="row" style="gap:6px"><select class="i grow" id="qR" style="min-width:0"></select><button type="button" class="btn sm gray" id="qX" style="flex:none'+(pick?'':';display:none')+'">삭제</button></div></div>'+'<label class="f"><span>손님 이름</span><input class="i" id="qN" maxlength="40" placeholder="예: 홍길동" value="'+esc(x.name)+'"></label>'+'<div id="kF">'+
     '<div class="two"><label class="f"><span>날짜</span><input class="i" type="date" id="qD" value="'+x.date+'"></label><label class="f"><span>시간</span><input class="i" type="time" id="qH" step="600" value="'+esc(x.time)+'"></label></div><div class="two"><label class="f"><span>시술 종류</span><input class="i" id="qS" list="svcList" value="'+esc(x.svc)+'">'+serviceList()+'</label><label class="f"><span>예약금(원)</span><input class="i" id="qP" inputmode="numeric" placeholder="0" value="'+(x.dep?x.dep.toLocaleString('ko-KR'):'')+'"></label></div>'+
     Object.keys(RCO).map(function(k){ return '<div class="f" style="margin-bottom:12px"><span style="display:block;margin-bottom:6px">'+LB[k]+'</span><div class="seg" data-k="'+k+'">'+RCO[k].map(function(o){ return '<button type="button" data-v="'+o+'">'+o+'</button>'; }).join('')+'</div>'+(k==='col'?'<input class="i" id="kNo" maxlength="30" style="margin-top:8px" placeholder="컬러 번호 (예: 1번 블랙)" value="'+esc(s.no||'')+'">':'')+'</div>'; }).join('')+
     '<label class="f"><span>총 금액(원)</span><input class="i" id="kSum" inputmode="numeric" placeholder="직접 입력"></label><p class="muted" id="kWhy" style="margin:-6px 0 12px"></p></div>'+
-    '<label class="f"><span>보낼 문구 <span style="font-weight:400">— 직접 고쳐도 돼요</span></span><textarea class="i" id="kT" rows="13"></textarea></label><div class="acts"><button class="btn gray" id="kX">닫기</button><button class="btn" id="kC">📋 복사하기</button></div>');
+    '<label class="f"><span>보낼 문구 <span style="font-weight:400">— 직접 고쳐도 돼요</span></span><textarea class="i" id="kT" rows="13"></textarea></label><div class="acts"><button class="btn gray" id="kX">닫기</button><button class="btn line" id="kS">저장</button><button class="btn" id="kC" style="flex:1.6">📋 복사</button></div>');
   var su=$('#kSum',bg), tx=$('#kT',bg), W=function(n){ return n.toLocaleString('ko-KR')+'원'; }, sum=function(){ return +su.value.replace(/[^0-9]/g,'')||null; };
   function auto(){ if(!isN||!s.len||!s.col) return null; var p=RCP[s.col][RCO.len.indexOf(s.len)]; if(!p) return null; return (p[0]+p[1]*Math.max(0,RCO.add.indexOf(s.add))+(RCT[s.tip]||0)+nt+(s.boss?15:0))*10000; }
   function when(){ var h=+x.time.slice(0,2), mi=+x.time.slice(3,5); return fmtDay(x.date)+(x.time?' '+(h<6?'새벽':h<12?'오전':'오후')+' '+(h%12||12)+'시'+(mi?' '+mi+'분':''):''); }
@@ -681,11 +682,18 @@ function rcSheet(pick){
     bg.querySelectorAll('[data-k]').forEach(function(g){ g.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',s[g.dataset.k]===b.dataset.v); b.disabled=g.dataset.k==='len'&&s.col==='특수'&&b.dataset.v==='가슴선'; b.style.opacity=b.disabled?.35:''; }); });
     var a=auto(); if(!man) su.value=a?a.toLocaleString('ko-KR'):'';
     $('#kWhy',bg).textContent=man?'직접 입력한 금액이에요. 비우면 다시 자동으로 계산해요.':a?'가격표로 자동 계산했어요'+(nt?' · 야간 '+nt+'만원 포함':'')+'. 다르면 고쳐 주세요.':isN?'기장을 고르면 자동으로 계산돼요.':'이 시술은 금액을 직접 입력해 주세요.';
-    tx.value=text();
+    tx.value=text(); edt=false;
   }
+  tx.oninput=function(){ edt=true; };
   bg.querySelectorAll('#kK button').forEach(function(b){ b.onclick=function(){ kind=+b.dataset.i; draw(); }; });
   bg.querySelectorAll('[data-k] button').forEach(function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k; s[k]=s[k]===b.dataset.v?'':b.dataset.v; draw(); }; });
-  if($('#qR',bg)) $('#qR',bg).onchange=function(){ var a=RL[+this.value], p=this.value===''?null:a; bg.remove(); setTimeout(function(){ rcSheet(p); },0); };
+  function list(L){ RL=L; $('#qB',bg).style.display=L.length?'':'none'; $('#qR',bg).innerHTML='<option value="">'+(pick?'새로 만들기':'선택 ('+L.length+'개)')+'</option>'+L.map(function(a,i){ return '<option value="'+i+'"'+(String(a.id)===mid?' selected':'')+'>'+esc(a.name)+(a.date?' · '+fmtDay(a.date):'')+(a.s.len?' · '+a.s.len:'')+'</option>'; }).join(''); }
+  function swap(p){ bg.remove(); rcSheet(p,RL); }
+  if(RL) list(RL); else rcList().then(function(L){ if(bg.isConnected) list(L); }).catch(fail);
+  $('#qR',bg).onchange=function(){ swap(this.value===''?null:RL[+this.value]); };
+  $('#qX',bg).onclick=function(){ if(!confirm(pick.name+'님 문구를 삭제할까요?')) return; api('msg.delete',{id:pick.id}).then(function(){ RL=RL.filter(function(a){ return a.id!==pick.id; }); swap(null); toast('삭제했어요'); }).catch(fail); };
+  function keep(){ var a={id:mid,name:x.name.trim(),date:x.date,time:x.time,svc:x.svc,dep:x.dep,s:Object.assign({},s,{sum:sum()}),kind:kind,txt:edt?tx.value:''}; return api('msg.save',{msg:a}).then(function(){ pick=pick||a; $('#qX',bg).style.display=''; list([a].concat((RL||[]).filter(function(b){ return b.id!==a.id; }))); }); }
+  function named(){ if(x.name.trim()) return true; toast('손님 이름을 입력해 주세요'); $('#qN',bg).focus(); return false; }
   $('#qN',bg).oninput=function(){ x.name=this.value; draw(); }; $('#qD',bg).onchange=function(){ x.date=this.value; draw(); }; $('#qH',bg).onchange=function(){ x.time=this.value; calc(); draw(); };
   $('#qS',bg).oninput=function(){ x.svc=this.value.trim(); calc(); draw(); }; $('#qP',bg).oninput=function(){ x.dep=wonOf(this); this.value=x.dep===null?'':x.dep.toLocaleString('ko-KR'); draw(); };
   $('#kNo',bg).oninput=function(){ s.no=this.value.trim(); draw(); };
@@ -693,13 +701,14 @@ function rcSheet(pick){
   var pre=old&&old.sum; if(pre&&pre!==auto()){ man=true; su.value=pre.toLocaleString('ko-KR'); }
   $('#kX',bg).onclick=bg.close;
   $('#kC',bg).onclick=function(){
-    if(!x.name.trim()){ toast('손님 이름을 입력해 주세요'); $('#qN',bg).focus(); return; }
+    if(!named()) return;
     if(kind!==2&&!sum()&&!confirm('총 금액이 비어 있어요. 그대로 복사할까요?')) return;
     copyText(tx.value).then(function(ok){ if(!ok){ toast('복사가 안 됐어요. 문구를 길게 눌러 복사해 주세요'); return; }
-      if(kind!==2) try{ var a={id:mid,name:x.name.trim(),date:x.date,time:x.time,svc:x.svc,dep:x.dep,s:Object.assign({},s,{sum:sum()})}; localStorage.setItem('jhMsg',JSON.stringify([a].concat(rcList().filter(function(b){ return b.id!==a.id; })).slice(0,10))); }catch(e){}
-      toast('복사했어요. 카톡에 붙여넣어 주세요'); });
+      toast('복사했어요. 카톡에 붙여넣어 주세요'); if(kind!==2) keep().catch(fail); });
   };
-  draw();
+  $('#kS',bg).onclick=function(){ if(!named()) return; var b=this; b.disabled=true; keep().then(function(){ toast('저장했어요'); }).catch(fail).then(function(){ b.disabled=false; }); };
+  if(pick&&pick.txt) kind=pick.kind||0;
+  draw(); if(pick&&pick.txt){ tx.value=pick.txt; edt=true; }
 }
 
 function custPicker(box, cust, onChange){
