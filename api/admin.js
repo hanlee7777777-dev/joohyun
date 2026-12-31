@@ -425,7 +425,7 @@ const A = {
   async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
   /* 1:1 결제 문의 */
   async 'ask.list'(q) {
-    const A = await q(`SELECT id, name, contact, lang, unread, amt, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 100`), M = {};
+    const A = await q(`SELECT id, name, contact, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 100`), M = {};
     if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
     return A.map(a => ({ ...a, msgs: M[a.id] || [] }));
   },
@@ -436,17 +436,18 @@ const A = {
     await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'a',$2,$3)`, [id, text, a.lang === 'ko' ? null : tr]);
     await q(`UPDATE asks SET unread=FALSE, last_at=now() WHERE id=$1`, [id]); return { ok: true };
   },
-  /* 확인 번호를 잊은 손님: 새 번호로 바꿈 (이 번호는 다시 볼 수 없음) */
+  /* 확인 번호를 잊은 손님: 새 번호로 바꿈  */
   /* PayPal 받는 계정: PayPal.Me 링크 또는 이메일 (서버에만 저장) */
-  async 'pp.get'(q) { const r = (await q(`SELECT value FROM settings WHERE key='paypal'`))[0]; return { v: r ? r.value : '' }; },
+  async 'pp.get'(q) { const o = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('paypal','bank')`)) o[r.key] = r.value; return { v: o.paypal || '', bank: o.bank === undefined ? '신한은행 110-385-002203 한주현' : o.bank }; }, // 처음 값은 홈 예약금 팝업과 같은 계좌
   async 'pp.save'(q, b) {
+    if (b.k === 'bank') { const v = String(b.v || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (!/\d{2,}-?\d{2,}/.test(v)) throw new Error('은행, 계좌번호, 예금주를 확인해 주세요'); await q(`INSERT INTO settings(key, value) VALUES('bank', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { v }; }
     let v = String(b.v || '').normalize('NFKC').trim(); const m = /^(?:https?:\/\/)?(?:www\.)?(?:paypal\.me|paypal\.com\/paypalme)\/([A-Za-z0-9._-]{1,60})(?:\/.*)?$/i.exec(v);
     if (m) v = 'https://paypal.me/' + m[1]; else if (v && (!v.includes('@') || !L.contactOf(v))) throw new Error('PayPal.Me 링크나 이메일 주소를 확인해 주세요');
     if (v) await q(`INSERT INTO settings(key, value) VALUES('paypal', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); else await q(`DELETE FROM settings WHERE key='paypal'`);
     return { v };
   },
   async 'ask.pin'(q, b) {
-    const pin = String(require('crypto').randomInt(0, 10000)).padStart(4, '0'), r = await q(`UPDATE asks SET pin=$2, fails=0 WHERE id=$1 RETURNING ckey`, [int(b.id), L.pinHash(pin)]); if (!r.length) throw new Error('삭제된 문의예요');
+    const pin = String(require('crypto').randomInt(0, 10000)).padStart(4, '0'), r = await q(`UPDATE asks SET pin=$2, pinv=$3, fails=0 WHERE id=$1 RETURNING ckey`, [int(b.id), L.pinHash(pin), pin]); if (!r.length) throw new Error('삭제된 문의예요');
     await q(`DELETE FROM ask_toks WHERE ask_id=$1`, [int(b.id)]); return { pin };
   },
   async 'ask.done'(q, b) { await q(`UPDATE asks SET unread=FALSE WHERE id=$1`, [int(b.id)]); return { ok: true }; },
