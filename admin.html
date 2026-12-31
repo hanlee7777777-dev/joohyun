@@ -127,7 +127,7 @@ textarea.i{min-height:80px;resize:vertical}
 .log{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f6e6ed;font-size:14px}
 .log:last-child{border-bottom:0}
 .gpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gpick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:700;color:#6b5a64}.gpick button.on{background:var(--pk);border-color:var(--pk);color:#fff}
-.rtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px}.rtop .seg{margin:0;grid-column:2;grid-row:1}.rtop .trBtn{justify-self:start;grid-column:1;grid-row:1}.memoBtn{justify-self:end;grid-column:3;grid-row:1;border:1px solid var(--line);background:#fff;color:#c2185b;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(194,24,91,.08)}.memoBtn:active{background:#fde4ef}
+.rtop{display:flex;gap:6px;margin-bottom:10px}.rtop .memoBtn{flex:1 1 auto;padding:9px 4px}.rday{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.rday .seg{margin:0;flex-wrap:nowrap}.rday .i{width:auto;flex:0 1 auto;min-width:0;padding:6px 8px}.memoBtn{border:1px solid var(--line);background:#fff;color:#c2185b;font:inherit;font-size:14px;font-weight:800;padding:8px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(194,24,91,.08)}.memoBtn:active{background:#fde4ef}
 .card.memo .men{white-space:pre-wrap;font-size:14.5px;line-height:1.5;word-break:break-word;background:#f7f3f6;border-radius:10px;padding:9px 11px;margin-top:10px;color:#3d2f38;-webkit-user-select:text;user-select:text}.card.memo .men .ml{display:block;font-size:11px;font-weight:800;color:#8a7a86;letter-spacing:.5px;margin-bottom:3px}.btn.mEnBtn{background:#6b4f63}
 .track.split{display:flex}.track.split i{display:block;height:100%}.track.split i.e{background:#c2185b;border-radius:99px 0 0 99px}.track.split i.in{background:#f48fb1}.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}.lgE{background:#c2185b}.lgI{background:#f48fb1}.flow{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #f3e6ec;font-size:14px}.flow:last-child{border-bottom:0}.flow .fa{color:#c2185b;font-weight:800}.flow .fn{margin-left:auto;font-weight:800;color:#c2185b}
 .sec-title{font-weight:800;font-size:16px;color:#c2185b;margin:18px 4px 8px}
@@ -566,13 +566,14 @@ function renderResv(){
   var month=S.resvView==='month', v=$('#view'), ws, we, mFirst;
   if(month){ mFirst=S.day.slice(0,8)+'01'; var nm=new Date(Date.UTC(+S.day.slice(0,4),+S.day.slice(5,7),1)).toISOString().slice(0,10); ws=weekStart(mFirst); we=addDays(weekStart(addDays(nm,-1)),7); }
   else { ws=weekStart(S.day); we=addDays(ws,7); }
-  v.innerHTML=clipBtn()+'<div class="rtop"><button class="memoBtn trBtn" id="trBtn" type="button">🌐 번역기</button><button class="memoBtn" id="memoBtn" type="button">📝 메모장</button><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div></div>'+
+  v.innerHTML=clipBtn()+'<div class="rtop"><button class="memoBtn trBtn" id="trBtn" type="button">🌐 번역기</button><button class="memoBtn" id="memoBtn" type="button">📝 메모장</button><button class="memoBtn" id="msgBtn" type="button">📋 확인 문구</button></div>'+
     '<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+(month?(+S.day.slice(0,4))+'년 '+(+S.day.slice(5,7))+'월':fmtDay(S.day))+'</div><button class="iconbtn" id="nw1">›</button></div>'+
-    '<div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'" style="width:auto;padding:6px 10px"></div>'+
+    '<div class="rday"><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'"></div>'+
     (month?'<div class="mcal" id="week"></div><div class="sec-h" style="margin:12px 2px 8px"><h3>'+fmtDay(S.day)+'</h3></div>':'<div class="week" id="week"></div>')+'<div class="sum" id="sum"></div><div id="dayList"><div class="empty">불러오는 중…</div></div>';
   v.querySelectorAll('#rView button').forEach(function(b){ b.onclick=function(){ S.resvView=b.dataset.v; renderResv(); }; });
   $('#memoBtn').onclick=function(){ go('memo'); };
   $('#trBtn').onclick=function(){ go('trans'); };
+  $('#msgBtn').onclick=function(){ rcSheet({quick:1, name:'', date:S.day, time:'', svc:'붙임머리 신규', dep:null, price:null, memo:''}); };
   function shiftMonth(n){ var y=+S.day.slice(0,4), m=+S.day.slice(5,7)-1+n, d=+S.day.slice(8); var last=new Date(Date.UTC(y,m+1,0)).getUTCDate(); S.day=new Date(Date.UTC(y,m,Math.min(d,last))).toISOString().slice(0,10); }
   $('#pw1').onclick=function(){ if(month) shiftMonth(-1); else S.day=addDays(S.day,-1); renderResv(); };
   $('#nw1').onclick=function(){ if(month) shiftMonth(1); else S.day=addDays(S.day,1); renderResv(); };
@@ -651,21 +652,21 @@ function resvSheet(r, presetCustomer){
 var RCP={'기본':[[43,11],[46,13],[50,15],[56,17]],'특수':[null,[53,18],[58,20],[65,22]]}, RCT={'유팁':0,'소프트팁':8,'노팁':13};
 var RCO={len:['가슴선','허리선','배꼽선','골반선'],col:['기본','특수'],sty:['생머리','웨이브'],tip:['유팁','소프트팁','노팁'],add:['없음','1회','2회','3회'],boss:['원장 직급 +15만원']};
 function rcSheet(x, onMemo){
-  var LB={len:'기장',col:'컬러',sty:'스타일',tip:'팁 종류',add:'숱 추가',boss:'원장 시술'}, isN=!x.svc||x.svc==='붙임머리 신규';
+  var LB={len:'기장',col:'컬러',sty:'스타일',tip:'팁 종류',add:'숱 추가',boss:'원장 시술'}, isN, nt, calc=function(){ isN=!x.svc||x.svc==='붙임머리 신규'; var hr=x.time?+x.time.slice(0,2):null; nt=hr===null?0:hr===21?10:(hr>=22||hr<6)?15:0; }; calc();
   /* 메모에 남겨 둔 [확인] 줄이 있으면 그때 고른 내용을 그대로 불러옴 */
   var old=null, m=/^\[확인\] (.*)$/m.exec(x.memo||''); if(m){ old={}; m[1].split(' · ').forEach(function(p){ var i=p.indexOf(' '), k=p.slice(0,i), v=p.slice(i+1); ({기장:function(){old.len=v;},컬러:function(){ var s=v.split(' '); old.col=s[0]; old.no=s.slice(1).join(' '); },스타일:function(){old.sty=v;},팁:function(){old.tip=v;},숱:function(){old.add=v;},원장:function(){old.boss=RCO.boss[0];},총:function(){old.sum=+v.replace(/[^0-9]/g,'')||null;}}[k]||function(){})(); }); }
   var s=old?Object.assign({},old):{tip:isN?'유팁':'',add:isN?'없음':'',col:isN?'기본':'',boss:x.boss?RCO.boss[0]:''}, kind=0, man=false;
-  var bg=sheet('<h2>확인 문구 만들기</h2><div class="seg" id="kK" style="margin-bottom:14px">'+['예약 확인','당일 변경','시술 끝난 뒤'].map(function(t,i){ return '<button type="button" data-i="'+i+'">'+t+'</button>'; }).join('')+'</div><div id="kF">'+
+  var bg=sheet('<h2>확인 문구 만들기</h2><div class="seg" id="kK" style="margin-bottom:14px">'+['예약 확인','당일 변경','시술 끝난 뒤'].map(function(t,i){ return '<button type="button" data-i="'+i+'">'+t+'</button>'; }).join('')+'</div>'+(x.quick?'<label class="f"><span>손님 이름</span><input class="i" id="qN" maxlength="40" placeholder="예: 김서하"></label>':'')+'<div id="kF">'+
+    (x.quick?'<div class="two"><label class="f"><span>날짜</span><input class="i" type="date" id="qD" value="'+x.date+'"></label><label class="f"><span>시간</span><input class="i" type="time" id="qH" step="600"></label></div><div class="two"><label class="f"><span>시술 종류</span><input class="i" id="qS" list="svcList" value="'+esc(x.svc)+'">'+serviceList()+'</label><label class="f"><span>예약금(원)</span><input class="i" id="qP" inputmode="numeric" placeholder="0"></label></div>':'')+
     Object.keys(RCO).map(function(k){ return '<div class="f" style="margin-bottom:12px"><span style="display:block;margin-bottom:6px">'+LB[k]+'</span><div class="seg" data-k="'+k+'">'+RCO[k].map(function(o){ return '<button type="button" data-v="'+o+'">'+o+'</button>'; }).join('')+'</div>'+(k==='col'?'<input class="i" id="kNo" maxlength="30" style="margin-top:8px" placeholder="컬러 번호 (예: 1번 블랙)" value="'+esc(s.no||'')+'">':'')+'</div>'; }).join('')+
     '<label class="f"><span>총 금액(원)</span><input class="i" id="kSum" inputmode="numeric" placeholder="직접 입력"></label><p class="muted" id="kWhy" style="margin:-6px 0 12px"></p></div>'+
     '<label class="f"><span>보낼 문구 <span style="font-weight:400">— 직접 고쳐도 돼요</span></span><textarea class="i" id="kT" rows="13"></textarea></label><div class="acts"><button class="btn gray" id="kX">닫기</button><button class="btn" id="kC">📋 복사하기</button></div>');
   var su=$('#kSum',bg), tx=$('#kT',bg), W=function(n){ return n.toLocaleString('ko-KR')+'원'; }, sum=function(){ return +su.value.replace(/[^0-9]/g,'')||null; };
-  var hr=x.time?+x.time.slice(0,2):null, nt=hr===null?0:hr===21?10:(hr>=22||hr<6)?15:0;
   function auto(){ if(!isN||!s.len||!s.col) return null; var p=RCP[s.col][RCO.len.indexOf(s.len)]; if(!p) return null; return (p[0]+p[1]*Math.max(0,RCO.add.indexOf(s.add))+(RCT[s.tip]||0)+nt+(s.boss?15:0))*10000; }
   function when(){ var h=+x.time.slice(0,2), mi=+x.time.slice(3,5); return fmtDay(x.date)+(x.time?' '+(h<6?'새벽':h<12?'오전':'오후')+' '+(h%12||12)+'시'+(mi?' '+mi+'분':''):''); }
   function colT(o){ return o.no||(o.col?o.col+'컬러':''); }
   function text(){
-    var n=x.name.trim().replace(/님$/,'')+'님, ', S2=sum(), L=[];
+    var n=(x.name.trim().replace(/님$/,'')||'○○')+'님, ', S2=sum(), L=[];
     if(kind===2) return n+'오늘 시술받으시느라 고생 많으셨어요🎀\n\n✔ 빗질은 매듭 부분을 손으로 살짝 잡고 끝부분부터 천천히 해주세요.\n✔ 머리를 감은 뒤에는 매듭 부분까지 잘 말려주세요.\n✔ 100% 인모라 빗질하실 때 머리카락이 조금씩 빠질 수 있어요. 많이 빠진다고 느껴지시면 사진과 함께 바로 알려주세요.\n✔ 자연스럽게 빠진 가닥은 시술 후 14일 이내, 10가닥까지 무상으로 다시 붙여드려요. 빠진 가닥은 버리지 말고 꼭 보관해 주세요!\n\n궁금한 점은 언제든 편하게 연락 주세요😊';
     var inc=[]; if(isN&&!man&&auto()){ if(nt) inc.push('야간 '+nt+'만원'); if(s.boss) inc.push('원장 직급 15만원'); }
     if(kind===1){
@@ -674,7 +675,7 @@ function rcSheet(x, onMemo){
       if(S2) L.push('💰 최종 금액: '+(o.sum&&o.sum!==S2?W(o.sum)+' → ':'')+W(S2)+(inc.length?'\n    ('+inc.join(', ')+' 포함)':''));
       return n+'오늘 상담하면서 바뀐 내용 확인 부탁드려요😊\n\n'+L.join('\n')+'\n\n이대로 시술 시작해도 괜찮으시면 "네"라고 답장 부탁드려요!';
     }
-    L.push('📅 날짜: '+when()); if(x.svc) L.push('✂️ 시술: '+x.svc); if(s.len) L.push('📏 기장: '+s.len); if(colT(s)) L.push('🎨 컬러: '+colT(s)); if(s.sty) L.push('💇 스타일: '+s.sty); if(s.tip) L.push('🎀 팁 종류: '+s.tip+(s.tip==='유팁'?' (기본팁)':'')); if(s.add) L.push('➕ 숱 추가: '+s.add); if(s.boss) L.push('👑 원장 직급 시술');
+    if(x.date) L.push('📅 날짜: '+when()); if(x.svc) L.push('✂️ 시술: '+x.svc); if(s.len) L.push('📏 기장: '+s.len); if(colT(s)) L.push('🎨 컬러: '+colT(s)); if(s.sty) L.push('💇 스타일: '+s.sty); if(s.tip) L.push('🎀 팁 종류: '+s.tip+(s.tip==='유팁'?' (기본팁)':'')); if(s.add) L.push('➕ 숱 추가: '+s.add); if(s.boss) L.push('👑 원장 직급 시술');
     if(S2) L.push('💰 총 금액: '+W(S2)+(inc.length?'\n    ('+inc.join(', ')+' 포함)':'')); if(x.dep) L.push('💳 예약금: '+W(x.dep)+(S2?' (총 금액에 포함)':''));
     return n+'예약 내용 확인 부탁드려요😊\n\n'+L.join('\n')+'\n\n'+(s.len?'✔ 기장선은 평균 신체 비율 기준이라, 키와 체형에 따라 실제로 닿는 위치는 조금 다를 수 있어요.\n✔ 금액은 시술에 사용하는 피스의 기장을 기준으로 정해져요.\n✔ 피스는 예약금 확인 후 위 내용대로 주문해 드려요.\n\n':'')+'맞으시면 "네, 맞아요"라고 답장 부탁드려요! 바꾸고 싶은 부분이 있으면 '+(s.len?'주문 전에 ':'')+'편하게 말씀해 주세요🎀';
   }
@@ -688,14 +689,19 @@ function rcSheet(x, onMemo){
   }
   bg.querySelectorAll('#kK button').forEach(function(b){ b.onclick=function(){ kind=+b.dataset.i; draw(); }; });
   bg.querySelectorAll('[data-k] button').forEach(function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k; s[k]=s[k]===b.dataset.v?'':b.dataset.v; draw(); }; });
+  if(x.quick){
+    $('#qN',bg).oninput=function(){ x.name=this.value; draw(); }; $('#qD',bg).onchange=function(){ x.date=this.value; draw(); }; $('#qH',bg).onchange=function(){ x.time=this.value; calc(); draw(); };
+    $('#qS',bg).oninput=function(){ x.svc=this.value.trim(); calc(); draw(); }; $('#qP',bg).oninput=function(){ x.dep=wonOf(this); this.value=x.dep===null?'':x.dep.toLocaleString('ko-KR'); draw(); };
+  }
   $('#kNo',bg).oninput=function(){ s.no=this.value.trim(); draw(); };
   su.oninput=function(){ var n=sum(); man=!!n; su.value=n?n.toLocaleString('ko-KR'):''; if(man) draw(); else { $('#kWhy',bg).textContent=''; tx.value=text(); } }; su.onblur=function(){ if(!man) draw(); };
   var pre=x.price||(old&&old.sum); if(pre&&pre!==auto()){ man=true; su.value=pre.toLocaleString('ko-KR'); }
   $('#kX',bg).onclick=bg.close;
   $('#kC',bg).onclick=function(){
+    if(!x.name.trim()){ toast('손님 이름을 입력해 주세요'); $('#qN',bg).focus(); return; }
     if(kind!==2&&!sum()&&!confirm('총 금액이 비어 있어요. 그대로 복사할까요?')) return;
     copyText(tx.value).then(function(ok){ if(!ok){ toast('복사가 안 됐어요. 문구를 길게 눌러 복사해 주세요'); return; }
-      if(kind===2){ toast('복사했어요'); bg.close(); return; }
+      if(x.quick){ toast('복사했어요. 카톡에 붙여넣어 주세요'); return; } if(kind===2){ toast('복사했어요'); bg.close(); return; }
       var q=[]; if(s.len) q.push('기장 '+s.len); if(s.col) q.push('컬러 '+s.col+(s.no?' '+s.no.replace(/ · /g,' '):'')); if(s.sty) q.push('스타일 '+s.sty); if(s.tip) q.push('팁 '+s.tip); if(s.add) q.push('숱 '+s.add); if(s.boss) q.push('원장 직급'); if(sum()) q.push('총 '+W(sum()));
       var l='[확인] '+q.join(' · '), mm=x.memo||''; onMemo(/^\[확인\] .*$/m.test(mm)?mm.replace(/^\[확인\] .*$/m,function(){return l;}):(mm.trim()?mm.replace(/\s+$/,'')+'\n':'')+l);
       bg.close(); toast('복사했어요. 예약도 저장을 눌러주세요'); });
