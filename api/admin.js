@@ -171,6 +171,19 @@ const A = {
     const text = str(b.text, 5000); if (!text) return { text: '', src: '' };
     return translate(text, String(b.sl || 'auto'), String(b.tl || 'en'));
   },
+  /* 예약 확인 문구: 한 건씩 따로 저장 (msg:번호), 최근 100건 */
+  async 'msg.list'(q) {
+    return (await q(`SELECT key, value FROM settings WHERE key LIKE 'msg:%' ORDER BY updated_at DESC LIMIT 100`)).map((r) => ({ ...JSON.parse(r.value), id: r.key.slice(4) }));
+  },
+  async 'msg.save'(q, b) {
+    const m = b.msg || {}, s = m.s || {}, t = (v, n) => String(v == null ? '' : v).slice(0, n), num = (v) => (Number(v) > 0 ? Math.round(Number(v)) : null);
+    if (!/^\d{10,16}$/.test(String(m.id)) || !t(m.name, 40).trim()) throw new Error('손님 이름을 입력해 주세요');
+    const v = { name: t(m.name, 40).trim(), date: t(m.date, 10), time: t(m.time, 5), svc: t(m.svc, 60), dep: num(m.dep), s: { len: t(s.len, 10), col: t(s.col, 10), no: t(s.no, 30), sty: t(s.sty, 10), tip: t(s.tip, 10), add: t(s.add, 10), boss: t(s.boss, 20), sum: num(s.sum) }, kind: Number(m.kind) || 0, txt: t(m.txt, 4000) };
+    await q(`INSERT INTO settings(key, value) VALUES($1, $2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, ['msg:' + m.id, JSON.stringify(v)]);
+    await q(`DELETE FROM settings WHERE key LIKE 'msg:%' AND key NOT IN (SELECT key FROM settings WHERE key LIKE 'msg:%' ORDER BY updated_at DESC LIMIT 100)`);
+    return { ok: true };
+  },
+  async 'msg.delete'(q, b) { await q(`DELETE FROM settings WHERE key=$1`, ['msg:' + String(b.id || '')]); return { ok: true }; },
   async 'memo.translate'(q, b) {
     const text = str(b.text, 5000); if (!text) return { en: '' };
     return { en: (await translate(text, 'ko', String(b.tl || 'en'))).text };
