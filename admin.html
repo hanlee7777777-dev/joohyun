@@ -622,12 +622,18 @@ function resvSheet(r, presetCustomer){
     '<label class="f"><span>상태</span><div class="seg" id="rSt">'+STATUSES.map(function(s){return '<button type="button" data-s="'+s+'" class="'+((r.status||'대기')===s?'on':'')+'">'+s+'</button>';}).join('')+'</div></label>'+
     '<label class="f"><span>메모</span><textarea class="i" id="rMemo" placeholder="요청사항, 길이·컬러 등">'+esc(r.memo||'')+'</textarea></label>'+
     '<p class="muted" style="margin:-4px 0 12px">상태를 <b>완료</b>로 저장하면 고객의 시술 기록에 자동으로 남아요.</p>'+
+    '<button type="button" class="btn line" id="rMsg" style="width:100%;margin-bottom:8px">📋 예약 확인 문구 만들기</button>'+
     '<div class="acts">'+(isNew?'':'<button class="btn red" id="rDel">삭제</button>')+'<button class="btn gray" id="rCancel">닫기</button><button class="btn" id="rSave">저장</button></div>'+
     (isNew?'':'<button class="btn line" id="rGoCust" style="width:100%;margin-top:8px">고객 정보 보기</button>'));
   var st=r.status||'대기';
   bg.querySelectorAll('#rSt button').forEach(function(b){ b.onclick=function(){ st=b.dataset.s; bg.querySelectorAll('#rSt button').forEach(function(x){x.classList.toggle('on',x===b);}); }; });
   custPicker($('#custBox',bg), cust, function(c){ cust=c; });
   $('#rCancel',bg).onclick=bg.close;
+  $('#rMsg',bg).onclick=function(){
+    if(!cust||!cust.name){ toast('고객을 먼저 선택해 주세요'); return; } if(!$('#rDate',bg).value){ toast('날짜를 선택해 주세요'); return; }
+    var so=$('#rStaff',bg), nm=so.selectedIndex>=0?so.options[so.selectedIndex].text:'', N=function(id){ var x=$(id,bg).value.replace(/[^0-9]/g,''); return x?+x:null; };
+    rcSheet({name:cust.name, date:$('#rDate',bg).value, time:$('#rTime',bg).value||'', svc:$('#rSvc',bg).value.trim(), boss:/원장/.test(nm), dep:N('#rDep'), price:N('#rPrice'), memo:$('#rMemo',bg).value}, function(m){ $('#rMemo',bg).value=m; });
+  };
   if(!isNew){
     $('#rDel',bg).onclick=function(){ if(!confirm('이 예약을 삭제할까요?'))return; api('resv.delete',{id:r.id}).then(function(){ bg.close(); toast('삭제했어요'); renderResv(); }).catch(fail); };
     $('#rGoCust',bg).onclick=function(){ bg.close(); go('cust',r.customer_id); };
@@ -639,6 +645,62 @@ function resvSheet(r, presetCustomer){
     this.disabled=true; var btn=this;
     api('resv.save',data).then(function(){ bg.close(); toast('저장했어요'); S.day=$('#rDate',bg).value; if(S.tab==='resv') renderResv(); else if(S.custId) custDetail(S.custId); }).catch(function(e){ btn.disabled=false; fail(e); });
   };
+}
+
+/* ---------- 예약 확인 문구 (가격은 홈페이지 가격표와 같은 값: 가격이 바뀌면 RCP, RCT도 함께 고치기) ---------- */
+var RCP={'기본':[[43,11],[46,13],[50,15],[56,17]],'특수':[null,[53,18],[58,20],[65,22]]}, RCT={'유팁':0,'소프트팁':8,'노팁':13};
+var RCO={len:['가슴선','허리선','배꼽선','골반선'],col:['기본','특수'],sty:['생머리','웨이브'],tip:['유팁','소프트팁','노팁'],add:['없음','1회','2회','3회'],boss:['원장 직급 +15만원']};
+function rcSheet(x, onMemo){
+  var LB={len:'기장',col:'컬러',sty:'스타일',tip:'팁 종류',add:'숱 추가',boss:'원장 시술'}, isN=!x.svc||x.svc==='붙임머리 신규';
+  /* 메모에 남겨 둔 [확인] 줄이 있으면 그때 고른 내용을 그대로 불러옴 */
+  var old=null, m=/^\[확인\] (.*)$/m.exec(x.memo||''); if(m){ old={}; m[1].split(' · ').forEach(function(p){ var i=p.indexOf(' '), k=p.slice(0,i), v=p.slice(i+1); ({기장:function(){old.len=v;},컬러:function(){ var s=v.split(' '); old.col=s[0]; old.no=s.slice(1).join(' '); },스타일:function(){old.sty=v;},팁:function(){old.tip=v;},숱:function(){old.add=v;},원장:function(){old.boss=RCO.boss[0];},총:function(){old.sum=+v.replace(/[^0-9]/g,'')||null;}}[k]||function(){})(); }); }
+  var s=old?Object.assign({},old):{tip:isN?'유팁':'',add:isN?'없음':'',col:isN?'기본':'',boss:x.boss?RCO.boss[0]:''}, kind=0, man=false;
+  var bg=sheet('<h2>확인 문구 만들기</h2><div class="seg" id="kK" style="margin-bottom:14px">'+['예약 확인','당일 변경','시술 끝난 뒤'].map(function(t,i){ return '<button type="button" data-i="'+i+'">'+t+'</button>'; }).join('')+'</div><div id="kF">'+
+    Object.keys(RCO).map(function(k){ return '<div class="f" style="margin-bottom:12px"><span style="display:block;margin-bottom:6px">'+LB[k]+'</span><div class="seg" data-k="'+k+'">'+RCO[k].map(function(o){ return '<button type="button" data-v="'+o+'">'+o+'</button>'; }).join('')+'</div>'+(k==='col'?'<input class="i" id="kNo" maxlength="30" style="margin-top:8px" placeholder="컬러 번호 (예: 1번 블랙)" value="'+esc(s.no||'')+'">':'')+'</div>'; }).join('')+
+    '<label class="f"><span>총 금액(원)</span><input class="i" id="kSum" inputmode="numeric" placeholder="직접 입력"></label><p class="muted" id="kWhy" style="margin:-6px 0 12px"></p></div>'+
+    '<label class="f"><span>보낼 문구 <span style="font-weight:400">— 직접 고쳐도 돼요</span></span><textarea class="i" id="kT" rows="13"></textarea></label><div class="acts"><button class="btn gray" id="kX">닫기</button><button class="btn" id="kC">📋 복사하기</button></div>');
+  var su=$('#kSum',bg), tx=$('#kT',bg), W=function(n){ return n.toLocaleString('ko-KR')+'원'; }, sum=function(){ return +su.value.replace(/[^0-9]/g,'')||null; };
+  var hr=x.time?+x.time.slice(0,2):null, nt=hr===null?0:hr===21?10:(hr>=22||hr<6)?15:0;
+  function auto(){ if(!isN||!s.len||!s.col) return null; var p=RCP[s.col][RCO.len.indexOf(s.len)]; if(!p) return null; return (p[0]+p[1]*Math.max(0,RCO.add.indexOf(s.add))+(RCT[s.tip]||0)+nt+(s.boss?15:0))*10000; }
+  function when(){ var h=+x.time.slice(0,2), mi=+x.time.slice(3,5); return fmtDay(x.date)+(x.time?' '+(h<6?'새벽':h<12?'오전':'오후')+' '+(h%12||12)+'시'+(mi?' '+mi+'분':''):''); }
+  function colT(o){ return o.no||(o.col?o.col+'컬러':''); }
+  function text(){
+    var n=x.name.trim().replace(/님$/,'')+'님, ', S2=sum(), L=[];
+    if(kind===2) return n+'오늘 시술받으시느라 고생 많으셨어요🎀\n\n✔ 빗질은 매듭 부분을 손으로 살짝 잡고 끝부분부터 천천히 해주세요.\n✔ 머리를 감은 뒤에는 매듭 부분까지 잘 말려주세요.\n✔ 100% 인모라 빗질하실 때 머리카락이 조금씩 빠질 수 있어요. 많이 빠진다고 느껴지시면 사진과 함께 바로 알려주세요.\n✔ 자연스럽게 빠진 가닥은 시술 후 14일 이내, 10가닥까지 무상으로 다시 붙여드려요. 빠진 가닥은 버리지 말고 꼭 보관해 주세요!\n\n궁금한 점은 언제든 편하게 연락 주세요😊';
+    var inc=[]; if(isN&&!man&&auto()){ if(nt) inc.push('야간 '+nt+'만원'); if(s.boss) inc.push('원장 직급 15만원'); }
+    if(kind===1){
+      var df=function(ic,lb,a,b){ if(!b) return; if(old&&(a||'')===b) return; L.push(ic+' '+lb+': '+(old&&a?a+' → ':'')+b); };
+      var o=old||{}; df('📏','기장',o.len,s.len); df('🎨','컬러',colT(o),colT(s)); df('💇','스타일',o.sty,s.sty); df('🎀','팁 종류',o.tip,s.tip); df('➕','숱 추가',o.add,s.add); if(s.boss&&!o.boss) L.push('👑 원장 직급 시술');
+      if(S2) L.push('💰 최종 금액: '+(o.sum&&o.sum!==S2?W(o.sum)+' → ':'')+W(S2)+(inc.length?'\n    ('+inc.join(', ')+' 포함)':''));
+      return n+'오늘 상담하면서 바뀐 내용 확인 부탁드려요😊\n\n'+L.join('\n')+'\n\n이대로 시술 시작해도 괜찮으시면 "네"라고 답장 부탁드려요!';
+    }
+    L.push('📅 날짜: '+when()); if(x.svc) L.push('✂️ 시술: '+x.svc); if(s.len) L.push('📏 기장: '+s.len); if(colT(s)) L.push('🎨 컬러: '+colT(s)); if(s.sty) L.push('💇 스타일: '+s.sty); if(s.tip) L.push('🎀 팁 종류: '+s.tip+(s.tip==='유팁'?' (기본팁)':'')); if(s.add) L.push('➕ 숱 추가: '+s.add); if(s.boss) L.push('👑 원장 직급 시술');
+    if(S2) L.push('💰 총 금액: '+W(S2)+(inc.length?'\n    ('+inc.join(', ')+' 포함)':'')); if(x.dep) L.push('💳 예약금: '+W(x.dep)+(S2?' (총 금액에 포함)':''));
+    return n+'예약 내용 확인 부탁드려요😊\n\n'+L.join('\n')+'\n\n'+(s.len?'✔ 기장선은 평균 신체 비율 기준이라, 키와 체형에 따라 실제로 닿는 위치는 조금 다를 수 있어요.\n✔ 금액은 시술에 사용하는 피스의 기장을 기준으로 정해져요.\n✔ 피스는 예약금 확인 후 위 내용대로 주문해 드려요.\n\n':'')+'맞으시면 "네, 맞아요"라고 답장 부탁드려요! 바꾸고 싶은 부분이 있으면 '+(s.len?'주문 전에 ':'')+'편하게 말씀해 주세요🎀';
+  }
+  function draw(){
+    bg.querySelectorAll('#kK button').forEach(function(b){ b.classList.toggle('on',+b.dataset.i===kind); }); $('#kF',bg).style.display=kind===2?'none':'';
+    if(s.col==='특수'&&s.len==='가슴선') s.len='';
+    bg.querySelectorAll('[data-k]').forEach(function(g){ g.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',s[g.dataset.k]===b.dataset.v); b.disabled=g.dataset.k==='len'&&s.col==='특수'&&b.dataset.v==='가슴선'; b.style.opacity=b.disabled?.35:''; }); });
+    var a=auto(); if(!man) su.value=a?a.toLocaleString('ko-KR'):'';
+    $('#kWhy',bg).textContent=man?'직접 입력한 금액이에요. 비우면 다시 자동으로 계산해요.':a?'가격표로 자동 계산했어요'+(nt?' · 야간 '+nt+'만원 포함':'')+'. 다르면 고쳐 주세요.':isN?'기장을 고르면 자동으로 계산돼요.':'이 시술은 금액을 직접 입력해 주세요.';
+    tx.value=text();
+  }
+  bg.querySelectorAll('#kK button').forEach(function(b){ b.onclick=function(){ kind=+b.dataset.i; draw(); }; });
+  bg.querySelectorAll('[data-k] button').forEach(function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k; s[k]=s[k]===b.dataset.v?'':b.dataset.v; draw(); }; });
+  $('#kNo',bg).oninput=function(){ s.no=this.value.trim(); draw(); };
+  su.oninput=function(){ var n=sum(); man=!!n; su.value=n?n.toLocaleString('ko-KR'):''; if(man) draw(); else { $('#kWhy',bg).textContent=''; tx.value=text(); } }; su.onblur=function(){ if(!man) draw(); };
+  var pre=x.price||(old&&old.sum); if(pre&&pre!==auto()){ man=true; su.value=pre.toLocaleString('ko-KR'); }
+  $('#kX',bg).onclick=bg.close;
+  $('#kC',bg).onclick=function(){
+    if(kind!==2&&!sum()&&!confirm('총 금액이 비어 있어요. 그대로 복사할까요?')) return;
+    copyText(tx.value).then(function(ok){ if(!ok){ toast('복사가 안 됐어요. 문구를 길게 눌러 복사해 주세요'); return; }
+      if(kind===2){ toast('복사했어요'); bg.close(); return; }
+      var q=[]; if(s.len) q.push('기장 '+s.len); if(s.col) q.push('컬러 '+s.col+(s.no?' '+s.no.replace(/ · /g,' '):'')); if(s.sty) q.push('스타일 '+s.sty); if(s.tip) q.push('팁 '+s.tip); if(s.add) q.push('숱 '+s.add); if(s.boss) q.push('원장 직급'); if(sum()) q.push('총 '+W(sum()));
+      var l='[확인] '+q.join(' · '), mm=x.memo||''; onMemo(/^\[확인\] .*$/m.test(mm)?mm.replace(/^\[확인\] .*$/m,function(){return l;}):(mm.trim()?mm.replace(/\s+$/,'')+'\n':'')+l);
+      bg.close(); toast('복사했어요. 예약도 저장을 눌러주세요'); });
+  };
+  draw();
 }
 
 function custPicker(box, cust, onChange){
