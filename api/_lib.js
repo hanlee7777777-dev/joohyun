@@ -129,6 +129,7 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS ask_msgs (id SERIAL PRIMARY KEY, ask_id INT NOT NULL REFERENCES asks(id) ON DELETE CASCADE, who TEXT NOT NULL, text TEXT NOT NULL, tr TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE TABLE IF NOT EXISTS ask_toks (tok TEXT PRIMARY KEY, ask_id INT NOT NULL REFERENCES asks(id) ON DELETE CASCADE, at TIMESTAMPTZ NOT NULL DEFAULT now())`); // 확인 번호로 연 다른 기기
   await q(`CREATE INDEX IF NOT EXISTS asks_ckey ON asks(ckey)`);
+  await q(`ALTER TABLE asks ADD COLUMN IF NOT EXISTS amt INT`); // 신청 금액 (달러)
   await q(`CREATE INDEX IF NOT EXISTS ask_msgs_aid ON ask_msgs(ask_id, id)`);
   await sixLessons(q);
   _ready = true;
@@ -237,7 +238,7 @@ const USD = 290;
 const feeUp = n => n > 0 ? Math.ceil(((n + 0.3) / 0.956) / 5 - 1e-9) * 5 : 0;
 const sideOf = (c, en) => !en || !c ? c : { ...c, u: 1, disc: Number(c.discE) || 0, lessons: (c.lessons || []).map(l => ({ ...l, u: 1, price: feeUp(l.usd === null || l.usd === undefined ? USD : Number(l.usd)), disc: Number(l.discE) || 0 })) };
 const packOff = c => { const L = c.lessons || [], d = Number(c.disc) || 0; if (!d) return 0; if (!L.length || L.some(l => l.price === null || l.price === undefined)) return d; const s = L.reduce((a, l) => a + l.price, 0), n = offOf(L.reduce((a, l) => a + offOf(l.price, Number(l.disc) || 0, c.u), 0), d, c.u); return s ? Math.round((s - n) * 100 / s) : d; };
-async function applyNew(req, b) {
+async function applyNew(req, b, res) {
   await ensureTables(); const q = await module.exports.db();
   const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = contactOf(b.phone), pk = phoneKey(phone);
   if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
@@ -253,6 +254,7 @@ async function applyNew(req, b) {
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, lang, TERMS, eng ? 'usd' : 'krw']);
+  if (eng && res) try { await askApply(q, req, res, { name, con: phone, ck: pk, pin: String(b.pin || ''), lang, amount, what: pack ? 'Full bundle (' + L1.length + ' lessons)' : (L1.length > 1 ? 'Lessons ' : 'Lesson ') + L1.map(l => all.indexOf(l) + 1).join(', ') }); } catch (e) {} // 문의창이 안 만들어져도 신청은 그대로 접수
   let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + sha(pk).slice(0, 8) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
   // 마지막 신청 알림이 갔는지 남겨 둠 (관리자 설정 화면에 보임)
   try { await q(`INSERT INTO settings(key, value) VALUES('push_apply', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify({ ...last, at: new Date().toISOString() })]); } catch (e) {}
@@ -267,7 +269,7 @@ const hideCard = s => s.replace(/\d(?:[ -]?\d){12,18}/g, m => (luhn(m.replace(/\
 // 확인 번호(숫자 4자리)는 되돌릴 수 없게 바꿔서 저장
 const pinHash = (pin, salt) => { salt = salt || crypto.randomBytes(12).toString('hex'); return salt + ':' + crypto.scryptSync(String(pin), salt, 32).toString('hex'); };
 const pinOk = (pin, h) => { if (!h) return false; const a = Buffer.from(pinHash(pin, h.split(':')[0])), b = Buffer.from(h); return a.length === b.length && crypto.timingSafeEqual(a, b); };
-const askOf = async (q, t) => (t ? (await q(`SELECT id, name, unread FROM asks WHERE tok=$1 OR id=(SELECT ask_id FROM ask_toks WHERE tok=$1)`, [sha(t)]))[0] : null) || null;
+const askOf = async (q, t) => (t ? (await q(`SELECT id, name, unread, ckey FROM asks WHERE tok=$1 OR id=(SELECT ask_id FROM ask_toks WHERE tok=$1)`, [sha(t)]))[0] : null) || null;
 const askCookie = (res, t) => res.setHeader('Set-Cookie', `${ACOOKIE}=${t}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${t ? 180 * 86400 : 0}`);
 const ipKey = req => sha(String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60)).slice(0, 24);
 // 다른 기기에서 연락처 + 확인 번호로 내 문의 열기. 15분에 5번, 모두 20번 틀리면 관리자가 번호를 바꿔 줄 때까지 잠김
@@ -281,6 +283,17 @@ async function askFind(req, res, b) {
   const t = crypto.randomBytes(24).toString('hex'); await q(`INSERT INTO ask_toks(tok, ask_id) VALUES($1,$2)`, [sha(t), a.id]);
   await q(`DELETE FROM ask_toks WHERE ask_id=$1 AND tok NOT IN (SELECT tok FROM ask_toks WHERE ask_id=$1 ORDER BY at DESC LIMIT 5)`, [a.id]);
   askCookie(res, t); return null;
+}
+// 외국어 신청: 신청 내용을 1:1 문의에 남겨서, 관리자가 거기로 PayPal 결제 방법을 보냄
+const APPLIED = { en: 'I applied for the online course.', vi: 'Tôi đã đăng ký khóa học online.', ja: 'オンライン講座に申し込みました。', th: 'ฉันสมัครคอร์สออนไลน์แล้ว', 'zh-CN': '我已报名线上课程。', 'zh-TW': '我已報名線上課程。', es: 'Me he inscrito en el curso online.', hy: 'Ես գրանցվեցի առցանց դասընթացին։' };
+async function askApply(q, req, res, o) {
+  if (!/^\d{4}$/.test(o.pin) || !o.ck.includes('@')) return;
+  let t = askTok(req), a = await askOf(q, t); if (a && a.ckey !== o.ck) a = null; // 다른 사람의 문의에는 붙이지 않음
+  if (a) await q(`UPDATE asks SET pin=$2, fails=0 WHERE id=$1`, [a.id, pinHash(o.pin)]);
+  else { t = crypto.randomBytes(24).toString('hex'); a = (await q(`INSERT INTO asks(tok, name, contact, ckey, pin, lang) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [sha(t), o.name, o.con, o.ck, pinHash(o.pin), o.lang]))[0]; }
+  const d = '\n' + o.what + (o.amount === null ? '' : ' · $' + o.amount.toLocaleString('en-US'));
+  await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, APPLIED[o.lang] + d, '🎓 온라인 수강을 신청했습니다. PayPal 결제 방법을 보내 주세요.' + d]);
+  await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2, amt=$3 WHERE id=$1`, [a.id, o.lang, o.amount]); askCookie(res, t);
 }
 async function askMine(req) {
   const t = askTok(req); if (!t) return { msgs: [] };

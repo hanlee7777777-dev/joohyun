@@ -425,11 +425,11 @@ const A = {
   async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
   /* 1:1 결제 문의 */
   async 'ask.list'(q) {
-    const A = await q(`SELECT id, name, contact, lang, unread, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 100`), M = {};
+    const A = await q(`SELECT id, name, contact, lang, unread, amt, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 100`), M = {};
     if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
     return A.map(a => ({ ...a, msgs: M[a.id] || [] }));
   },
-  async 'ask.count'(q) { await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) AS ask, (SELECT count(*)::int FROM applies) AS apply`))[0]; },
+  async 'ask.count'(q) { await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
   async 'ask.reply'(q, b) {
     const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), a = (await q(`SELECT lang FROM asks WHERE id=$1`, [id]))[0];
     if (!a) throw new Error('삭제된 문의예요'); if (!text) throw new Error('답변을 적어 주세요'); if (a.lang !== 'ko' && !tr) throw new Error('번역을 먼저 확인해 주세요');
@@ -437,6 +437,14 @@ const A = {
     await q(`UPDATE asks SET unread=FALSE, last_at=now() WHERE id=$1`, [id]); return { ok: true };
   },
   /* 확인 번호를 잊은 손님: 새 번호로 바꿈 (이 번호는 다시 볼 수 없음) */
+  /* PayPal 받는 계정: PayPal.Me 링크 또는 이메일 (서버에만 저장) */
+  async 'pp.get'(q) { const r = (await q(`SELECT value FROM settings WHERE key='paypal'`))[0]; return { v: r ? r.value : '' }; },
+  async 'pp.save'(q, b) {
+    let v = String(b.v || '').normalize('NFKC').trim(); const m = /^(?:https?:\/\/)?(?:www\.)?(?:paypal\.me|paypal\.com\/paypalme)\/([A-Za-z0-9._-]{1,60})(?:\/.*)?$/i.exec(v);
+    if (m) v = 'https://paypal.me/' + m[1]; else if (v && (!v.includes('@') || !L.contactOf(v))) throw new Error('PayPal.Me 링크나 이메일 주소를 확인해 주세요');
+    if (v) await q(`INSERT INTO settings(key, value) VALUES('paypal', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); else await q(`DELETE FROM settings WHERE key='paypal'`);
+    return { v };
+  },
   async 'ask.pin'(q, b) {
     const pin = String(require('crypto').randomInt(0, 10000)).padStart(4, '0'), r = await q(`UPDATE asks SET pin=$2, fails=0 WHERE id=$1 RETURNING ckey`, [int(b.id), L.pinHash(pin)]); if (!r.length) throw new Error('삭제된 문의예요');
     await q(`DELETE FROM ask_toks WHERE ask_id=$1`, [int(b.id)]); return { pin };
