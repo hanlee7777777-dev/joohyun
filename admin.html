@@ -282,7 +282,7 @@ function readLoc(){
   if(['resv','cust','retouch','inv','stats','set','memo','trans','visits','clips','lec'].indexOf(m[0])<0) return null;
   S.tab=m[0]; if(m[0]==='clips') S.clipId=/^\d+$/.test(m[1]||'')?+m[1]:(/^s\d+$/.test(m[1]||'')?m[1]:null);
   if(m[0]==='visits'){ if(/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ if(S.visP&&S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=m[1]; } else S.visP=['week','month','last','year'].indexOf(m[1])<0?'today':m[1]; }
-  if(m[0]==='lec') S.lecV=['set','stu','p2'].indexOf(m[1])<0?'set':m[1];
+  if(m[0]==='lec') S.lecV=['set','stu','ask','p2'].indexOf(m[1])<0?'set':m[1];
   if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
   if(m[0]==='trans'&&(m[1]==='in'||m[1]==='out'||m[1]==='chat')) trState().dir=m[1];
@@ -571,6 +571,7 @@ function renderResv(){
     '<div class="rday"><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'"></div>'+
     (month?'<div class="mcal" id="week"></div><div class="sec-h" style="margin:12px 2px 8px"><h3>'+fmtDay(S.day)+'</h3></div>':'<div class="week" id="week"></div>')+'<div class="sum" id="sum"></div><div id="dayList"><div class="empty">불러오는 중…</div></div>';
   v.querySelectorAll('#rView button').forEach(function(b){ b.onclick=function(){ S.resvView=b.dataset.v; renderResv(); }; });
+  lecBadge();
   $('#memoBtn').onclick=function(){ go('memo'); };
   $('#trBtn').onclick=function(){ go('trans'); };
   $('#msgBtn').onclick=function(){ rcSheet(); };
@@ -1067,12 +1068,12 @@ document.addEventListener('click',function(e){ if(e.target.closest&&e.target.clo
 function lecOpen(k){ S.lecV=k; go('lec'); }
 function renderLec(){
   var v=$('#view'), k=S.lecV||(S.lecV='set'); $('#fab').classList.toggle('hide',k!=='stu');
-  v.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm gray" id="lBack">‹ '+(lecOut()<0?PNM[S.lecFrom==='visits'?'visits':'resv']:(PNM[S.trail[lecOut()].slice(1).split('/')[0]]||'뒤로'))+'</button><a class="btn sm" href="/class?apply=1" target="_blank" rel="noopener" style="text-decoration:none">신청 페이지 바로가기 ›</a></div><p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['p2','수강생 화면']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
+  v.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm gray" id="lBack">‹ '+(lecOut()<0?PNM[S.lecFrom==='visits'?'visits':'resv']:(PNM[S.trail[lecOut()].slice(1).split('/')[0]]||'뒤로'))+'</button><a class="btn sm" href="/class?apply=1" target="_blank" rel="noopener" style="text-decoration:none">신청 페이지 바로가기 ›</a></div><p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['ask','문의'],['p2','수강생 화면']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
   $('#lBack').onclick=function(){ var i=lecOut(); if(i<0) go(S.lecFrom==='visits'?'visits':'resv'); else history.go(i-S.hi); };
   v.querySelectorAll('#lSeg button').forEach(function(b){ b.onclick=function(){ lecOpen(b.dataset.k); }; });
   var bx=$('#lBody');
-  Promise.all([api('course.get'),k==='stu'?api('student.list'):[],api('apply.list').catch(function(){ return []; }),api('site.get').catch(function(){ return {}; })]).then(function(R){ if(!bx.isConnected) return; S.cls=!!R[3].cls; $('#lInfo').textContent=S.cls?'수강 페이지에 신청 버튼이 나오고 있어요.':'수강 페이지의 신청 버튼이 꺼져 있어요. 손님에게는 안 보여요.'; var ab=$('#lSeg [data-k=stu]'); if(ab&&R[2].length) ab.innerHTML='수강생 <em class="apN">'+R[2].length+'</em>'; S.course=lecNorm(R[0].course); S.courseNew=!R[0].course; S.courseTr=R[0].tr||{};
-    if(k==='stu') lecStu(bx,R[1],R[2]); else if(k==='p2') lecMine(bx); else lecSet(bx);
+  Promise.all([api('course.get'),k==='stu'?api('student.list'):[],api('apply.list').catch(function(){ return []; }),api('site.get').catch(function(){ return {}; }),api('ask.list').catch(function(){ return []; })]).then(function(R){ if(!bx.isConnected) return; var ak=$('#lSeg [data-k=ask]'), an=R[4].filter(function(a){ return a.unread; }).length; if(ak&&an) ak.innerHTML='문의 <em class="apN">'+an+'</em>'; S.cls=!!R[3].cls; $('#lInfo').textContent=S.cls?'수강 페이지에 신청 버튼이 나오고 있어요.':'수강 페이지의 신청 버튼이 꺼져 있어요. 손님에게는 안 보여요.'; var ab=$('#lSeg [data-k=stu]'); if(ab&&R[2].length) ab.innerHTML='수강생 <em class="apN">'+R[2].length+'</em>'; S.course=lecNorm(R[0].course); S.courseNew=!R[0].course; S.courseTr=R[0].tr||{};
+    if(k==='stu') lecStu(bx,R[1],R[2]); else if(k==='ask') qnaList(bx,R[4]); else if(k==='p2') lecMine(bx); else lecSet(bx);
   }).catch(function(e){ bx.innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
 }
 /* 저장하면 새로 쓴 글을 8개 언어로 자동 번역 (이미 번역된 글은 건너뜀). 고치기는 수강생 화면 탭에서 */
@@ -1141,6 +1142,36 @@ function ppSheet(a){
   var bg=sheet('<h2>'+esc(a.name)+' · PayPal 청구서</h2><p class="muted" style="margin:0 0 12px">아래 내용을 하나씩 복사해서 PayPal 청구서 칸에 붙여넣으세요. 통화는 꼭 <b>USD</b>로 고르세요.</p>'+F.map(function(f,i){ return '<div class="ppR"><div class="grow"><small class="muted">'+f[0]+'</small><b>'+(f[1]?esc(f[1]):'이메일이 없어요. 전화번호: '+esc(phoneFmt(a.phone)))+'</b></div>'+(f[1]?'<button class="btn sm line" type="button" data-c="'+i+'">복사</button>':'')+'</div>'; }).join('')+'<a class="btn" href="https://www.paypal.com/invoice/create" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:14px 0 8px">PayPal 청구서 열기 ›</a><button class="btn line" id="ppX" style="width:100%">닫기</button>');
   bg.querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ copyText(F[+b.dataset.c][1]).then(function(ok){ if(!ok) return toast('복사하지 못했어요'); b.textContent='✓ 복사됨'; }); }; }); $('#ppX',bg).onclick=function(){ bg.close(); };
 }
+/* 신청 페이지의 1:1 결제 문의: 외국어는 한국어로 번역해 보여 주고, 한국어 답을 손님 언어로 번역해 보냄 */
+function qnaKo(m){ return m.who==='a'?m.text:(m.tr||m.text); }
+function qnaList(bx,A){
+  bx.innerHTML=A.length?A.map(function(a,i){ var l=a.msgs[a.msgs.length-1]||{text:''}; return '<div class="card" data-a="'+i+'" style="cursor:pointer'+(a.unread?';border:1.5px solid var(--pk2)':'')+'"><div class="row" style="gap:6px"><b class="grow">'+esc(a.name)+(a.lang==='ko'?'':' <span class="edT en">🌐 '+langKo(a.lang)+'</span>')+'</b>'+(a.unread?'<em class="apN">답변 대기</em>':'<span class="muted">답변함</span>')+'</div><p style="margin:6px 0 0;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere">'+(l.who==='a'?'<span class="muted">나: </span>':'')+esc(qnaKo(l).slice(0,90))+'</p><p class="muted" style="margin:4px 0 0">'+stuWhen(a.last_at)+(a.contact?' · '+esc(phoneFmt(a.contact)):'')+'</p></div>'; }).join(''):'<div class="card empty">아직 문의가 없어요<br><small>신청 페이지 아래 문의창에서 손님이 남기면 여기에 보여요</small></div>';
+  bx.querySelectorAll('[data-a]').forEach(function(c){ c.onclick=function(){ qnaSheet(A[+c.dataset.a]); }; });
+}
+var ASKQ=['입금이 확인되었습니다. 로그인 번호를 보내 드리겠습니다.','아직 입금이 확인되지 않았습니다. 입금하신 분의 이름과 입금 시간을 알려 주세요.'], ASKP='PayPal 청구서를 다시 보내 드렸습니다. 메일함과 스팸함을 확인해 주세요.';
+/* 확인 번호를 잊은 손님: 새 번호를 한 번만 보여 줌 */
+function qnaPin(a,pin){ var bg=sheet('<h2>'+esc(a.name)+'님 새 확인 번호</h2><p style="text-align:center;font-size:36px;font-weight:900;letter-spacing:8px;color:var(--pk);margin:10px 0">'+pin+'</p><p class="muted" style="margin:0 0 14px">이 번호는 다시 볼 수 없어요. 번호를 물어본 손님에게 알려 주세요.<br>'+esc(phoneFmt(a.contact))+'</p><div class="acts"><button class="btn gray" id="nX">닫기</button><button class="btn" id="nC">📋 번호 복사</button></div>');
+  $('#nC',bg).onclick=function(){ copyText(pin).then(function(ok){ toast(ok?'복사했어요':'복사하지 못했어요'); }); }; $('#nX',bg).onclick=bg.close; }
+function qnaSheet(a){ var fo=a.lang!=='ko', Q=ASKQ.concat(fo?[ASKP]:[]);
+  var bg=sheet('<h2>'+esc(a.name)+'님 문의</h2><p class="muted" style="margin:0 0 12px">'+(fo?'🌐 '+langKo(a.lang)+' · ':'')+(a.contact?'연락처: '+esc(phoneFmt(a.contact)):'연락처를 남기지 않았어요')+'</p><div id="kM"></div>'+
+    '<div class="sec-title">답변하기</div><div class="seg" style="margin-bottom:8px">'+Q.map(function(q,i){ return '<button type="button" data-q="'+i+'">'+['입금 확인됨','입금 확인 안 됨','청구서 다시 보냄'][i]+'</button>'; }).join('')+'</div><textarea class="i" id="kA" rows="4" maxlength="2000" placeholder="한국어로 적어 주세요"></textarea>'+
+    (fo?'<div id="kB" style="display:none"><label class="f" style="margin-top:10px"><span>손님에게 보일 번역 <span style="font-weight:400">— 고쳐도 돼요</span></span><textarea class="i" id="kR" rows="4" maxlength="3000"></textarea></label></div>':'')+
+    '<div class="acts" style="margin-top:12px"><button class="btn red" id="kD">삭제</button><button class="btn gray" id="kX">닫기</button><button class="btn" id="kG" style="flex:1.6"></button></div>'+(a.unread?'<button class="btn line" id="kO" style="width:100%;margin-top:8px">답변 없이 완료로 표시</button>':'')+(a.contact?'<button class="btn line" id="kP" style="width:100%;margin-top:8px">🔑 확인 번호 새로 만들기 (손님이 잊었을 때)</button>':''));
+  var T=$('#kA',bg), R=$('#kR',bg), g=$('#kG',bg), ok=!fo; function lab(){ g.textContent=ok?'보내기':'번역 확인'; g.disabled=false; } lab();
+  function msgs(){ $('#kM',bg).innerHTML=a.msgs.map(function(m,i){ var c=m.who==='c'; return '<div style="margin:0 0 10px;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere;font-size:15px;line-height:1.55;white-space:pre-wrap;'+(c?'background:#fde9f1':'background:#f3f3f7;margin-left:28px')+'"><small class="muted" style="display:block;white-space:normal">'+(c?esc(a.name):'나')+' · '+stuWhen(m.at)+'</small>'+esc(qnaKo(m))+(m.tr?'<small class="muted" style="display:block;margin-top:5px">'+(c?'원문: ':'번역: ')+esc(c?m.text:m.tr)+'</small>':c&&fo?'<button type="button" class="btn sm line" data-t="'+i+'" style="display:block;margin-top:7px">🔄 한국어로 번역</button>':'')+'</div>'; }).join('');
+    bg.querySelectorAll('[data-t]').forEach(function(b){ b.onclick=function(){ var m=a.msgs[+b.dataset.t]; b.disabled=true; b.textContent='번역 중…'; api('ask.tr',{id:m.id}).then(function(r){ m.tr=r.tr; msgs(); }).catch(function(e){ fail(e); msgs(); }); }; }); }
+  msgs();
+  function chg(){ if(!fo) return; ok=false; R.value=''; $('#kB',bg).style.display='none'; lab(); }
+  T.oninput=chg; bg.querySelectorAll('[data-q]').forEach(function(b){ b.onclick=function(){ T.value=Q[+b.dataset.q]; chg(); }; });
+  g.onclick=function(){ var x=T.value.trim(); if(!x){ toast('답변을 적어 주세요'); T.focus(); return; } g.disabled=true;
+    if(!ok){ g.textContent='번역 중…'; api('tr.text',{text:x,sl:'ko',tl:a.lang}).then(function(r){ R.value=r.text; }).catch(function(e){ toast('번역이 안 됐어요. 직접 적거나 다시 눌러 주세요'); }).then(function(){ $('#kB',bg).style.display=''; ok=!!R.value.trim(); lab(); R.oninput=function(){ ok=!!R.value.trim(); lab(); }; }); return; }
+    api('ask.reply',{id:a.id,text:x,tr:fo?R.value.trim():''}).then(function(){ bg.close(); toast('답변을 보냈어요'); renderLec(); }).catch(function(e){ fail(e); lab(); }); };
+  if($('#kP',bg)) $('#kP',bg).onclick=function(){ if(confirm(a.name+'님 확인 번호를 새로 만들까요? 전에 쓰던 번호는 못 써요.')) api('ask.pin',{id:a.id}).then(function(r){ bg.remove(); qnaPin(a,r.pin); }).catch(fail); };
+  $('#kX',bg).onclick=bg.close; if($('#kO',bg)) $('#kO',bg).onclick=function(){ api('ask.done',{id:a.id}).then(function(){ bg.close(); renderLec(); }).catch(fail); };
+  $('#kD',bg).onclick=function(){ if(confirm(a.name+'님 문의를 삭제할까요? 손님 화면에서도 사라져요.')) api('ask.delete',{id:a.id}).then(function(){ bg.close(); toast('삭제했어요'); renderLec(); }).catch(fail); };
+}
+/* 온라인 수강 버튼에 새 신청 + 답변 대기 문의 수 표시 */
+function lecBadge(){ api('ask.count').then(function(n){ var s=(n.ask||0)+(n.apply||0); document.querySelectorAll('.lecGo').forEach(function(b){ if(s&&!b.querySelector('.apN')) b.insertAdjacentHTML('beforeend',' <em class="apN">'+s+'</em>'); }); }).catch(function(){}); }
 function applyBox(bx,A,L){ if(!A.length) return;
   bx.insertAdjacentHTML('afterbegin','<div class="sec-title" style="margin-top:4px">새 수강 신청 '+A.length+'건</div>'+A.map(function(a,i){ var T=S.course.lessons.filter(function(l){ return a.lessons.indexOf(l.id)>=0; }), had=L.some(function(s){ return telKey(s.phone)===telKey(a.phone); }), g=LECN.find(function(x){ return x[0]===a.lang; });
     return '<div class="card apC"><b>'+esc(a.name)+'</b> <span class="muted">'+esc(phoneFmt(a.phone))+(had?' · 이미 수강생':'')+'</span><p>'+(a.pack?'전체 묶음 '+T.length+'편':T.map(function(l){ return esc(l.title); }).join(', '))+' · <b>'+(a.amount==null?'가격 미정':a.cur==='usd'?lecUsd(a.amount):won(a.amount))+'</b></p><p><span class="edT'+(a.lang==='ko'||!a.lang?'':' en')+'">'+(a.lang==='ko'||!a.lang?'한국어 강의':'영어 포함 강의 · 🌐 '+langKo(a.lang))+'</span></p>'+(a.payer?'<p>입금자: <b>'+esc(a.payer)+'</b></p>':'')+'<p class="muted">'+stuWhen(a.created_at)+' 신청 · 약관 동의함'+(g&&a.lang!=='ko'?' · '+g[1]:'')+'</p>'+(a.cur==='usd'&&a.amount!=null?'<button class="btn sm line" data-pp="'+i+'" style="width:100%;margin-top:10px">💳 PayPal 청구서 만들기</button>':'')+'<div class="row" style="margin-top:10px"><button class="btn sm red" data-x="'+i+'">삭제</button><button class="btn sm grow" data-r="'+i+'">입금 확인 · 등록</button></div></div>'; }).join('')+'<div class="sec-title">수강생</div>');
