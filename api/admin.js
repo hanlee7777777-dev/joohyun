@@ -423,6 +423,30 @@ const A = {
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
   async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
+  /* 1:1 결제 문의 */
+  async 'ask.list'(q) {
+    const A = await q(`SELECT id, name, contact, lang, unread, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 100`), M = {};
+    if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
+    return A.map(a => ({ ...a, msgs: M[a.id] || [] }));
+  },
+  async 'ask.count'(q) { await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) AS ask, (SELECT count(*)::int FROM applies) AS apply`))[0]; },
+  async 'ask.reply'(q, b) {
+    const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), a = (await q(`SELECT lang FROM asks WHERE id=$1`, [id]))[0];
+    if (!a) throw new Error('삭제된 문의예요'); if (!text) throw new Error('답변을 적어 주세요'); if (a.lang !== 'ko' && !tr) throw new Error('번역을 먼저 확인해 주세요');
+    await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'a',$2,$3)`, [id, text, a.lang === 'ko' ? null : tr]);
+    await q(`UPDATE asks SET unread=FALSE, last_at=now() WHERE id=$1`, [id]); return { ok: true };
+  },
+  /* 확인 번호를 잊은 손님: 새 번호로 바꿈 (이 번호는 다시 볼 수 없음) */
+  async 'ask.pin'(q, b) {
+    const pin = String(require('crypto').randomInt(0, 10000)).padStart(4, '0'), r = await q(`UPDATE asks SET pin=$2, fails=0 WHERE id=$1 RETURNING ckey`, [int(b.id), L.pinHash(pin)]); if (!r.length) throw new Error('삭제된 문의예요');
+    await q(`DELETE FROM ask_toks WHERE ask_id=$1`, [int(b.id)]); return { pin };
+  },
+  async 'ask.done'(q, b) { await q(`UPDATE asks SET unread=FALSE WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+  async 'ask.tr'(q, b) {
+    const m = (await q(`SELECT text FROM ask_msgs WHERE id=$1`, [int(b.id)]))[0]; if (!m) throw new Error('삭제된 문의예요');
+    const tr = (await translate(m.text, 'auto', 'ko')).text; await q(`UPDATE ask_msgs SET tr=$2 WHERE id=$1`, [int(b.id), tr]); return { tr };
+  },
+  async 'ask.delete'(q, b) { await q(`DELETE FROM asks WHERE id=$1`, [int(b.id)]); return { ok: true }; },
   async 'apply.delete'(q, b) { await q(`DELETE FROM applies WHERE id=$1`, [int(b.id)]); return { ok: true }; },
   async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lang, lessons, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {
@@ -511,3 +535,4 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: e.message || '오류가 발생했어요' });
   }
 };
+module.exports.translate = translate; // 손님 문의 번역 (api/class.js)

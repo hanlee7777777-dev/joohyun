@@ -124,6 +124,12 @@ async function ensureTables() {
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ`);
   await q(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS grade_manual TEXT`);
   await q(`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminded1_at TIMESTAMPTZ`);
+  // 신청 페이지의 1:1 결제 문의 (tok = 손님 브라우저 쿠키의 해시, 본인만 볼 수 있음)
+  await q(`CREATE TABLE IF NOT EXISTS asks (id SERIAL PRIMARY KEY, tok TEXT UNIQUE NOT NULL, name TEXT NOT NULL, contact TEXT, ckey TEXT, pin TEXT, fails INT NOT NULL DEFAULT 0, lang TEXT NOT NULL DEFAULT 'ko', unread BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS ask_msgs (id SERIAL PRIMARY KEY, ask_id INT NOT NULL REFERENCES asks(id) ON DELETE CASCADE, who TEXT NOT NULL, text TEXT NOT NULL, tr TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS ask_toks (tok TEXT PRIMARY KEY, ask_id INT NOT NULL REFERENCES asks(id) ON DELETE CASCADE, at TIMESTAMPTZ NOT NULL DEFAULT now())`); // 확인 번호로 연 다른 기기
+  await q(`CREATE INDEX IF NOT EXISTS asks_ckey ON asks(ckey)`);
+  await q(`CREATE INDEX IF NOT EXISTS ask_msgs_aid ON ask_msgs(ask_id, id)`);
   await sixLessons(q);
   _ready = true;
 }
@@ -253,6 +259,59 @@ async function applyNew(req, b) {
   return null;
 }
 
+// ---------- 1:1 결제 문의 ----------
+const ACOOKIE = 'jh_ask', askTok = req => { const t = readCookie(req, ACOOKIE); return /^[a-f0-9]{48}$/.test(t || '') ? t : ''; };
+// 카드번호처럼 보이는 숫자(13~19자리, 카드 검사식 통과)는 저장하지 않고 가림
+const luhn = d => { let s = 0; for (let i = 0; i < d.length; i++) { let n = +d[d.length - 1 - i]; if (i % 2) { n *= 2; if (n > 9) n -= 9; } s += n; } return s % 10 === 0; };
+const hideCard = s => s.replace(/\d(?:[ -]?\d){12,18}/g, m => (luhn(m.replace(/\D/g, '')) ? '****' : m));
+// 확인 번호(숫자 4자리)는 되돌릴 수 없게 바꿔서 저장
+const pinHash = (pin, salt) => { salt = salt || crypto.randomBytes(12).toString('hex'); return salt + ':' + crypto.scryptSync(String(pin), salt, 32).toString('hex'); };
+const pinOk = (pin, h) => { if (!h) return false; const a = Buffer.from(pinHash(pin, h.split(':')[0])), b = Buffer.from(h); return a.length === b.length && crypto.timingSafeEqual(a, b); };
+const askOf = async (q, t) => (t ? (await q(`SELECT id, name, unread FROM asks WHERE tok=$1 OR id=(SELECT ask_id FROM ask_toks WHERE tok=$1)`, [sha(t)]))[0] : null) || null;
+const askCookie = (res, t) => res.setHeader('Set-Cookie', `${ACOOKIE}=${t}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${t ? 180 * 86400 : 0}`);
+const ipKey = req => sha(String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '-').trim().slice(0, 60)).slice(0, 24);
+// 다른 기기에서 연락처 + 확인 번호로 내 문의 열기. 15분에 5번, 모두 20번 틀리면 관리자가 번호를 바꿔 줄 때까지 잠김
+async function askFind(req, res, b) {
+  await ensureTables(); const q = await module.exports.db(), ck = phoneKey(contactOf(b.contact)), pin = String(b.pin || '').normalize('NFKC').replace(/\D/g, '');
+  if (ck.length < 8 && !ck.includes('@') || pin.length !== 4) return 'chk';
+  const kc = 'k:' + sha(ck).slice(0, 24), ki = 'f:' + ipKey(req), x = await tryCount(q, ki, 20), y = await tryCount(q, kc, 5); if (!x || !y) return 'locked';
+  const L = await q(`SELECT id, pin, fails FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 5`, [ck]), a = L.find(r => r.fails < 20 && pinOk(pin, r.pin));
+  if (!a) { await q(`UPDATE asks SET fails=fails+1 WHERE ckey=$1`, [ck]); await new Promise(r => setTimeout(r, 400)); return L.length && L.every(r => r.fails >= 20) ? 'locked' : 'bad'; }
+  await q(`UPDATE asks SET fails=0 WHERE id=$1`, [a.id]); await q(`DELETE FROM login_fails WHERE key=$1`, [kc]);
+  const t = crypto.randomBytes(24).toString('hex'); await q(`INSERT INTO ask_toks(tok, ask_id) VALUES($1,$2)`, [sha(t), a.id]);
+  await q(`DELETE FROM ask_toks WHERE ask_id=$1 AND tok NOT IN (SELECT tok FROM ask_toks WHERE ask_id=$1 ORDER BY at DESC LIMIT 5)`, [a.id]);
+  askCookie(res, t); return null;
+}
+async function askMine(req) {
+  const t = askTok(req); if (!t) return { msgs: [] };
+  await ensureTables(); const q = await module.exports.db();
+  const a = await askOf(q, t); if (!a) return { msgs: [] };
+  return { name: a.name, wait: a.unread, msgs: (await q(`SELECT id, who, text, tr, extract(epoch FROM at)*1000 AS at FROM ask_msgs WHERE ask_id=$1 ORDER BY id`, [a.id])).map(m => ({ id: m.id, me: m.who === 'c', t: m.who === 'c' ? m.text : m.tr || m.text, at: Number(m.at) })) };
+}
+async function askNew(req, res, b, translate) {
+  if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
+  const one = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000));
+  if (!text) return 'chk';
+  await ensureTables(); const q = await module.exports.db();
+  if (!(await tryCount(q, 'q:' + ipKey(req), 10))) return 'many';
+  const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
+  let t = askTok(req), a = await askOf(q, t);
+  if (!a) {
+    const name = one(b.name, 50), con = contactOf(b.contact), ck = phoneKey(con), pin = String(b.pin || '').normalize('NFKC'); if (!name || !/^\d{4}$/.test(pin)) return 'chk';
+    if (lang === 'ko' ? ck.includes('@') || ck.length < 8 : !ck.includes('@')) return 'con'; // 한국어는 전화번호, 외국어는 이메일
+    await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); // 6개월 지난 문의는 자동 삭제
+    if ((await q(`SELECT count(*)::int AS n FROM asks`))[0].n >= 2000) return 'many';
+    t = crypto.randomBytes(24).toString('hex');
+    a = (await q(`INSERT INTO asks(tok, name, contact, ckey, pin, lang) VALUES($1,$2,$3,$4,$5,$6) RETURNING id, name`, [sha(t), name, con, ck, pinHash(pin), lang]))[0];
+  } else if ((await q(`SELECT count(*)::int AS n FROM ask_msgs WHERE ask_id=$1`, [a.id]))[0].n >= 200) return 'many';
+  askCookie(res, t);
+  let tr = null; if (!/[\uAC00-\uD7A3]/.test(text)) { try { tr = (await translate(text, 'auto', 'ko')).text || null; } catch (e) {} } // 실패하면 관리자에서 다시 번역
+  await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, text, tr]);
+  await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2 WHERE id=$1`, [a.id, lang]);
+  try { await module.exports.pushAll(q, { title: '💬 결제 문의', body: a.name + '님 · ' + (tr || text).replace(/\s+/g, ' ').slice(0, 120), url: '/admin#lec/ask', tag: 'ask-' + a.id }); } catch (e) {}
+  return null;
+}
+
 function noStore(res) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex, nofollow'); }
 
 // 홈 팝업: 켜 둔 것만 순서대로 (event → web → class). 예전 설정(pop/webPop)도 그대로 읽음
@@ -261,4 +320,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };

@@ -8,6 +8,10 @@ module.exports = async (req, res) => {
     if (b.action === 'login') { const e = await L.studentLogin(req, res, String(b.phone || '').slice(0, 90), String(b.code || '').slice(0, 20)); return e ? res.status(e === 'locked' ? 429 : 401).json({ error: e }) : res.json({ ok: true }); }
     if (b.action === 'info') { await L.ensureTables(); return res.json(await L.classInfo(await L.db())); }
     if (b.action === 'apply') { const e = await L.applyNew(req, b); return e ? res.status(e === 'many' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
+    if (b.action === 'ask.mine') return res.json(await L.askMine(req));
+    if (b.action === 'ask.find') { const e = await L.askFind(req, res, b); return e ? res.status(e === 'locked' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
+    if (b.action === 'ask.out') { L.askCookie(res, ''); return res.json({ ok: true }); }
+    if (b.action === 'ask.send') { const e = await L.askNew(req, res, b, require('./admin').translate); return e ? res.status(e === 'many' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
     const s = await L.studentOf(req);
     if (b.action === 'logout') { if (s) { const q = await L.db(); await q(`DELETE FROM student_devices WHERE id=$1`, [s.device]); } L.classCookie(res, null); return res.json({ ok: true }); }
     if (!['me', 'watch', 'agree'].includes(b.action)) return res.status(400).json({ error: 'err' });
