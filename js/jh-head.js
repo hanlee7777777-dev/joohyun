@@ -25,7 +25,7 @@ document.addEventListener('click',function(e){var o=e.target.closest&&e.target.c
 /* PC·가로 태블릿으로 오면 PC 화면으로 (빌드할 때 각 페이지 맨 위에도 넣음. 검색 로봇, 모바일 버전을 고른 탭은 제외) */
 (function(){try{if(window.__jhPc||window.__jhGo||top!==self)return;var S=sessionStorage,n=navigator,A=n.userAgent,mn=Math.min(screen.width,screen.height),mx=Math.max(screen.width,screen.height);
 if(/bot|crawl|spider|slurp|yeti|daum|lighthouse|inspectiontool|facebookexternal|scrap|preview/i.test(A)||S.getItem('jhPcF')==='m')return;
-var pc=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches&&innerWidth>=1000&&!/Android|iPhone|iPad|Mobile/i.test(A), tb=n.maxTouchPoints>0&&mn>=600&&mx>=1000&&matchMedia('(orientation:landscape)').matches;if(!pc&&!tb)return;
+var pc=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches&&innerWidth>=1200&&!/Android|iPhone|iPad|Mobile/i.test(A), tb=n.maxTouchPoints>0&&mn>=600&&mx>=1000&&matchMedia('(orientation:landscape)').matches;if(!pc&&!tb&&S.getItem('jhPcF')!=='pc')return;
 var F=/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/,m=location.pathname.match(F),l=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'',p=location.pathname.replace(F,'').replace(/\.html$/,'').replace(/^\/+|\/+$/g,''),h=location.hash;if(p==='index')p='';
 if(!l&&!document.documentElement.hasAttribute('data-jhlang')){var g=localStorage.getItem('jhLang');if(g&&g!=='ko')return;}
 var q='';if(p==='class'){if(!S.getItem('jhPcV')||/[?&]pc=0/.test(location.search))return;l=localStorage.getItem('jhClassLang')||'';if(l==='ko')l='';if(l==='zh-CN')l='zh';['apply','ask'].forEach(function(k){if(new RegExp('[?&]'+k+'=1').test(location.search))q+='&'+k+'=1';});}
@@ -312,3 +312,11 @@ tr.addEventListener('click',pick);tr.addEventListener('keydown',function(e){if(e
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}catch(e){}})();
 /* PC 화면을 연 적이 있는 탭: PC 버전 버튼과 태블릿 방향 전환 */
 (function(){try{if(!window.__jhPc&&!window.__jhGo&&(sessionStorage.getItem('jhPcV')||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000)){var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);}}catch(e){}})();
+/* 휴대폰: 맨 아래 작은 글씨 'PC 버전' */
+(function(){try{var n=navigator;if(window.__jhPc||window.__jhGo||!(n.maxTouchPoints>0)||Math.min(screen.width,screen.height)>=600||/web-design/.test(location.pathname))return;
+var T={ko:'PC 버전',en:'PC version',vi:'Bản PC',ja:'PC版',th:'เวอร์ชัน PC',zh:'电脑版','zh-TW':'電腦版',es:'Versión PC',hy:'ԱՀ տարբերակ'};
+function add(){var m=location.pathname.match(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/),g=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'ko';
+[].forEach.call(document.querySelectorAll('p,footer,div'),function(e){if(e.children.length>12||e.textContent.length>400||e.textContent.indexOf('All Right Reserved')<0||e.querySelector('.jhPcLk')||[].some.call(e.querySelectorAll('p,div,footer'),function(c){return c.textContent.indexOf('All Right Reserved')>=0;}))return;
+var a=document.createElement('a');a.className='jhPcLk';a.href='#';a.rel='nofollow';a.textContent=T[g];a.style.cssText='display:table;margin:10px auto 0;padding:8px 14px;color:#b98a9f;font-size:12px;line-height:1.3;text-decoration:underline;text-underline-offset:3px';
+a.onclick=function(v){v.preventDefault();v.stopPropagation();window.__jhPcNow=1;try{sessionStorage.setItem('jhPcV','1');}catch(x){}var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);};e.appendChild(a);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();
