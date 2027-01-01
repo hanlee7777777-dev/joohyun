@@ -31,7 +31,7 @@ function init(){
 function web(w,tt){var p=tt.querySelector('p');if(!p.innerHTML)p.textContent=W('이 홈페이지가 마음에 드셨나요?');var tr=w.querySelector('.e3Tr'),d=w.querySelector('.wdDemo'),c=w.querySelector('.wdCta');if(!tr||!d||!c)return;var b=document.createElement('div');b.className='pcWd';b.appendChild(d);b.appendChild(c);tr.appendChild(b);tr.querySelectorAll('img').forEach(function(i){i.loading='eager';});}
 function lay(w){
   /* 아주 긴 묶음(사진 여러 장이 든 상자)은 작은 카드로 나눔. 제목은 바로 다음 카드에 붙임 */
-  var big=function(e){return e.offsetHeight>1300&&e.children.length>1&&(e.matches('section.sect,.jhRvList,.jhGal,.jhCoursePhotos,[class*="Gallery"]')||(e.tagName==='DIV'&&!e.className));};
+  var big=function(e){return P!=='price'&&e.offsetHeight>1300&&e.children.length>1&&(e.matches('section.sect,.jhRvList,.jhGal,.jhCoursePhotos,[class*="Gallery"]')||(e.tagName==='DIV'&&!e.className));};
   function split(e){ if(!big(e)) return [{n:e,h:e.offsetHeight,t:e.matches('.sect-h,.jhPhTtl')}];
     var out=[],cur=null,kids=[].slice.call(e.children).filter(function(c){return !/SCRIPT|STYLE/.test(c.tagName);}).map(split);
     kids.forEach(function(ps){ps.forEach(function(x){ var join=cur&&(cur.t||x.h<90&&!x.t||x.n.matches('.jhPromoTr,p')&&cur.h<1500);
@@ -48,11 +48,33 @@ function lay(w){
   cards=cards.filter(function(d,i){var e=d.firstElementChild,x=cards[i+1];if(e.matches('.equip-photo,.jhInqToggleBtn,.jhRstInq,.jhPointCards,.closing,.jhRate')||e.matches('.item')&&x&&x.firstElementChild.matches('.jhRate')){d.__hd=1;}if(P==='course'){var c=function(y){return y&&!y.querySelector('.sect-h,video')&&y.querySelector('.jhRate,.jhPointCards');},m=d.querySelector('.equip-photo');if(c(d)||c(x)&&x.querySelector('.jhRate')&&!d.querySelector('img,video,.sect-h'))d.__hd=1;else if(m)m.style.setProperty('display','none','important');}return true;}).filter(function(d){if(d.__hd)hid.appendChild(d);return !d.__hd;});
   w.appendChild(hid);
   w.insertBefore(box,w.firstChild);
+  if(P==='price'&&priceRows(box,cards)) return;
   if(!/^(price|faq|booking)$/.test(P)) return rows(w,box,cards);
   var n=0;function put(){var k=innerWidth>=1680?4:3;n=k;var cs=[];box.querySelectorAll(':scope>.pcCol').forEach(function(c){c.__old=1;});for(var i=0;i<k;i++){var c=document.createElement('div');c.className='pcCol';box.appendChild(c);cs.push(c);}
     cards.forEach(function(d){var m=cs[0];cs.forEach(function(c){if(c.offsetHeight<m.offsetHeight-40)m=c;});m.appendChild(d);});[].slice.call(box.children).forEach(function(c){if(c.__old)c.remove();});}
   put();window.addEventListener('load',function(){setTimeout(function(){var h=[].map.call(box.children,function(c){return c.lastElementChild?c.lastElementChild.getBoundingClientRect().bottom:0;});if(Math.max.apply(0,h)-Math.min.apply(0,h)>900&&scrollY<300)put();},900);});
   window.addEventListener('resize',function(){var k=innerWidth>=1680?4:3;if(k!==n)put();});
+}
+/* 가격: 01번부터 번호 순서대로, 계산기는 가격표 다음에. 안내와 후기를 높이가 비슷한 것끼리 줄 맞춰 놓음 */
+function priceRows(box,cards){
+  var f=function(q){return cards.filter(function(d){return d.firstElementChild.matches(q);})[0];},s=function(n){return cards.filter(function(d){var i=d.querySelector('.sect-h .idx');return i&&i.textContent.trim()===n;})[0];};
+  var C={calc:f('#mCalc,.jhPrCalc'),a2:s('02'),a3:s('03'),a4:s('04'),a5:s('05'),a6:s('06'),a1:s('01'),inc:f('.jhPrInc'),next:f('.jhPrNext'),opt:f('.jhOptBox'),vid:f('.jhVidCta'),knot:f('.jhKnotBox'),ba:f('.jhPrBA'),rv:f('.jhPrRv'),nt:f('.jhNotice')};
+  for(var q in C)if(!C[q]){if(/^a\d$/.test(q))return false;delete C[q];}
+  var full=C.calc&&C.inc&&C.next&&C.opt&&C.knot&&C.ba&&C.rv, used=Object.keys(C).map(function(q){return C[q];}),rest=cards.filter(function(d){return used.indexOf(d)<0;});
+  box.className='pcRows pcPr';var n=0;
+  function put(){var k=innerWidth>=1680?4:3,old=[].slice.call(box.children);n=k;
+    var L=full?(k===4?[[['a1',2],['a2','inc'],['a3','next']],[['a4'],['calc'],['a5',2]],[['a6',2],['knot'],['ba','vid']],[['opt',2],['rv'],['nt']]]
+      :[[['a1',2],['a2','inc']],[['a3','next'],['a4'],['calc']],[['a5',2],['rv']],[['a6',2],['knot']],[['opt',2],['ba','vid']]])
+      :(k===4?[[['a1'],['a2'],['a3'],['a4']],[['a5',2],['a6',2]]]:[[['a1'],['a2'],['a3']],[['a4'],['a5',2]],[['a6',2],['nt']]]).concat([[['inc','next'],['opt'],['calc']],[['knot'],['ba'],['rv','vid']]]);
+    L=L.map(function(r){return r.map(function(c){return c.filter(function(x){return typeof x==='number'||C[x];});}).filter(function(c){return typeof c[0]==='string';});}).filter(function(r){return r.length;});
+    L.forEach(function(r){var row=document.createElement('div');row.className='pcRow';
+      r.forEach(function(c){var sp=typeof c[1]==='number'?c[1]:1,ks=c.filter(function(x){return typeof x==='string';}),h=document.createElement('div');h.className='pcStk';h.style.flex=sp+' 1 '+(20*(sp-1))+'px';
+        ks.forEach(function(x){var d=C[x],e=d.firstElementChild;e.classList.toggle('pcFlow',sp>1);if(sp>1)e.style.setProperty('column-count',sp);else e.style.removeProperty('column-count');h.appendChild(d);});row.appendChild(h);});
+      box.appendChild(row);});
+    if(C.nt&&!C.nt.closest('.pcPr>.pcRow')||C.nt&&old.some(function(o){return o.contains(C.nt);})){var z=document.createElement('div');z.className='pcRow';z.style.display='none';z.appendChild(C.nt);box.appendChild(z);}
+    if(rest.length){var t=document.createElement('div');t.className='pcRow';rest.forEach(function(d){t.appendChild(d);});box.appendChild(t);}
+    old.forEach(function(o){o.remove();}); }
+  put();window.addEventListener('resize',function(){var k=innerWidth>=1680?4:3;if(k!==n)put();});return true;
 }
 /* 주제별로 끊어 왼쪽→오른쪽 줄 단위로 놓음. 긴 이야기(영상+글)는 옆으로 펼쳐 한 줄 높이에 맞춤 */
 function rows(w,box,cards){
