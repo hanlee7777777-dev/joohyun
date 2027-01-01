@@ -43,6 +43,10 @@ function lay(w){
   if(P==='price'){var f=function(g){var e=g[0];return e.id==='mCalc'||e.querySelector('#mCalc')?0:e.matches('.jhPrCalc')?0:e.querySelector('.priceTable')?1:e.matches('.jhOptBox')?2:e.matches('.jhPrInc')?3:4;};G=G.map(function(g,i){return [g,f(g),i];}).sort(function(a,b){return a[1]-b[1]||a[2]-b[2];}).map(function(x){return x[0];});}
   var box=document.createElement('div');box.className='pcCols';
   var cards=G.map(function(g){var d=document.createElement('div');d.className='pcC'+(g[0].matches('.sect,.item,.sect-h,.jhPrCalc,.jhPrInc,.jhPrRv,.jhPrBA,.jhPrNext,.jhPointCards,.closing,a,button')?' tx':'');g.forEach(function(e){d.appendChild(e);});g[0].style.setProperty('margin-top','0','important');g[0].style.setProperty('top','0','important');return d;});
+  /* 맨 아래 공통 안내(브랜드 사진·간편 문의·평점·요약 카드·맺음말)는 PC에서 안 보이게 */
+  var hid=document.createElement('div');hid.hidden=true;hid.className='pcHid';hid.style.setProperty('display','none','important');
+  cards=cards.filter(function(d,i){var e=d.firstElementChild,x=cards[i+1];if(e.matches('.equip-photo,.jhInqToggleBtn,.jhRstInq,.jhPointCards,.closing,.jhRate')||e.matches('.item')&&x&&x.firstElementChild.matches('.jhRate')){d.__hd=1;}if(P==='course'){var c=function(y){return y&&!y.querySelector('.sect-h,video')&&y.querySelector('.jhRate,.jhPointCards');},m=d.querySelector('.equip-photo');if(c(d)||c(x)&&x.querySelector('.jhRate')&&!d.querySelector('img,video,.sect-h'))d.__hd=1;else if(m)m.style.setProperty('display','none','important');}return true;}).filter(function(d){if(d.__hd)hid.appendChild(d);return !d.__hd;});
+  w.appendChild(hid);
   w.insertBefore(box,w.firstChild);
   if(!/^(price|faq|booking)$/.test(P)) return rows(w,box,cards);
   var n=0;function put(){var k=innerWidth>=1680?4:3;n=k;var cs=[];box.querySelectorAll(':scope>.pcCol').forEach(function(c){c.__old=1;});for(var i=0;i<k;i++){var c=document.createElement('div');c.className='pcCol';box.appendChild(c);cs.push(c);}
