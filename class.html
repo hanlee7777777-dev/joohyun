@@ -4601,6 +4601,7 @@ function bye(){ if(gone) return; gone=true; post({t:'bye',vid:vid,sid:sid}); }
 ['pointerdown','scroll','keydown','timeupdate'].forEach(function(e){ window.addEventListener(e,function(){ act=Date.now(); },{passive:true,capture:true}); });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') bye(); else beat(); }); window.addEventListener('pagehide',bye); window.addEventListener('pageshow',function(e){ if(e.persisted) beat(); }); setTimeout(beat,1200); setInterval(beat,40000);
 }catch(e){}})();</script>
+<script>(function(){try{if(sessionStorage.getItem('jhPcV')&&!window.__jhPc){var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);}}catch(e){}})();</script>
 <script src="/js/jh-class.js"></script>
 <script src="/js/jh-terms.js"></script>
 <script src="/js/jh-ask.js"></script>
