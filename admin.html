@@ -1156,9 +1156,19 @@ function qnaKo(m){ return m.who==='a'?m.text:(m.tr||m.text); }
 function qnaList(bx,A){
   var top='<div class="card row" style="gap:8px"><div class="grow" style="min-width:0"><small class="muted">💳 PayPal 받는 계정</small><b id="ppV" style="display:block;overflow-wrap:anywhere">…</b></div><button class="btn sm line" id="ppE" style="flex:none">수정</button></div><div class="card row" style="gap:8px"><div class="grow" style="min-width:0"><small class="muted">🏦 한국 입금 계좌</small><b id="bkV" style="display:block;overflow-wrap:anywhere">…</b></div><button class="btn sm line" id="bkE" style="flex:none">수정</button></div>';
   function ppS(){ var k=$('#bkV'); if(k) k.textContent=BKV||'아직 없어요'; var e=$('#ppV'); if(e){ e.textContent=PPV?PPV.replace('https://',''):'아직 없어요. 넣어 주세요'; } }
-  bx.innerHTML=top+(A.length?A.map(function(a,i){ var l=a.msgs[a.msgs.length-1]||{text:''}; return '<div class="card" data-a="'+i+'" style="cursor:pointer'+(a.unread?';border:1.5px solid var(--pk2)':'')+'"><div class="row" style="gap:6px"><b class="grow">'+esc(a.name)+(a.lang==='ko'?'':' <span class="edT en">🌐 '+langKo(a.lang)+'</span>')+'</b>'+(a.unread?'<em class="apN">답변 대기</em>':'<span class="muted">답변함</span>')+'</div><p style="margin:6px 0 0;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere">'+(l.who==='a'?'<span class="muted">나: </span>':'')+esc(qnaKo(l).slice(0,90))+'</p><p class="muted" style="margin:4px 0 0">'+stuWhen(a.last_at)+(a.contact?' · '+esc(phoneFmt(a.contact)):'')+'</p></div>'; }).join(''):'<div class="card empty">아직 문의가 없어요<br><small>신청 페이지 아래 문의창에서 손님이 남기면 여기에 보여요</small></div>');
+  /* 검색: 이름, 연락처, 주고받은 말(원문·번역). 띄어쓰기와 - 는 무시 */
+  function nz(t){ return String(t||'').toLowerCase().replace(/[\s-]/g,''); }
+  function cut(l,q){ var t=qnaKo(l); if(q&&nz(t).indexOf(q)>=0){ var k=0; while(k<t.length&&nz(t.slice(k+1)).indexOf(q)>=0) k++; if(k>40) return '…'+t.slice(k-25,k+65); } return t.slice(0,90); }
+  function draw(){ var q=nz(S.askQ), n=0, h=A.map(function(a,i){ var ms=a.msgs, l=ms[ms.length-1]||{text:''};
+      if(q){ var hit=ms.filter(function(m){ return nz(m.text).indexOf(q)>=0||nz(m.tr).indexOf(q)>=0; }); if(!hit.length&&nz(a.name+'|'+(a.contact||'')+'|'+(a.lang==='ko'?'':langKo(a.lang))).indexOf(q)<0) return ''; if(hit.length) l=hit[hit.length-1]; }
+      n++; return '<div class="card" data-a="'+i+'" style="cursor:pointer'+(a.unread?';border:1.5px solid var(--pk2)':'')+'"><div class="row" style="gap:6px"><b class="grow">'+esc(a.name)+(a.lang==='ko'?'':' <span class="edT en">🌐 '+langKo(a.lang)+'</span>')+'</b>'+(a.unread?'<em class="apN">답변 대기</em>':'<span class="muted">답변함</span>')+'</div><p style="margin:6px 0 0;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere">'+(l.who==='a'?'<span class="muted">나: </span>':'')+esc(cut(l,q))+'</p><p class="muted" style="margin:4px 0 0">'+stuWhen(a.last_at)+(a.contact?' · '+esc(phoneFmt(a.contact)):'')+'</p></div>'; }).join('');
+    $('#qaT',bx).style.display=q?'none':'';
+    $('#qaL',bx).innerHTML=(q&&n?'<p class="muted" style="margin:0 4px 8px">'+n+'명 찾았어요</p>':'')+(h||(q?'<div class="card empty">찾는 문의가 없어요<br><small>이름, 전화번호, 이메일, 대화 내용으로 찾을 수 있어요</small></div>':'<div class="card empty">아직 문의가 없어요<br><small>신청 페이지 아래 문의창에서 손님이 남기면 여기에 보여요</small></div>'));
+    $('#qaL',bx).querySelectorAll('[data-a]').forEach(function(c){ c.onclick=function(){ qnaSheet(A[+c.dataset.a]); }; }); }
+  bx.innerHTML=(A.length?'<input class="i" id="qaQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 이름, 연락처, 대화 내용 검색" style="margin-bottom:10px">':'')+'<div id="qaT">'+top+'</div><div id="qaL"></div>';
+  if(A.length){ var qi=$('#qaQ',bx); qi.value=S.askQ||''; qi.oninput=function(){ S.askQ=this.value; draw(); }; qi.onkeydown=function(e){ if(e.key==='Enter') this.blur(); }; } else S.askQ='';
+  draw();
   api('pp.get').then(function(r){ PPV=r.v; BKV=r.bank||''; ppS(); }).catch(function(){}); $('#bkE',bx).onclick=function(){ bkEdit(ppS); }; $('#ppE',bx).onclick=function(){ ppEdit(ppS); };
-  bx.querySelectorAll('[data-a]').forEach(function(c){ c.onclick=function(){ qnaSheet(A[+c.dataset.a]); }; });
 }
 var ASKQ=['입금이 확인되었습니다. 로그인 번호를 보내 드리겠습니다.','아직 입금이 확인되지 않았습니다. 입금하신 분의 이름과 입금 시간을 알려 주세요.'], ASKP='카드로 결제하실 수 있도록 PayPal 청구서를 이메일로 보내 드렸습니다. 메일함과 스팸함을 확인해 주세요.';
 /* PayPal 결제 안내: 돈 얘기라 자동 번역 대신 정해 둔 글을 씀. {x} 금액, {u} 링크나 이메일 */
