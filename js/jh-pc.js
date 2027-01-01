@@ -11,7 +11,7 @@ function go(){try{init();}catch(e){}var h=document.getElementById('jhPcHide');if
 function init(){
   var S=document.getElementById('subPage'+({price:12,gallery:14,review:14,course:18,suggestion:8,retouch:14,'slim-braid':7,'color-point':14,'black-color-cut':14,care:14,'class':18,booking:17,faq:10})[P]), R=S||document.body;
   if(S){S.classList.add('pcRoot');S.style.display='block';}
-  var main=R.querySelector(S?'main .wrap':'main.wrap'), me=M.filter(function(m){return m[0]===P;})[0]||['class','온라인 수강','/class'];
+  var main=R.querySelector(S?'main .wrap':'main.wrap'), me=M.filter(function(m){return m[0]===P;})[0]||(P==='web-design'?['web-design','홈페이지 제작','/web-design']:['class','온라인 수강','/class']);
   var t=(R.querySelector('.jhPageH1,.navTitle')||{}).textContent||W(me[1]), sub=R.querySelector('.hero .sub,.heroSection .sub'), wt=R.querySelector('.welcomeText');
   var top=el('<div class="pcTop"></div>');
   var hd=window.__jhPcHd||head(), sk=document.getElementById('jhPcSk');if(sk)sk.remove();
@@ -21,11 +21,13 @@ function init(){
   var B=document.body;B.insertBefore(mn,B.firstChild);B.insertBefore(tt,mn);B.insertBefore(hd,tt);B.insertBefore(top,hd);B.appendChild(q);(S||B).appendChild(I.mb());if(P==='class'){var sy=function(){var x=document.getElementById('nt').textContent.trim(),h=document.getElementById('hr').innerHTML,w=(document.getElementById('wl')||{}).hidden?'':document.getElementById('wt').innerHTML.replace(/<br\s*\/?>/gi,' ');tt.querySelector('h1').textContent=x||t;tt.querySelector('p').innerHTML=h;tt.querySelector('b').innerHTML=w;tt.querySelector('b').hidden=!w;};sy();['nt','hr','wt'].forEach(function(k){new MutationObserver(sy).observe(document.getElementById(k),{childList:true,subtree:true,characterData:true});});}
   R.querySelectorAll('.priceTable td').forEach(function(d){if(/^₩\s?[\d,]+$/.test(d.textContent.trim())){d.style.whiteSpace='nowrap';d.textContent=d.textContent.trim().replace(/\s/,'');}});
   if(P==='faq'||P==='booking')window.addEventListener('load',function(){setTimeout(function(){try{history.replaceState(history.state,'',location.pathname+(P==='faq'?'#sub10':'#sub17'));}catch(e){}},1200);});
-  if(main){main.classList.add('pcMain');if(P!=='video'&&P!=='class')lay(main);}
+  if(main){main.classList.add('pcMain');if(P==='web-design')web(main,tt);else if(P!=='video'&&P!=='class')lay(main);}
   /* 안내 페이지끼리는 PC 화면 안에서 이동 */
-  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;if(/^\/class\?/.test(a.getAttribute('href'))){e.preventDefault();location.href='/api/pc?p=class'+(/apply=1/.test(a.href)?'&apply=1':'')+(/ask=1/.test(a.href)?'&ask=1':'')+(I.l==='ko'?'':'&l='+I.l);return;}var h=a.getAttribute('href').replace(/^https?:\/\/(www\.)?joo92\.com/,'').replace(/[?].*$/,'').replace(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|#|$)/,'')||'/', m=h==='/'?['','','/']:M.filter(function(x){return x[2]===h;})[0];if(!m)return;e.preventDefault();location.href=U(m[0]);});
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;if(/^\/class\?/.test(a.getAttribute('href'))){e.preventDefault();location.href='/api/pc?p=class'+(/apply=1/.test(a.href)?'&apply=1':'')+(/ask=1/.test(a.href)?'&ask=1':'')+(I.l==='ko'?'':'&l='+I.l);return;}var h=a.getAttribute('href').replace(/^https?:\/\/(www\.)?joo92\.com/,'').replace(/[?].*$/,'').replace(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|#|$)/,'')||'/', m=h==='/'?['','','/']:h==='/web-design'?['web-design']:M.filter(function(x){return x[2]===h;})[0];if(!m)return;e.preventDefault();location.href=U(m[0]);});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-open]');if(!b||!b.closest('.qBtn,.qBox'))return;var k={'17':'booking','10':'faq'}[b.dataset.open];if(k){e.preventDefault();e.stopImmediatePropagation();location.href=U(k);}},true);
 }
+/* 홈페이지 제작: 넘기는 카드 5장을 한눈에 펼치고 마지막 칸에 예시·문의 버튼 */
+function web(w,tt){var p=tt.querySelector('p');if(!p.innerHTML)p.textContent=W('이 홈페이지가 마음에 드셨나요?');var tr=w.querySelector('.e3Tr'),d=w.querySelector('.wdDemo'),c=w.querySelector('.wdCta');if(!tr||!d||!c)return;var b=document.createElement('div');b.className='pcWd';b.appendChild(d);b.appendChild(c);tr.appendChild(b);tr.querySelectorAll('img').forEach(function(i){i.loading='eager';});}
 function lay(w){
   /* 아주 긴 묶음(사진 여러 장이 든 상자)은 작은 카드로 나눔. 제목은 바로 다음 카드에 붙임 */
   var big=function(e){return e.offsetHeight>1300&&e.children.length>1&&(e.matches('section.sect,.jhRvList,.jhGal,.jhCoursePhotos,[class*="Gallery"]')||(e.tagName==='DIV'&&!e.className));};

@@ -29,7 +29,7 @@ var pc=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches
 var F=/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/,m=location.pathname.match(F),l=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'',p=location.pathname.replace(F,'').replace(/\.html$/,'').replace(/^\/+|\/+$/g,''),h=location.hash;if(p==='index')p='';
 if(!l&&!document.documentElement.hasAttribute('data-jhlang')){var g=localStorage.getItem('jhLang');if(g&&g!=='ko')return;}
 var q='';if(p==='class'){if(!S.getItem('jhPcV')||/[?&]pc=0/.test(location.search))return;l=localStorage.getItem('jhClassLang')||'';if(l==='ko')l='';if(l==='zh-CN')l='zh';['apply','ask'].forEach(function(k){if(new RegExp('[?&]'+k+'=1').test(location.search))q+='&'+k+'=1';});}
-else if(!/^(|price|gallery|video|review|suggestion|slim-braid|color-point|restoration|retouch|black-color-cut|care|course)$/.test(p))return;
+else if(!/^(|price|gallery|video|review|suggestion|slim-braid|color-point|restoration|retouch|black-color-cut|care|course|web-design)$/.test(p))return;
 if(h){if(p||!/^#sub1[07]$/.test(h))return;p=h==='#sub10'?'faq':'booking';}
 window.__jhGo=1;if(!/joo92\.com/.test(document.referrer))S.setItem('jhR0',document.referrer||'-');var s=location.search.match(/[?&]src=([\w-]{1,30})/);if(s)S.setItem('jhS0',s[1]);
 var c=document.createElement('style');c.textContent='html{background:#ffe9f2!important}body{visibility:hidden!important}';document.head.appendChild(c);setTimeout(function(){c.remove();},5000);
@@ -313,7 +313,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* PC 화면을 연 적이 있는 탭: PC 버전 버튼과 태블릿 방향 전환 */
 (function(){try{if(!window.__jhPc&&!window.__jhGo&&(sessionStorage.getItem('jhPcV')||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000)){var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);}}catch(e){}})();
 /* 휴대폰: 맨 아래 작은 글씨 'PC 버전' */
-(function(){try{var n=navigator;if(window.__jhPc||window.__jhGo||!(n.maxTouchPoints>0&&!/Windows|CrOS/.test(n.userAgent))||Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000||/web-design/.test(location.pathname))return;
+(function(){try{var n=navigator;if(window.__jhPc||window.__jhGo||!(n.maxTouchPoints>0&&!/Windows|CrOS/.test(n.userAgent))||Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000)return;
 var T={ko:'PC 버전',en:'PC version',vi:'Bản PC',ja:'PC版',th:'เวอร์ชัน PC',zh:'电脑版','zh-TW':'電腦版',es:'Versión PC',hy:'ԱՀ տարբերակ'};
 function add(){var m=location.pathname.match(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/),g=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'ko';
 [].forEach.call(document.querySelectorAll('p,footer,div'),function(e){if(e.children.length>12||e.textContent.length>400||e.textContent.indexOf('All Right Reserved')<0||e.querySelector('.jhPcLk')||[].some.call(e.querySelectorAll('p,div,footer'),function(c){return c.textContent.indexOf('All Right Reserved')>=0;}))return;
