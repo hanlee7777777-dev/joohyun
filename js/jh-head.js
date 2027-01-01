@@ -247,12 +247,18 @@ t.addEventListener('scroll',function(){dots();clearTimeout(tm);tm=setTimeout(set
 ['touchstart','pointerdown','wheel'].forEach(function(e){t.addEventListener(e,function(){user=true;},{passive:true});});
 function open(){if(!p.hidden){jump(1);dots();}}
 if(p.classList.contains('jhWP')){var lock=function(){document.documentElement.classList.toggle('jhLock',!!document.querySelector('.jhWP:not([hidden])'));};new MutationObserver(lock).observe(p,{attributes:true,attributeFilter:['hidden']});lock();
-p.addEventListener('touchmove',function(e){if(!e.target.closest('.e3Tr')&&e.cancelable)e.preventDefault();},{passive:false});var go=function(d){user=true;t.scrollTo({left:step()*(at()+d),behavior:still?'instant':'smooth'});},sx=0,sy=0,on=false,mv=0,wt=0;
+var go=function(d){user=true;t.scrollTo({left:step()*(at()+d),behavior:still?'instant':'smooth'});},sx=0,sy=0,mv=0,wt=0;
 p.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();if(Math.abs(e.deltaY)<12||Date.now()-wt<600)return;wt=Date.now();go(e.deltaY>0?1:-1);},{passive:false});
-/* 위로 밀면 다음, 아래로 밀면 이전 사진 (좌우는 원래대로) */
-p.addEventListener('touchstart',function(e){on=e.touches.length===1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
-p.addEventListener('touchend',function(e){if(!on)return;on=false;var x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(y)>36&&Math.abs(y)>Math.abs(x)*1.2){mv=Date.now();go(y<0?1:-1);}},{passive:true});
-p.addEventListener('touchcancel',function(){on=false;},{passive:true});
+/* 위로 밀면 다음, 아래로 밀면 이전 사진: 카드가 손가락을 따라 위아래로 움직임 (좌우는 원래대로) */
+var V=null,H=0,ax='',t0=0,anim=false;
+function vOn(){var i=at(),q=c[i],r=q.getBoundingClientRect(),B=t.parentNode.getBoundingClientRect();V=document.createElement('div');V.className='e3V';H=r.height;V.style.cssText='left:'+(r.left-B.left)+'px;top:'+(r.top-B.top)+'px;width:'+r.width+'px;height:'+H+'px';
+var w=document.createElement('div');[-1,0,1].forEach(function(d){var x=c[(i-1+d+n)%n+1].cloneNode(true);x.removeAttribute('aria-hidden');[].forEach.call(x.querySelectorAll('img'),function(m){m.loading='eager';});x.style.top=d*100+'%';w.appendChild(x);});V.appendChild(w);V.i=i;t.parentNode.appendChild(V);}
+function vTo(y){if(V)V.firstChild.style.transform='translateY('+y+'px)';}
+function vEnd(y,ms){var d=Math.abs(y)>H*.16||(Math.abs(y)>24&&ms<350)?(y<0?1:-1):0,L=V;if(!L)return;anim=true;mv=Date.now();L.firstChild.style.transition='transform '+(still?0:.26)+'s ease-out';vTo(-d*H);setTimeout(function(){if(d)jump((L.i-1+d+n)%n+1);dots();requestAnimationFrame(function(){requestAnimationFrame(function(){L.remove();});});V=null;anim=false;},still?0:270);}
+p.addEventListener('touchstart',function(e){if(anim||V){ax='n';return;}ax=e.touches.length===1&&!e.target.closest('button')?'':'n';sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now();},{passive:true});
+p.addEventListener('touchmove',function(e){var x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy,T=e.target.closest('.e3Tr');if(ax===''&&Math.abs(x)+Math.abs(y)>3){ax=Math.abs(y)>Math.abs(x)*.8?'y':'x';if(ax==='y'){user=true;vOn();}}
+if((ax!=='x'||!T)&&e.cancelable)e.preventDefault();if(ax==='y'&&V&&!anim){V.y=Math.max(-H,Math.min(H,y));vTo(V.y);}},{passive:false});
+['touchend','touchcancel'].forEach(function(k){p.addEventListener(k,function(){if(ax==='y'&&V&&!anim)vEnd(V.y||0,Date.now()-t0);ax='n';},{passive:true});});
 p.addEventListener('click',function(e){if(Date.now()-mv<400){e.preventDefault();e.stopPropagation();}},true);}
 new MutationObserver(open).observe(p,{attributes:true,attributeFilter:['hidden']});open();window.addEventListener('resize',open);
 if(!still&&!p.classList.contains('e3In'))setInterval(function(){if(p.hidden||user||document.hidden)return;t.scrollTo({left:step()*(at()+1),behavior:'smooth'});},3500);}
