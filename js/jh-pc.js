@@ -5,9 +5,9 @@ var M=[['price','가격 비용안내','/price'],['gallery','시술 사진 모음
 var I=window.__jhPcI, W=I.t, U=I.u, N=[['price','가격'],['gallery','시술 사진'],['video','시술 영상'],['review','고객 후기'],['course','붙임머리 수강'],['booking','예약·오시는 길']];
 function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
 function init(){
-  var S=document.getElementById('subPage'+({price:12,gallery:14,review:14,course:18,suggestion:8,retouch:14,'slim-braid':7,'color-point':14,'black-color-cut':14,care:14,booking:17,faq:10})[P]), R=S||document.body;
+  var S=document.getElementById('subPage'+({price:12,gallery:14,review:14,course:18,suggestion:8,retouch:14,'slim-braid':7,'color-point':14,'black-color-cut':14,care:14,'class':18,booking:17,faq:10})[P]), R=S||document.body;
   if(S){S.classList.add('pcRoot');S.style.display='block';}
-  var main=R.querySelector(S?'main .wrap':'main.wrap'), me=M.filter(function(m){return m[0]===P;})[0];
+  var main=R.querySelector(S?'main .wrap':'main.wrap'), me=M.filter(function(m){return m[0]===P;})[0]||['class','온라인 수강','/class'];
   var t=(R.querySelector('.jhPageH1,.navTitle')||{}).textContent||W(me[1]), sub=R.querySelector('.hero .sub,.heroSection .sub'), wt=R.querySelector('.welcomeText');
   var top=el('<div class="pcTop"><div class="pcAdm">PC 화면 시안입니다. 관리자로 로그인한 사람만 볼 수 있습니다.<a href="/admin">관리자로 돌아가기</a></div></div>');
   var hd=el('<div class="pcHd"><div class="pcW"><a class="pcLg" href="'+U('')+'"><small>'+W('티 나지 않는 자연스러움')+'</small>'+W('제이주현 붙임머리')+'</a>'+N.map(function(n){return '<a class="pcNv'+(n[0]===P?' on':'')+'" href="'+U(n[0])+'">'+W(n[1])+'</a>';}).join('')+'</div></div>');
@@ -15,11 +15,11 @@ function init(){
   var mn=el('<div class="pcMn">'+M.map(function(m){return '<a href="'+U(m[0])+'"'+(m[0]===P?' class="on"':'')+'>'+W(m[1])+'</a>';}).join('')+'</div>');
   hd.querySelector('.pcW').appendChild(I.sel());I.olc(hd.querySelector('a[href*="p=course"]'),'pcNv');
   var ko=I.l==='ko', K=ko?'https://pf.kakao.com/_DQYZT/chat':I.line, q=el('<div class="pcQ"><img alt="QR"><span>'+W('휴대폰으로 찍으면')+'<br>'+W('카톡 상담')+'</span><a class="k'+(ko?'':' ln')+'" target="_blank" rel="noopener" href="'+K+'">'+W('카톡')+'</a><a class="d" target="_blank" rel="noopener" href="https://ig.me/m/j._.joohyun">DM</a></div>');q.querySelector('img').src=ko?window.__jhPcQr||'':I.lineQr;
-  var B=document.body;B.insertBefore(mn,B.firstChild);B.insertBefore(tt,mn);B.insertBefore(hd,tt);B.insertBefore(top,hd);B.appendChild(q);
+  var B=document.body;B.insertBefore(mn,B.firstChild);B.insertBefore(tt,mn);B.insertBefore(hd,tt);B.insertBefore(top,hd);B.appendChild(q);(S||B).appendChild(I.mb());if(P==='class'){var sy=function(){var x=document.getElementById('nt').textContent.trim(),h=document.getElementById('hr').innerHTML,w=(document.getElementById('wl')||{}).hidden?'':document.getElementById('wt').innerHTML.replace(/<br\s*\/?>/gi,' ');tt.querySelector('h1').textContent=x||t;tt.querySelector('p').innerHTML=h;tt.querySelector('b').innerHTML=w;tt.querySelector('b').hidden=!w;};sy();['nt','hr','wt'].forEach(function(k){new MutationObserver(sy).observe(document.getElementById(k),{childList:true,subtree:true,characterData:true});});}
   R.querySelectorAll('.priceTable td').forEach(function(d){if(/^₩\s?[\d,]+$/.test(d.textContent.trim())){d.style.whiteSpace='nowrap';d.textContent=d.textContent.trim().replace(/\s/,'');}});
-  if(main){main.classList.add('pcMain');if(P!=='video')lay(main);}
+  if(main){main.classList.add('pcMain');if(P!=='video'&&P!=='class')lay(main);}
   /* 안내 페이지끼리는 PC 화면 안에서 이동 */
-  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;var h=a.getAttribute('href').replace(/^https?:\/\/(www\.)?joo92\.com/,'').replace(/[?].*$/,'').replace(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|#|$)/,'')||'/', m=h==='/'?['','','/']:M.filter(function(x){return x[2]===h;})[0];if(!m)return;e.preventDefault();location.href=U(m[0]);});
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;if(/^\/class\?/.test(a.getAttribute('href'))){e.preventDefault();location.href='/api/pc?p=class'+(/apply=1/.test(a.href)?'&apply=1':'')+(/ask=1/.test(a.href)?'&ask=1':'')+(I.l==='ko'?'':'&l='+I.l);return;}var h=a.getAttribute('href').replace(/^https?:\/\/(www\.)?joo92\.com/,'').replace(/[?].*$/,'').replace(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|#|$)/,'')||'/', m=h==='/'?['','','/']:M.filter(function(x){return x[2]===h;})[0];if(!m)return;e.preventDefault();location.href=U(m[0]);});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-open]');if(!b||!b.closest('.qBtn,.qBox'))return;var k={'17':'booking','10':'faq'}[b.dataset.open];if(k){e.preventDefault();e.stopImmediatePropagation();location.href=U(k);}},true);
 }
 function lay(w){

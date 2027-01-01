@@ -296,3 +296,5 @@ addEventListener('popstate',function(){off();});addEventListener('resize',functi
 function pick(e){var c=e.target.closest('.e3S');if(!c||!tr.contains(c))return;e.preventDefault();var all=[].slice.call(tr.children),i=all.indexOf(c)-(all.length>n?1:0);open((i+n)%n);}
 tr.addEventListener('click',pick);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e);}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}catch(e){}})();
+/* PC 화면을 연 적이 있는 탭: PC 버전 버튼과 태블릿 방향 전환 */
+(function(){try{if(sessionStorage.getItem('jhPcV')&&!window.__jhPc){var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);}}catch(e){}})();
