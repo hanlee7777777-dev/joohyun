@@ -1,8 +1,8 @@
 /* PC 화면: 휴대폰 페이지의 글·사진·가격을 그대로 두고 배치만 PC에 맞게 바꿈 (/api/pc 에서만 불러옴) */
 (function(){try{
 var H=document.documentElement, P=window.__jhPc||'price';H.classList.add('jhPC','jhPC-'+P);
-var M=[['price','가격 비용안내','/price'],['gallery','시술 사진 모음집','/gallery'],['video','시술 영상 모음','/video'],['review','고객님 후기','/review'],['suggestion','주현 원장의 제안','/suggestion'],['slim-braid','1mm 슬림 땋기','/slim-braid'],['color-point','컬러·레인보우 포인트','/color-point'],['restoration','붙임머리 복구 솔루션','/restoration'],['retouch','리터치·제거 안내','/retouch'],['black-color-cut','블랙빼기·탈색·염색·커트','/black-color-cut'],['care','관리 방법 안내','/care'],['course','붙임머리 수강 교육','/course'],['faq','자주 묻는 질문','/#sub10'],['booking','예약·오시는 길','/#sub17']];
-var I=window.__jhPcI, W=I.t, U=I.u, N=[['price','가격'],['gallery','시술 사진'],['video','시술 영상'],['review','고객 후기'],['course','붙임머리 수강'],['booking','예약·오시는 길']];
+var M=[['gallery','시술 사진 모음집','/gallery'],['video','시술 영상 모음','/video'],['review','고객님 후기','/review'],['suggestion','주현 원장의 제안','/suggestion'],['slim-braid','1mm 슬림 땋기','/slim-braid'],['color-point','컬러·레인보우 포인트','/color-point'],['restoration','붙임머리 복구 솔루션','/restoration'],['price','가격 비용안내','/price'],['booking','예약·오시는 길','/#sub17'],['retouch','리터치·제거 안내','/retouch'],['black-color-cut','블랙빼기·탈색·염색·커트','/black-color-cut'],['care','관리 방법 안내','/care'],['faq','자주 묻는 질문','/#sub10'],['course','붙임머리 수강 교육','/course']];
+var I=window.__jhPcI, W=I.t, U=I.u, N=[['','홈'],['gallery','시술 사진'],['video','시술 영상'],['review','고객 후기'],['price','가격'],['booking','예약·오시는 길'],['course','붙임머리 수강']];
 function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
 /* 맨 위 메뉴는 본문을 기다리지 않고 먼저 보여 줌 */
 function head(){var hd=el('<div class="pcHd"><div class="pcW"><a class="pcLg" href="'+U('')+'"><small>'+W('티 나지 않는 자연스러움')+'</small>'+W('제이주현 붙임머리')+'</a>'+N.map(function(n){return '<a class="pcNv'+(n[0]===P?' on':'')+'" href="'+U(n[0])+'">'+W(n[1])+'</a>';}).join('')+'</div></div>');hd.querySelector('.pcW').appendChild(I.sel());I.olc(hd.querySelector('a[href*="p=course"]'),'pcNv');return hd;}
