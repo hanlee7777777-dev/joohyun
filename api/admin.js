@@ -425,7 +425,7 @@ const A = {
   async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
   /* 1:1 결제 문의 */
   async 'ask.list'(q) {
-    const A = await q(`SELECT id, name, contact, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 100`), M = {};
+    const A = await q(`SELECT id, name, contact, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 500`), M = {};
     if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
     return A.map(a => ({ ...a, msgs: M[a.id] || [] }));
   },
