@@ -247,7 +247,13 @@ t.addEventListener('scroll',function(){dots();clearTimeout(tm);tm=setTimeout(set
 ['touchstart','pointerdown','wheel'].forEach(function(e){t.addEventListener(e,function(){user=true;},{passive:true});});
 function open(){if(!p.hidden){jump(1);dots();}}
 if(p.classList.contains('jhWP')){var lock=function(){document.documentElement.classList.toggle('jhLock',!!document.querySelector('.jhWP:not([hidden])'));};new MutationObserver(lock).observe(p,{attributes:true,attributeFilter:['hidden']});lock();
-p.addEventListener('touchmove',function(e){if(!e.target.closest('.e3Tr')&&e.cancelable)e.preventDefault();},{passive:false});p.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX))e.preventDefault();},{passive:false});}
+p.addEventListener('touchmove',function(e){if(!e.target.closest('.e3Tr')&&e.cancelable)e.preventDefault();},{passive:false});var go=function(d){user=true;t.scrollTo({left:step()*(at()+d),behavior:still?'instant':'smooth'});},sx=0,sy=0,on=false,mv=0,wt=0;
+p.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();if(Math.abs(e.deltaY)<12||Date.now()-wt<600)return;wt=Date.now();go(e.deltaY>0?1:-1);},{passive:false});
+/* 위로 밀면 다음, 아래로 밀면 이전 사진 (좌우는 원래대로) */
+p.addEventListener('touchstart',function(e){on=e.touches.length===1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+p.addEventListener('touchend',function(e){if(!on)return;on=false;var x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(y)>36&&Math.abs(y)>Math.abs(x)*1.2){mv=Date.now();go(y<0?1:-1);}},{passive:true});
+p.addEventListener('touchcancel',function(){on=false;},{passive:true});
+p.addEventListener('click',function(e){if(Date.now()-mv<400){e.preventDefault();e.stopPropagation();}},true);}
 new MutationObserver(open).observe(p,{attributes:true,attributeFilter:['hidden']});open();window.addEventListener('resize',open);
 if(!still&&!p.classList.contains('e3In'))setInterval(function(){if(p.hidden||user||document.hidden)return;t.scrollTo({left:step()*(at()+1),behavior:'smooth'});},3500);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}catch(e){}})();
