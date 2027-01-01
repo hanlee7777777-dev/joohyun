@@ -1,4 +1,4 @@
-/* PC 화면 시안: 휴대폰 페이지의 글·사진·가격을 그대로 두고 배치만 PC에 맞게 바꿈 (관리자만 보는 /api/pc 에서만 불러옴) */
+/* PC 화면: 휴대폰 페이지의 글·사진·가격을 그대로 두고 배치만 PC에 맞게 바꿈 (/api/pc 에서만 불러옴) */
 (function(){try{
 var H=document.documentElement, P=window.__jhPc||'price';H.classList.add('jhPC','jhPC-'+P);
 var M=[['price','가격 비용안내','/price'],['gallery','시술 사진 모음집','/gallery'],['video','시술 영상 모음','/video'],['review','고객님 후기','/review'],['suggestion','주현 원장의 제안','/suggestion'],['slim-braid','1mm 슬림 땋기','/slim-braid'],['color-point','컬러·레인보우 포인트','/color-point'],['restoration','붙임머리 복구 솔루션','/restoration'],['retouch','리터치·제거 안내','/retouch'],['black-color-cut','블랙빼기·탈색·염색·커트','/black-color-cut'],['care','관리 방법 안내','/care'],['course','붙임머리 수강 교육','/course'],['faq','자주 묻는 질문','/#sub10'],['booking','예약·오시는 길','/#sub17']];
@@ -9,7 +9,7 @@ function init(){
   if(S){S.classList.add('pcRoot');S.style.display='block';}
   var main=R.querySelector(S?'main .wrap':'main.wrap'), me=M.filter(function(m){return m[0]===P;})[0]||['class','온라인 수강','/class'];
   var t=(R.querySelector('.jhPageH1,.navTitle')||{}).textContent||W(me[1]), sub=R.querySelector('.hero .sub,.heroSection .sub'), wt=R.querySelector('.welcomeText');
-  var top=el('<div class="pcTop"><div class="pcAdm">PC 화면 시안입니다. 관리자로 로그인한 사람만 볼 수 있습니다.<a href="/admin">관리자로 돌아가기</a></div></div>');
+  var top=el('<div class="pcTop"></div>');
   var hd=el('<div class="pcHd"><div class="pcW"><a class="pcLg" href="'+U('')+'"><small>'+W('티 나지 않는 자연스러움')+'</small>'+W('제이주현 붙임머리')+'</a>'+N.map(function(n){return '<a class="pcNv'+(n[0]===P?' on':'')+'" href="'+U(n[0])+'">'+W(n[1])+'</a>';}).join('')+'</div></div>');
   var tt=el('<div class="pcTt"><h1></h1><p></p><b></b></div>');tt.querySelector('h1').textContent=t.trim();if(sub)tt.querySelector('p').innerHTML=sub.innerHTML;if(wt)tt.querySelector('b').innerHTML=wt.innerHTML.replace(/<br\s*\/?>/gi,' ');
   var mn=el('<div class="pcMn">'+M.map(function(m){return '<a href="'+U(m[0])+'"'+(m[0]===P?' class="on"':'')+'>'+W(m[1])+'</a>';}).join('')+'</div>');
@@ -17,6 +17,7 @@ function init(){
   var ko=I.l==='ko', K=ko?'https://pf.kakao.com/_DQYZT/chat':I.line, q=el('<div class="pcQ"><img alt="QR"><span>'+W('휴대폰으로 찍으면')+'<br>'+W('카톡 상담')+'</span><a class="k'+(ko?'':' ln')+'" target="_blank" rel="noopener" href="'+K+'">'+W('카톡')+'</a><a class="d" target="_blank" rel="noopener" href="https://ig.me/m/j._.joohyun">DM</a></div>');q.querySelector('img').src=ko?window.__jhPcQr||'':I.lineQr;
   var B=document.body;B.insertBefore(mn,B.firstChild);B.insertBefore(tt,mn);B.insertBefore(hd,tt);B.insertBefore(top,hd);B.appendChild(q);(S||B).appendChild(I.mb());if(P==='class'){var sy=function(){var x=document.getElementById('nt').textContent.trim(),h=document.getElementById('hr').innerHTML,w=(document.getElementById('wl')||{}).hidden?'':document.getElementById('wt').innerHTML.replace(/<br\s*\/?>/gi,' ');tt.querySelector('h1').textContent=x||t;tt.querySelector('p').innerHTML=h;tt.querySelector('b').innerHTML=w;tt.querySelector('b').hidden=!w;};sy();['nt','hr','wt'].forEach(function(k){new MutationObserver(sy).observe(document.getElementById(k),{childList:true,subtree:true,characterData:true});});}
   R.querySelectorAll('.priceTable td').forEach(function(d){if(/^₩\s?[\d,]+$/.test(d.textContent.trim())){d.style.whiteSpace='nowrap';d.textContent=d.textContent.trim().replace(/\s/,'');}});
+  if(P==='faq'||P==='booking')window.addEventListener('load',function(){setTimeout(function(){try{history.replaceState(history.state,'',location.pathname+(P==='faq'?'#sub10':'#sub17'));}catch(e){}},1200);});
   if(main){main.classList.add('pcMain');if(P!=='video'&&P!=='class')lay(main);}
   /* 안내 페이지끼리는 PC 화면 안에서 이동 */
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||e.defaultPrevented)return;if(/^\/class\?/.test(a.getAttribute('href'))){e.preventDefault();location.href='/api/pc?p=class'+(/apply=1/.test(a.href)?'&apply=1':'')+(/ask=1/.test(a.href)?'&ask=1':'')+(I.l==='ko'?'':'&l='+I.l);return;}var h=a.getAttribute('href').replace(/^https?:\/\/(www\.)?joo92\.com/,'').replace(/[?].*$/,'').replace(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|#|$)/,'')||'/', m=h==='/'?['','','/']:M.filter(function(x){return x[2]===h;})[0];if(!m)return;e.preventDefault();location.href=U(m[0]);});

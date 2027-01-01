@@ -21,6 +21,17 @@ var l=null;try{l=localStorage.getItem('jhLang');}catch(e){}
 if(l&&F[l]){location.replace(url(l));return;}
 document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('.langOpt[data-lang]');if(!o)return;var g=o.getAttribute('data-lang');if(!F[g])return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem('jhLang',g);}catch(x){}location.href=url(g);},true);
 }catch(e){}})();
+/* PC·가로 태블릿으로 오면 PC 화면으로 (검색 로봇, 모바일 버전을 고른 탭은 제외) */
+(function(){try{if(window.__jhPc||top!==self)return;var S=sessionStorage,n=navigator,A=n.userAgent,mn=Math.min(screen.width,screen.height),mx=Math.max(screen.width,screen.height);
+if(/bot|crawl|spider|slurp|yeti|daum|lighthouse|inspectiontool|facebookexternal|scrap|preview/i.test(A)||S.getItem('jhPcF')==='m')return;
+var pc=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches&&innerWidth>=1000&&!/Android|iPhone|iPad|Mobile/i.test(A), tb=n.maxTouchPoints>0&&mn>=600&&mx>=1000&&matchMedia('(orientation:landscape)').matches;if(!pc&&!tb)return;
+var F=/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/,m=location.pathname.match(F),l=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'',p=location.pathname.replace(F,'').replace(/\.html$/,'').replace(/^\/+|\/+$/g,''),h=location.hash;if(p==='index')p='';
+if(!l&&!document.documentElement.hasAttribute('data-jhlang')){var g=localStorage.getItem('jhLang');if(g&&g!=='ko')return;}
+if(!/^(|price|gallery|video|review|suggestion|slim-braid|color-point|restoration|retouch|black-color-cut|care|course)$/.test(p))return;
+if(h){if(p||!/^#sub1[07]$/.test(h))return;p=h==='#sub10'?'faq':'booking';}
+window.__jhGo=1;if(!/joo92\.com/.test(document.referrer))S.setItem('jhR0',document.referrer||'-');var s=location.search.match(/[?&]src=([\w-]{1,30})/);if(s)S.setItem('jhS0',s[1]);
+var c=document.createElement('style');c.textContent='html{visibility:hidden!important}';document.head.appendChild(c);setTimeout(function(){c.remove();},5000);
+location.replace('/api/pc'+(p||l?'?':'')+(p?'p='+p:'')+(l?(p?'&':'')+'l='+l:''));}catch(e){}})();
 /* 하위 페이지: 아래로 읽을 때 제목 줄만, 위로 되돌아갈 때 로고 줄도 표시 */
 (function(){try{var last=window.scrollY||0,H=document.documentElement;
 window.addEventListener('scroll',function(){var y=window.scrollY||0,b=document.body;
@@ -95,7 +106,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* 홈페이지 방문 기록 (숫자 집계용, 개인정보 저장 안 함 · 관리자 기기는 제외) */
 (function(){try{
- if(/^\/(admin|api)/.test(location.pathname))return;
+ if(window.__jhGo||/^\/(admin|api)/.test(location.pathname))return;
  if(localStorage.getItem('jhAdmDevice')==='1')return;
  var m=location.pathname.match(/^\/(en|ja|zh-tw|zh|vi|th|es|hy)(\/|$)/i), l=m?m[1].toLowerCase():'ko'; if(l==='zh-tw')l='zh-TW';
  var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), u=localStorage.getItem('jhVisitDay')!==t; if(u)localStorage.setItem('jhVisitDay',t);
@@ -103,10 +114,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var sid=sessionStorage.getItem('jhSid'); if(!sid){ sid=rid(); sessionStorage.setItem('jhSid',sid); }
  var vid=rid(), shown=Date.now(), visMs=0, visAt=document.visibilityState==='visible'?Date.now():0, durSent=0;
  function post(o){ var d=JSON.stringify(o); try{ if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([d],{type:'text/plain'})))return; }catch(e){} try{ fetch('/api/track',{method:'POST',body:d,keepalive:true,headers:{'Content-Type':'text/plain'}}); }catch(e){} }
- var src=(location.search.match(/[?&]src=([\w-]{1,30})/)||[])[1]||''; if(src){ try{ var cu=new URL(location.href); cu.searchParams.delete('src'); history.replaceState(history.state,'',cu.pathname+cu.search+cu.hash); }catch(e){} }
+ var src=(location.search.match(/[?&]src=([\w-]{1,30})/)||[])[1]||'', r0=''; try{ r0=sessionStorage.getItem('jhR0')||''; src=src||sessionStorage.getItem('jhS0')||''; sessionStorage.removeItem('jhR0'); sessionStorage.removeItem('jhS0'); }catch(e){} if(src&&/[?&]src=/.test(location.search)){ try{ var cu=new URL(location.href); cu.searchParams.delete('src'); history.replaceState(history.state,'',cu.pathname+cu.search+cu.hash); }catch(e){} }
  /* PC처럼 접속하는 아이패드·갤럭시탭 구분: 손가락 터치 + 맥/리눅스 표시 */
  function dev(){ var n=navigator, a=n.userAgent||''; if((n.maxTouchPoints||0)>1&&/Macintosh|X11; Linux/i.test(a)&&!/CrOS/.test(a)) return Math.min(screen.width,screen.height)>=600?'tablet':'phone'; return ''; }
- function pv(){ var o={p:location.pathname,l:l,r:document.referrer||'',u:u,vid:vid,sid:sid,d:dev()}; if(src){o.s=src;src='';} gone=false; post(o); if(document.visibilityState!=='visible') bye(); }
+ function pv(){ var o={p:location.pathname,l:l,r:r0==='-'?'':r0||document.referrer||'',u:u,vid:vid,sid:sid,d:dev()}; if(src){o.s=src;src='';} gone=false; post(o); if(document.visibilityState!=='visible') bye(); }
  function dur(){ var ms=visMs+(visAt?Date.now()-visAt:0); if(ms-durSent<1000) return; durSent=ms; post({t:'dur',vid:vid,ms:Math.round(ms)}); }
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); bye(); } else { visAt=Date.now(); beat(); } });
  window.addEventListener('pagehide',function(){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); bye(); });
@@ -297,4 +308,4 @@ function pick(e){var c=e.target.closest('.e3S');if(!c||!tr.contains(c))return;e.
 tr.addEventListener('click',pick);tr.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e);}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}catch(e){}})();
 /* PC 화면을 연 적이 있는 탭: PC 버전 버튼과 태블릿 방향 전환 */
-(function(){try{if(sessionStorage.getItem('jhPcV')&&!window.__jhPc){var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);}}catch(e){}})();
+(function(){try{if(!window.__jhPc&&!window.__jhGo&&(sessionStorage.getItem('jhPcV')||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000)){var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);}}catch(e){}})();
