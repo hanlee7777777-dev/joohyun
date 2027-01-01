@@ -175,6 +175,24 @@ nav.tabs button{position:relative}nav .nb{position:absolute;top:4px;left:50%;mar
 .lvC{border-color:#8fd3a4}.lvC .row{align-items:center;gap:9px}.lvC strong{font-size:23px;color:#1f8a43}.lvD{width:11px;height:11px;border-radius:50%;background:#2fb457;flex:none;animation:lvP 1.8s infinite}@keyframes lvP{0%{box-shadow:0 0 0 0 rgba(47,180,87,.5)}100%{box-shadow:0 0 0 10px rgba(47,180,87,0)}}.lvC.off{border-color:var(--line)}.lvC.off .lvD{background:#c3b8bf;animation:none}.lvC.off strong{color:#8a7a86}.ppR{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.ppR small{display:block}.ppR b{display:block;font-size:15px;line-height:1.45;word-break:break-word}.ppR .btn{flex:none}.lvQ{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.lvQ .lvR span:last-child{white-space:nowrap}.lvT{font-size:12.5px;margin-top:10px}.lvR{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(0,0,0,.06);font-size:15px}.lvC .lvR:first-child{margin-top:9px}.lvC p{margin:8px 0 0;font-size:13px}
 .edT{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;background:#f1ecef;color:#6b5964}.edT.en{background:#e7f0ff;color:#2456b8}.uE{grid-column:1/-1}
 .ptB{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.ptR{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px solid #f6e6ed}.ptR>i{flex:none;width:25px;height:25px;border-radius:50%;background:#fde6f0;color:var(--pk);font-style:normal;font-weight:800;font-size:13px;line-height:25px;text-align:center;margin-top:9px}.ptR>div:nth-child(2){flex:1;min-width:0}.ptR .i{margin:0}.ptS{display:flex;align-items:center;gap:6px;margin-top:6px}.ptS input{width:56px;flex:none;text-align:center;padding-left:4px;padding-right:4px}.ptS select{flex:1;min-width:0}.ptU{display:flex;flex-direction:column;gap:6px;flex:none}.ptU button{width:36px;height:40px;border:0;border-radius:10px;background:#f4edf1;color:#5b4a55;font-size:14px;font-weight:700}.ptU button:disabled{opacity:.35}
+/* PC·가로 태블릿 (html.pcA 일 때만. 휴대폰 화면은 그대로) */
+#pcS{display:none}.pcA #pcS{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:216px;z-index:26;background:linear-gradient(175deg,#dd358c,#b3195f);color:#fff;padding:20px 12px 14px;overflow-y:auto;scrollbar-width:thin}
+#pcS .pl{font-size:23px;font-weight:800;padding:0 10px 8px;line-height:1.25}#pcS .pl small{display:block;font-size:13px;font-weight:600;opacity:.9}#pcS h6{margin:10px 10px 3px;font-size:12px;font-weight:600;opacity:.82}
+#pcS button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#fff;padding:8px 11px;border-radius:12px;font-weight:600;font-size:15px;text-align:left;cursor:pointer}#pcS button svg{width:19px;height:19px;flex:none}#pcS button span{flex:1}#pcS button:hover{background:rgba(255,255,255,.16)}#pcS button.on{background:#fff;color:#c2185b;font-weight:800}
+#pcS em{font-style:normal;background:#ffe14d;color:#5a1235;font-weight:800;font-size:12.5px;border-radius:99px;min-width:22px;text-align:center;padding:2px 7px}#pcS .pf{margin-top:auto;padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}#pcS .pf button{justify-content:center;border:1px solid rgba(255,255,255,.5);font-size:12.5px;padding:7px 2px;white-space:nowrap}
+@media (max-height:800px){#pcS button{padding:6px 11px;font-size:14.5px}#pcS h6{margin:7px 10px 1px}.pcA #pcS{padding-top:14px}#pcS .pl{font-size:20px;padding-bottom:5px}}
+.pcA nav.tabs{display:none}.pcA header{margin-left:216px;background:var(--bg);color:var(--tx);padding:20px 30px 12px;min-height:76px}.pcA header h1#title{font-size:26px;max-width:none}.pcA header .sub{background:none;color:var(--mu);font-size:15px;font-weight:600;padding:5px 0 0}.pcA header .hHome{display:none}
+.pcA main{margin:0 0 0 216px;max-width:930px;padding:6px 30px 60px}.pcA #app[data-tab=main] main,.pcA #app[data-tab=resv] main{max-width:1720px}.pcA .fab{top:18px;right:30px;bottom:auto;border-radius:13px;padding:12px 20px}.pcA .toast{bottom:40px}
+.pcA .sheet-bg{align-items:center;padding:20px}.pcA .sheet{border-radius:22px;max-width:680px;padding:24px 26px}.pcA .card{border-radius:18px}
+.pK{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}.pK button,.pB{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 19px;box-shadow:0 4px 14px rgba(194,24,91,.06);text-align:left;min-width:0}.pK button{cursor:pointer}.pK button:hover{border-color:var(--pk2)}.pK span{color:var(--mu);font-weight:600;font-size:15px}.pK b{display:block;font-size:30px;color:var(--pk);line-height:1.25;margin-top:2px}.pK small{display:block;color:var(--mu);font-size:13px;min-height:18px}.pK .lv:before{content:'';display:inline-block;width:9px;height:9px;border-radius:9px;background:#2eb872;margin-right:6px}
+.pG{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start}.pG>div{display:grid;gap:14px;min-width:0}.pB h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}.pB h3 button{margin-left:auto;border:0;background:none;color:var(--pk);font-weight:700;font-size:13.5px;cursor:pointer;padding:4px 0}
+.pR{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid #f8e4ec;background:none;text-align:left;padding:12px 8px;cursor:pointer}.pR:first-of-type{border-top-color:transparent}.pR>b{font-size:17px;color:var(--pk)}.pR div{min-width:0}.pR div b{font-size:16px}.pR div span:not(.chip){display:block;color:var(--mu);font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pR:hover{background:#fff8fb}.pR.on{background:#fff0f6;border-radius:12px;box-shadow:0 0 0 1.5px var(--pk2);border-color:transparent}.pR.cancel{opacity:.55}
+.pL{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid #f8e4ec;background:none;text-align:left;padding:9px 2px;font-size:15px}.pL:first-of-type{border-top:0}button.pL{cursor:pointer}.pL span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pL small{color:var(--mu);font-size:13px;flex:none}.pCh{display:flex;flex-wrap:wrap;gap:8px}.pCh button{border:0;cursor:pointer;font-size:13.5px;font-weight:700;border-radius:99px;padding:7px 13px;background:#fce4ec;color:var(--pk)}
+.pV{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}.pV>div:last-child{display:grid;gap:14px;min-width:0}.pV .datebar{max-width:420px;margin:0 auto 8px}.pV .datebar .t{font-size:20px}.pV .rday{margin:0 0 10px}.pV .mcal{border:0;padding:0;margin:0;box-shadow:none}.pV .mgrid{gap:6px}.pV .mgrid button{min-height:78px;height:auto;align-items:flex-start;padding:8px 10px;border-radius:13px;cursor:pointer}.pV .mgrid button:hover{box-shadow:0 0 0 1.5px var(--pk2)}.pV .mgrid .dot{font-size:13px}.pV .sum{margin:0 0 8px}
+.pD{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px 10px;margin:4px 0 0;font-size:15px}.pD dt{color:var(--mu)}.pD dd{margin:0;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}.pAc{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pAc .btn{flex:1 1 auto;white-space:nowrap}
+.pV .mgrid .dot{white-space:nowrap}.pV .mgrid button{min-width:0;padding-left:8px;padding-right:4px}.pV .mhead{text-align:left}.pV .mhead span{padding-left:8px}.pR{margin:0}.pB h3+#pDay .pR:first-child,.pV .sum+#dayList .pR:first-child{border-top-color:transparent}.pK button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}.pV .sum div{padding-left:2px;padding-right:2px;min-width:0}.pV .sum b{white-space:nowrap}
+@media (max-width:1150px){.pcA .pK b{font-size:26px}.pcA .pK small{font-size:12px}.pcA .pV .sum div:last-child b{font-size:13px!important}.pcA main{padding-left:20px;padding-right:20px}.pcA header{padding-left:20px}}
+@media (max-height:720px){.pcA #pcS button{padding:4px 11px;font-size:14px}.pcA #pcS h6{margin:4px 10px 0;font-size:11px}.pcA #pcS .pf{padding-top:6px;gap:4px}.pcA #pcS{padding-top:10px;padding-bottom:8px}.pcA #pcS .pl small{display:none}}
 </style>
 </head>
 <body>
@@ -193,6 +211,7 @@ nav.tabs button{position:relative}nav .nb{position:absolute;top:4px;left:50%;mar
 </div>
 
 <div id="app" class="hide">
+  <aside id="pcS"></aside>
   <header><h1 id="title">예약</h1><span class="sub" id="hsub"></span><button type="button" class="hHome hVis" id="hVis" aria-label="방문자 분석"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>방문자분석</button><a class="hHome" href="/" target="_blank" rel="noopener" aria-label="홈페이지 바로가기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>홈<span class="hl">페이지</span></a></header>
   <main id="view"></main>
   <button class="fab" id="fab">＋ 예약</button>
@@ -336,7 +355,7 @@ function goTab(tab,cid){
   else if(tab==='lec'){ $('#title').textContent='온라인 수강'; fab.textContent='＋ 수강생'; fab.onclick=function(){ stuSheet(null); }; renderLec(); }
   else if(tab==='stats'){ $('#title').textContent='매출'; fab.classList.add('hide'); renderStats(); }
   else { $('#title').textContent='설정'; fab.classList.add('hide'); renderSet(); }
-  saveLoc();
+  saveLoc(); pcSide();
 }
 
 /* ---------- 메모장 (문구 저장·복사) ---------- */
@@ -577,6 +596,7 @@ var MNG=[['예약과 손님',[['📅','예약','wait','today',function(){ S.day=
 var MNL={wait:'확정 대기',ask:'답변 대기',apply:'새 신청',low:'부족'};
 function lecTo(v){ S.lecFrom='main'; S.lecV=v; go('lec'); }
 function renderMain(){
+  if(S.pc) return pcMain();
   var v=$('#view'), D=S.mainD;
   v.innerHTML='<div id="mnTop"></div>'+MNG.map(function(g,i){ return '<div class="mnH">'+g[0]+'</div><div class="mnG">'+g[1].map(function(t,j){ return '<button type="button" data-m="'+i+','+j+'"><i>'+t[0]+'</i><b>'+t[1]+'</b><small></small></button>'; }).join('')+'</div>'; }).join('');
   v.querySelectorAll('[data-m]').forEach(function(b){ var k=b.dataset.m.split(','); b.onclick=MNG[k[0]][1][k[1]][4]; });
@@ -584,8 +604,9 @@ function renderMain(){
   mainLoad();
 }
 function mainLoad(){ return api('main.get').then(function(D){ S.mainD=D; mainNav(D); if(S.tab==='main'&&$('#mnTop')) mainFill(D); }).catch(function(e){ if(S.tab==='main'&&$('#mnTop')&&!S.mainD) $('#mnTop').innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; }); }
-function mainNav(D){ var n=D.wait+D.ask+D.apply+D.low, e=$('#nbMain'); e.textContent=n>99?'99+':n; e.classList.toggle('hide',!n); }
+function mainNav(D){ var n=D.wait+D.ask+D.apply+D.low, e=$('#nbMain'); e.textContent=n>99?'99+':n; e.classList.toggle('hide',!n); pcSide(); }
 function mainFill(D){
+  if(S.pc) return pcMainFill(D);
   var R=D.day, L=R.filter(function(r){ return r.status!=='완료'; }), sm={today:'오늘 '+R.length+'건',ret:D.ret?D.ret+'명':'',vis:'오늘 '+D.vis.toLocaleString('ko-KR')+'명'};
   $('#mnTop').innerHTML='<button type="button" class="card mnT"><div class="row"><b class="grow">'+fmtDay(todayStr())+' 오늘 예약</b><b style="color:var(--pk)">'+R.length+'건 ›</b></div>'+(L.length?'<div style="margin-top:6px">'+L.slice(0,3).map(function(r){ return '<div class="mr"><b>'+timeOf(r.start_at)+'</b><span class="grow">'+esc(r.name)+' <span class="muted">'+esc(r.service||'')+'</span></span><span class="chip st-'+r.status+'">'+r.status+'</span></div>'; }).join('')+(L.length>3?'<div class="muted" style="padding-top:6px">외 '+(L.length-3)+'건 더 있어요</div>':'')+'</div>':'<div class="muted" style="margin-top:6px">'+(R.length?'오늘 예약을 모두 마쳤어요 👍':'오늘은 예약이 없어요')+'</div>')+'</button>';
   $('#mnTop button').onclick=MNG[0][1][0][4];
@@ -599,6 +620,7 @@ document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!$
 function weekStart(ds){ var w=dow(ds); return addDays(ds, w===0?-6:1-w); }
 function renderResv(){
   saveLoc();
+  if(S.pc) return pcResv();
   var month=S.resvView==='month', v=$('#view'), ws, we, mFirst;
   if(month){ mFirst=S.day.slice(0,8)+'01'; var nm=new Date(Date.UTC(+S.day.slice(0,4),+S.day.slice(5,7),1)).toISOString().slice(0,10); ws=weekStart(mFirst); we=addDays(weekStart(addDays(nm,-1)),7); }
   else { ws=weekStart(S.day); we=addDays(ws,7); }
@@ -1579,6 +1601,82 @@ function renderPush(){
       el.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ if(!confirm('이 기기의 알림을 해제할까요?'))return; api('push.delete',{id:b.dataset.del}).then(renderPush).catch(fail); }; }); }).catch(function(){});
   }).catch(function(e){ box.textContent='알림 준비 중 오류: '+e.message; });
 }
+
+/* ---------- PC 화면 (PC·가로 태블릿). 저장·삭제는 휴대폰과 같은 창(resvSheet 등)을 그대로 씀 ---------- */
+function isPc(){ var n=navigator, t=n.maxTouchPoints>0&&!/Windows|CrOS/.test(n.userAgent); return t?innerWidth>=1000&&innerWidth>innerHeight&&Math.min(screen.width,screen.height)>=600:innerWidth>=1100; }
+function pcSet(){ var p=isPc(); if(p===!!S.pc) return false; S.pc=p; document.documentElement.classList.toggle('pcA',p); return true; }
+pcSet();
+window.addEventListener('resize',function(){ if(pcSet()&&!$('#app').classList.contains('hide')){ pcSide(); if(S.tab==='main'||S.tab==='resv') go(S.tab); } });
+var PIC={'메인':'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>','예약':'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>','고객':'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>','리터치 알림':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','확인 문구':'<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>','메모장':'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>','번역기':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>','1:1 문의':'<path d="M4 5h16v11H9l-5 4z"/>','수강생·신청':'<path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3 2.5 9 2.5 12 0v-5.5"/>','강의 설정':'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>','재고':'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>','매출':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','방문자분석':'<path d="M2 12c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>','영상 보관함':'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>','설정':'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/>'};
+var PFT={'홈페이지':1,'PC 화면':1,'온라인 수강 시안':'수강 시안'};
+/* 왼쪽 메뉴: 메인의 바로가기(MNG)를 그대로 씀 */
+function pcSide(){
+  var a=$('#pcS'); $('#app').dataset.tab=S.tab; if(!S.pc) return;
+  if(!a.firstChild){
+    var ic=function(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(PIC[n]||'')+'</svg>'; }, foot='';
+    a.innerHTML='<div class="pl"><small>제이주현 붙임머리</small>관리자</div><button type="button" data-n="메인">'+ic('메인')+'<span>메인</span></button>'+MNG.map(function(g,i){ return '<h6>'+g[0]+'</h6>'+g[1].map(function(t,j){ var b='data-g="'+i+','+j+'" data-n="'+t[1]+'"'; if(PFT[t[1]]){ foot+='<button type="button" '+b+'>'+(PFT[t[1]]===1?t[1]:PFT[t[1]])+'</button>'; return ''; } return '<button type="button" '+b+'>'+ic(t[1])+'<span>'+t[1]+'</span></button>'; }).join(''); }).join('')+'<div class="pf">'+foot+'<button type="button" id="pcOut">로그아웃</button></div>';
+    a.querySelector('[data-n="메인"]').onclick=function(){ go('main'); };
+    a.querySelectorAll('[data-g]').forEach(function(b){ var k=b.dataset.g.split(','); b.onclick=MNG[k[0]][1][k[1]][4]; });
+    $('#pcOut').onclick=function(){ api('logout').then(showLogin).catch(fail); };
+  }
+  var on={main:'메인',resv:'예약',cust:'고객',retouch:'리터치 알림',memo:'메모장',trans:'번역기',inv:'재고',stats:'매출',visits:'방문자분석',clips:'영상 보관함',set:'설정'}[S.tab]||(S.lecV==='ask'?'1:1 문의':S.lecV==='stu'?'수강생·신청':'강의 설정'), D=S.mainD;
+  a.querySelectorAll('button[data-n]').forEach(function(b){ b.classList.toggle('on',b.dataset.n===on); var e=b.querySelector('em'), k=b.dataset.g, t=k&&MNG[k.split(',')[0]][1][k.split(',')[1]], n=t&&D?(t[2]?D[t[2]]:t[1]==='리터치 알림'?D.ret:0):0; if(e) e.remove(); if(n) b.insertAdjacentHTML('beforeend','<em>'+(n>99?'99+':n)+'</em>'); });
+}
+function pcAgo(t){ var m=Math.max(0,Math.round((Date.now()-new Date(t))/60000)); return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'; }
+function pcRow(r,on){ return '<button type="button" class="pR'+(on?' on':'')+(r.status==='취소'?' cancel':'')+'" data-id="'+r.id+'"><b>'+timeOf(r.start_at)+'</b><div><b>'+esc(r.customer_name)+'</b> '+(r.grade_idx===0?gradeBadge(r.grade,r.grade_idx):'')+'<span>'+esc(r.service||'시술 미정')+(r.staff_name?' · '+esc(r.staff_name):'')+'</span></div><span class="chip st-'+r.status+'">'+r.status+'</span></button>'; }
+function dayRange(d){ return {from:d+'T00:00:00+09:00',to:addDays(d,1)+'T00:00:00+09:00'}; }
+function pcMain(){
+  var v=$('#view'), T=todayStr(), fab=$('#fab'); $('#hsub').textContent=fmtDay(T); fab.classList.remove('hide'); fab.textContent='＋ 예약'; fab.onclick=function(){ S.day=todayStr(); resvSheet(null); };
+  v.innerHTML='<div id="mnTop" class="pK"></div><div class="pG"><div class="pB"><h3>오늘 예약<button type="button" data-go="resv">예약 전체 ›</button></h3><div id="pDay"></div></div><div><div class="pB"><h3>새 문의<button type="button" data-go="ask">1:1 문의 ›</button></h3><div id="pAsk"></div></div><div class="pB"><h3>지금 보고 있는 페이지<button type="button" data-go="vis">방문자분석 ›</button></h3><div id="pLive"></div></div></div></div><div class="pB"><h3>리터치 안내할 손님<button type="button" data-go="ret">리터치 알림 ›</button></h3><div id="pRet" class="pCh"></div></div>';
+  var G={resv:MNG[0][1][0][4],ret:MNG[0][1][2][4],ask:MNG[2][1][0][4],vis:MNG[3][1][2][4]};
+  v.onclick=function(e){ var b=e.target.closest&&e.target.closest('[data-go]'); if(b&&G[b.dataset.go]&&S.tab==='main') G[b.dataset.go](); };
+  var w='<p class="muted">불러오는 중…</p>', no=function(t){ return '<p class="muted" style="margin:6px 2px">'+t+'</p>'; }, put=function(id,h){ var e=$(id); if(e) e.innerHTML=h; return e; };
+  ['#pDay','#pAsk','#pLive','#pRet'].forEach(function(i){ put(i,w); }); pcMainFill(S.mainD||{day:[],ask:'-',vis:'-'});
+  mainLoad();
+  api('resv.range',dayRange(T)).then(function(R){ var e=put('#pDay',R.length?R.map(function(r){ return pcRow(r); }).join(''):no('오늘은 예약이 없어요')); if(e) e.querySelectorAll('.pR').forEach(function(b){ b.onclick=function(){ S.pcSel=b.dataset.id; S.day=T; go('resv'); }; }); }).catch(function(e){ put('#pDay',no(esc(e.message))); });
+  api('ask.list').then(function(A){ A=A.filter(function(a){ return a.unread; }); put('#pAsk',A.length?A.slice(0,4).map(function(a){ var m=(a.msgs||[]).filter(function(x){ return x.who!=='a'; }).pop()||{}; return '<button type="button" class="pL" data-go="ask"><span><b>'+esc(a.name)+'</b> '+esc(String(m.tr||m.text||'').slice(0,80))+'</span><small>'+pcAgo(a.last_at)+'</small></button>'; }).join('')+(A.length>4?no('외 '+(A.length-4)+'건 더 있어요'):''):no('답장을 기다리는 문의가 없어요')); }).catch(function(e){ put('#pAsk',no(esc(e.message))); });
+  api('retouch.list',{weeks:6}).then(function(R){ var e=put('#pRet',R.length?R.slice(0,12).map(function(c){ return '<button type="button" data-c="'+c.id+'">'+esc(c.name)+' · '+Math.floor(daysSince(c.last_visit)/7)+'주</button>'; }).join('')+(R.length>12?'<span class="muted" style="align-self:center">외 '+(R.length-12)+'명</span>':''):no('안내할 손님이 없어요')); if(e) e.querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ go('cust',b.dataset.c); }; }); }).catch(function(e){ put('#pRet',no(esc(e.message))); });
+  clearInterval(S.pcT); var live=function(){ if(!$('#pLive')){ clearInterval(S.pcT); return; } if(document.hidden) return;
+    api('visits.live').then(function(A){ var R=A.filter(function(r){ return !r.gone; }), k=[0,0,0]; R.forEach(function(r){ if(r.rv!=null) k[r.rv]++; }); S.pcLv={n:R.length,t:[['처음',k[0]],['전에 왔던',k[1]],['오늘 다시',k[2]]].filter(function(x){ return x[1]; }).map(function(x){ return x[0]+' '+x[1]; }).join(' · ')};
+      put('#pLive',R.length?R.slice(0,6).map(function(r){ return '<div class="pL"><span>'+esc(pageName(r.path))+'</span><small>'+esc([({phone:'휴대폰',tablet:'태블릿',pc:'PC'})[r.device],r.rv==null?'':['처음','재방문','오늘 다시 옴'][r.rv],r.country&&r.country!=='KR'?ctn(r.country):''].filter(Boolean).join(' · '))+'</small></div>'; }).join('')+(R.length>6?no('외 '+(R.length-6)+'명'):''):no('지금 보고 있는 사람이 없어요')); if(S.tab==='main'&&S.mainD) pcMainFill(S.mainD); }).catch(function(){}); }; live(); S.pcT=setInterval(live,15000);
+}
+function pcMainFill(D){
+  var e=$('#mnTop'); if(!e) return; var n=function(s){ return D.day.filter(function(r){ return r.status===s; }).length; }, L=S.pcLv||{n:'-',t:''}, st=['확정','대기','완료'].map(function(s){ return n(s)?s+' '+n(s):''; }).filter(Boolean).join(' · '), c=function(g,t,b,u,s,k){ return '<button type="button" data-go="'+g+'"><span class="'+(k||'')+'">'+t+'</span><b>'+(typeof b==='number'?b.toLocaleString('ko-KR'):b)+(b==='-'?'':u)+'</b><small>'+s+'</small></button>'; };
+  e.innerHTML=c('resv','오늘 예약',S.mainD?D.day.length:'-','건',st)+c('ask','새 1:1 문의',D.ask,'건',D.ask>0?'답장을 기다리고 있어요':'')+c('vis','지금 접속 중',L.n,'명',L.t,'lv')+c('vis','오늘 방문자',D.vis,'명','');
+}
+/* 예약: 왼쪽 달력, 오른쪽 그날 예약과 손님 내용 */
+function pcResv(){
+  var v=$('#view'), first=S.day.slice(0,8)+'01', mk=S.day.slice(0,7), last=new Date(Date.UTC(+S.day.slice(0,4),+S.day.slice(5,7),0)).toISOString().slice(0,10), ws=weekStart(first), we=addDays(weekStart(last),7), T=todayStr(), same=S.pcMk===mk&&S.weekData;
+  v.onclick=null;
+  v.innerHTML='<div class="pV"><div class="pB"><div class="datebar"><button class="iconbtn" id="pw1" aria-label="이전 달">‹</button><div class="t">'+(+mk.slice(0,4))+'년 '+(+mk.slice(5))+'월</div><button class="iconbtn" id="nw1" aria-label="다음 달">›</button></div><div class="rday"><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'"></div><div class="mcal" id="week"></div></div><div><div class="pB"><h3>'+fmtDay(S.day)+'</h3><div class="sum" id="sum"></div><div id="dayList"><p class="muted">불러오는 중…</p></div></div><div id="pcDet"></div></div></div>';
+  var mv=function(n){ var y=+S.day.slice(0,4), m=+S.day.slice(5,7)-1+n, l=new Date(Date.UTC(y,m+1,0)).getUTCDate(); S.day=new Date(Date.UTC(y,m,Math.min(+S.day.slice(8),l))).toISOString().slice(0,10); renderResv(); };
+  $('#pw1').onclick=function(){ mv(-1); }; $('#nw1').onclick=function(){ mv(1); }; $('#todayBtn').onclick=function(){ S.day=todayStr(); renderResv(); }; $('#pickDay').onchange=function(e){ if(e.target.value){ S.day=e.target.value; renderResv(); } };
+  function draw(rows){
+    var cnt={}, tot=0, h='<div class="mhead">'+['월','화','수','목','금','토','일'].map(function(x,i){ return '<span'+(i===6?' style="color:#c62828"':i===5?' style="color:#1565c0"':'')+'>'+x+'</span>'; }).join('')+'</div><div class="mgrid">';
+    rows.forEach(function(r){ if(r.status!=='취소'){ var d=dateOf(r.start_at); cnt[d]=(cnt[d]||0)+1; if(d.slice(0,7)===mk) tot++; } });
+    $('#hsub').textContent=(+mk.slice(5))+'월 '+tot+'건';
+    for(var d=ws; d<we; d=addDays(d,1)){ var w=dow(d); h+='<button type="button" data-d="'+d+'" class="'+(d===S.day?'on ':'')+(d===T?'today ':'')+(d.slice(0,7)!==mk?'other':'')+'"><b'+(w===0?' style="color:#c62828"':w===6?' style="color:#1565c0"':'')+'>'+(+d.slice(8))+'</b><span class="dot">'+(cnt[d]?cnt[d]+'건':'')+'</span></button>'; }
+    $('#week').innerHTML=h+'</div>'; document.querySelectorAll('#week [data-d]').forEach(function(b){ b.onclick=function(){ var y=window.scrollY; S.day=b.dataset.d; renderResv(); window.scrollTo(0,y); }; });
+    var day=rows.filter(function(r){ return dateOf(r.start_at)===S.day; }), act=day.filter(function(r){ return r.status!=='취소'; }), dep=act.reduce(function(a,r){ return a+(r.deposit||0); },0), c=function(s){ return act.filter(function(r){ return r.status===s; }).length; };
+    $('#sum').innerHTML='<div><b>'+act.length+'</b><span>예약</span></div><div><b>'+c('확정')+'</b><span>확정</span></div><div><b>'+c('대기')+'</b><span>대기</span></div><div><b style="font-size:15px;line-height:21px">'+(dep?won(dep):'-')+'</b><span>예약금</span></div>';
+    if(!day.length){ $('#dayList').innerHTML='<div class="empty">이 날은 예약이 없어요<br><span class="muted">오른쪽 위 ＋ 예약 버튼으로 추가하세요</span></div>'; $('#pcDet').innerHTML=''; return; }
+    var cur=day.find(function(r){ return String(r.id)===String(S.pcSel); })||act[0]||day[0]; S.pcSel=cur.id;
+    $('#dayList').innerHTML=day.map(function(r){ return pcRow(r,r===cur); }).join('');
+    document.querySelectorAll('#dayList .pR').forEach(function(b){ b.onclick=function(){ S.pcSel=b.dataset.id; draw(rows); }; });
+    pcDet(cur);
+  }
+  if(same) draw(S.weekData);
+  api('resv.range',{from:ws+'T00:00:00+09:00',to:we+'T00:00:00+09:00'}).then(function(rows){ if(!$('#pcDet')||S.tab!=='resv'||S.day.slice(0,7)!==mk) return; S.weekData=rows; S.pcMk=mk; draw(rows); }).catch(function(e){ if($('#dayList')) $('#dayList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+}
+function pcDet(r){
+  var L=[['시간',timeOf(r.start_at)],['연락처',phoneFmt(r.customer_phone)],['시술',r.service||'시술 미정'],['담당',r.staff_name],['예약금',r.deposit?won(r.deposit):''],['시술 금액',r.visit_price?won(r.visit_price):''],['메모',r.memo]], b=$('#pcDet');
+  b.innerHTML='<div class="pB"><h3>'+esc(r.customer_name)+' <span class="chip st-'+r.status+'">'+r.status+'</span><button type="button" data-a="cust">고객 정보 ›</button></h3><dl class="pD">'+L.filter(function(x){ return x[1]; }).map(function(x){ return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'; }).join('')+'</dl><div class="pAc">'+(r.status==='대기'?'<button type="button" class="btn" data-a="확정">확정하기</button>':r.status==='확정'?'<button type="button" class="btn" data-a="완료">시술 완료</button>':'')+'<button type="button" class="btn line" data-a="msg">확인 문구</button><button type="button" class="btn line" data-a="edit">수정</button></div></div>';
+  b.querySelectorAll('[data-a]').forEach(function(x){ x.onclick=function(){ var a=x.dataset.a;
+    if(a==='cust') go('cust',r.customer_id); else if(a==='edit') resvSheet(r); else if(a==='msg') pcMsg(r);
+    else resvSheet(Object.assign({},r,{status:a})); /* 바로 저장하지 않고, 상태를 고른 채로 창을 열어 한 번 더 확인 */ }; });
+}
+/* 확인 문구 창에 이 예약의 이름·날짜·시간·시술·예약금을 채움 */
+function pcMsg(r){ S.day=dateOf(r.start_at); rcSheet(); var B=document.querySelectorAll('.sheet-bg'), g=B[B.length-1], f=function(q,v,ev){ var e=$(q,g); if(!e) return; e.value=v; e.dispatchEvent(new Event(ev)); }; f('#qN',r.customer_name||'','input'); f('#qH',timeOf(r.start_at),'change'); if(r.service) f('#qS',r.service,'input'); f('#qP',r.deposit?String(r.deposit):'','input'); }
 
 /* 시작 */
 api('me').then(showApp).catch(function(){ showLogin(); });
