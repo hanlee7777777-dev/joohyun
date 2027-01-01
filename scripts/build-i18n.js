@@ -177,3 +177,21 @@ function build() {
 build();
 try { require("./build-sitemap.js")(); } catch (e) { console.log("[build-sitemap] 건너뜀: " + e.message); }
 try { require("./build-video-pages.js")(); } catch (e) { console.log("[video-pages] 건너뜀: " + e.message); }
+
+/* PC 화면으로 보내는 짧은 코드를 모든 페이지 맨 위에 직접 넣음 (파일을 기다리지 않아 모바일 화면이 잠깐 보이지 않음) */
+(function () {
+  const js = fs.readFileSync(path.join(ROOT, 'js', 'jh-head.js'), 'utf8'), m = js.match(/\/\*PCGO\*\/\s*\/\*[\s\S]*?\*\/\s*([\s\S]*?)\/\*PCGO-END\*\//);
+  if (!m) return console.log('[pc-go] 건너뜀');
+  const tag = '<script>' + m[1].trim() + '</script>'; let n = 0;
+  (function walk(d) {
+    for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, f.name);
+      if (f.isDirectory()) { if (!/^(images|videos?-src|admin-media|js|css|api|node_modules)$/.test(f.name)) walk(p); continue; }
+      if (!/\.html$/.test(f.name) || f.name === 'admin.html') continue;
+      const s = fs.readFileSync(p, 'utf8'); if (s.includes('__jhGo')) continue;
+      const t = /<script src="\/js\/jh-head\.js/.test(s) ? s.replace('<script src="/js/jh-head.js', () => tag + '<script src="/js/jh-head.js') : p === path.join(OUT, 'class.html') ? s.replace(/<head[^>]*>/, x => x + tag) : s;
+      if (t !== s) { fs.writeFileSync(p, t); n++; }
+    }
+  })(OUT);
+  console.log('[pc-go] ' + n + '개 페이지');
+})();
