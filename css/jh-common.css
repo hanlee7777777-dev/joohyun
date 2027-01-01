@@ -392,3 +392,18 @@ html[data-jhlang="hy"] .jhWD .e3In.lg::before{content:"Հպեք լուսանկա
 [id^="subPage"] div[style*="border:1px solid #f8bbd0"]{border:1px solid #f48fb1!important}
 /* 박스 안의 연분홍 박스 */
 [id^="subPage"] div[style*="background:#fff5f9"]{border:1px solid #f8bbd0!important}
+/* 태블릿·PC(넓은 화면) 홈 팝업: 화면 가운데에 흰 상자 하나로. 옆 카드는 안 보이고 버튼은 상자 안에 */
+@media (min-width:600px) and (min-height:561px){
+.jhWP.jhEP3{align-items:center;padding:20px!important;background:rgba(20,5,12,.66);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.jhWP.jhEP3 .e3Box{--g:0px;display:flex;flex-direction:column;max-width:min(540px,calc((100vh - 200px)*1.08));background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 24px 70px rgba(40,5,25,.5)}
+.jhWP.jhEP3 .e3Tr{order:1;gap:0;padding:0}
+.jhWP.jhEP3.jhEP3 .e3S{max-height:none;border-radius:0;aspect-ratio:1/.94}
+.jhWP.jhEP3 .e3V{border-radius:0}
+.jhWP.jhEP3 .e3D{order:2;position:static;margin:14px 0 0}
+.jhWP.jhEP3 .e3D i{background:#f3b6cf}.jhWP.jhEP3 .e3D i.on{background:#e0337f}
+.jhWP.jhEP3 .e3Go{order:3;margin:12px 20px 14px;background:linear-gradient(135deg,#ec4899,#c2185b);color:#fff;border-radius:16px;box-shadow:0 8px 18px rgba(194,24,91,.28)}
+.jhWP.jhEP3 .e3Go:after{filter:brightness(0) invert(1)}
+.jhWP.jhEP3 .e3Top{order:4;padding:0;border-top:1px solid #f6dbe7}
+.jhWP.jhEP3 .e3Top button{flex:1;color:#8a6274;text-shadow:none;padding:15px 8px;font-size:16px}
+.jhWP.jhEP3 .e3Top button+button{border-left:1px solid #f6dbe7;color:#c2185b;font-weight:800}
+}
