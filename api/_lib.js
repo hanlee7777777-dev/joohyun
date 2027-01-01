@@ -118,6 +118,7 @@ async function ensureTables() {
   await q(`CREATE INDEX IF NOT EXISTS pageviews_vid ON pageviews(vid)`);
   await q(`CREATE TABLE IF NOT EXISTS live_now (sid TEXT PRIMARY KEY, vid TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now(), path TEXT NOT NULL, lang TEXT, country TEXT, device TEXT)`); // 지금 접속 중인 사람
   await q(`ALTER TABLE live_now ADD COLUMN IF NOT EXISTS left_at TIMESTAMPTZ`); // 나간 시각 (방금 나간 사람을 5분 동안 보여 줌)
+  await q(`ALTER TABLE live_now ADD COLUMN IF NOT EXISTS rv SMALLINT`); // 0 처음 · 1 전에 왔던 사람 · 2 오늘 다시 온 사람
   await q(`CREATE TABLE IF NOT EXISTS page_clicks (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT now(), day DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Seoul')::date, path TEXT, kind TEXT NOT NULL, lang TEXT, sid TEXT)`);
   await q(`CREATE INDEX IF NOT EXISTS page_clicks_day ON page_clicks(day)`);
   await q(`CREATE TABLE IF NOT EXISTS push_subs (id SERIAL PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, label TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);

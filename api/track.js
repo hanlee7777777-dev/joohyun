@@ -75,7 +75,7 @@ module.exports = async (req, res) => {
     const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase() || null;
     if (idv(b.sid) && idv(b.vid)) { // 현재 접속자: 화면을 보고 있는 동안 40초마다 시간을 새로 적음
       if (!ready) { await ensureTables(); ready = true; } const q = await db();
-      await q(`INSERT INTO live_now(sid, vid, path, lang, country, device) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (sid) DO UPDATE SET vid=EXCLUDED.vid, at=now(), left_at=NULL, path=EXCLUDED.path, lang=EXCLUDED.lang, country=EXCLUDED.country, device=EXCLUDED.device`, [idv(b.sid), idv(b.vid), path, lang, country, device]);
+      await q(`INSERT INTO live_now(sid, vid, path, lang, country, device, rv) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (sid) DO UPDATE SET vid=EXCLUDED.vid, at=now(), left_at=NULL, path=EXCLUDED.path, lang=EXCLUDED.lang, country=EXCLUDED.country, device=EXCLUDED.device, rv=EXCLUDED.rv`, [idv(b.sid), idv(b.vid), path, lang, country, device, b.rv === 1 || b.rv === 2 ? b.rv : b.rv === 0 ? 0 : null]);
     }
     if (b.t === 'live') { res.statusCode = 204; return res.end(); }
     const host = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/^www\./, '');
