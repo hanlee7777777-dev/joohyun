@@ -320,3 +320,6 @@ function add(){var m=location.pathname.match(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=
 var a=document.createElement('a');a.className='jhPcLk';a.href='#';a.rel='nofollow';a.textContent=T[g];a.style.cssText='display:table;margin:10px auto 0;padding:8px 14px;color:#b98a9f;font-size:12px;line-height:1.3;text-decoration:underline;text-underline-offset:3px';
 a.onclick=function(v){v.preventDefault();v.stopPropagation();window.__jhPcNow=1;try{sessionStorage.setItem('jhPcV','1');}catch(x){}var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);};e.appendChild(a);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();}catch(e){}})();
+
+/* 사진 크게 보기: 키보드 위·아래 화살표도 이전·다음으로 (화면의 ▲▼ 버튼과 같은 동작) */
+document.addEventListener('keydown',function(e){if(e.key!=='ArrowUp'&&e.key!=='ArrowDown'||e.altKey||e.ctrlKey||e.metaKey)return;var L=document.querySelector('#jhLb.open'),b=L&&(e.key==='ArrowUp'?L.querySelector('.jhLbUp')||L.querySelector('.jhLbPrev'):L.querySelector('.jhLbDown')||L.querySelector('.jhLbNext'));if(!b||b.style.display==='none')return;e.preventDefault();e.stopImmediatePropagation();b.click();},true);
