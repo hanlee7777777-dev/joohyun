@@ -499,6 +499,15 @@ const A = {
   async 'student.lang'(q, b) { if (!/^(ko|en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || ''))) throw new Error('언어를 확인해 주세요'); await q(`UPDATE students SET lang=$2 WHERE id=$1`, [int(b.id), b.lang]); return { ok: true }; },
   async 'student.delete'(q, b) { await q(`DELETE FROM students WHERE id=$1`, [int(b.id)]); return { ok: true }; },
 
+  /* 메인 화면: 오늘 예약과 할 일 숫자 */
+  async 'main.get'(q) {
+    const T = `(now() AT TIME ZONE 'Asia/Seoul')::date`, D0 = `(${T}::timestamp AT TIME ZONE 'Asia/Seoul')`;
+    const day = await q(`SELECT r.start_at, r.status, r.service, c.name FROM reservations r JOIN customers c ON c.id=r.customer_id WHERE r.start_at >= ${D0} AND r.start_at < ${D0} + interval '1 day' AND r.status <> '취소' ORDER BY r.start_at`);
+    const [n] = await q(`SELECT (SELECT count(*)::int FROM reservations WHERE status='대기' AND start_at >= ${D0}) AS wait, (SELECT count(*)::int FROM inventory_items WHERE active AND qty <= low_qty) AS low, (SELECT count(*)::int FROM pageviews WHERE day = ${T} AND uniq) AS vis`);
+    const a = await A['ask.count'](q), ret = (await A['retouch.list'](q, { weeks: 6 })).length;
+    return { day, ...n, ask: a.ask, apply: a.apply, ret };
+  },
+
   async 'retouch.list'(q, b) {
     const weeks = Math.min(Math.max(int(b.weeks) || 6, 1), 52);
     return q(`SELECT c.id, c.name, c.phone, lv.last_visit::text AS last_visit, lv.service
