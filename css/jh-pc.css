@@ -18,3 +18,15 @@ html.jhPC .jhBtnSec{display:flex!important;flex-flow:row wrap!important;align-it
 .pcQ{position:fixed;right:16px;top:300px;z-index:890;width:118px;box-sizing:border-box;background:#fff;border:2px solid #f06aa6;border-radius:18px;box-shadow:0 12px 34px rgba(120,20,70,.2);padding:13px 11px;text-align:center;font-size:12px;font-weight:700;line-height:1.45;color:#2a1520}.pcQ img{display:block;width:88px;margin:0 auto 8px}.pcQ a{display:block;margin-top:8px;border-radius:10px;padding:8px 0;font-size:14px;font-weight:800;text-decoration:none}.pcQ .k{background:#fee500;color:#2a1520}.pcQ .d{background:linear-gradient(120deg,#f9a825,#e91e63 50%,#8e24aa);color:#fff}
 html.jhPC .pcC .jhFeatBox>div:last-child,html.jhPC .pcC .jhFeatBox>div:last-child *{font-size:15px!important;letter-spacing:-.6px!important}
 html.jhPC:not([data-jhlang="ko"]) .pcNv{font-size:14px;padding:8px 11px;white-space:nowrap}html.jhPC:not([data-jhlang="ko"]) .pcLg{font-size:18px;white-space:nowrap}html.jhPC:not([data-jhlang="ko"]) .pcHd .pcW{gap:7px}html.jhPC:not([data-jhlang="ko"]) .pcMn a{font-size:13.5px;letter-spacing:-.3px}
+/* 온라인 수강 */
+html.jhPC-class .pcTt b[hidden]{display:none}
+html.jhPC-class #m>*{margin-left:0!important;margin-right:0!important;box-sizing:border-box;min-width:0}
+html.jhPC-class #m:has(#af){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch}
+html.jhPC-class #m:has(#af)>*{margin-top:0!important;margin-bottom:0!important;grid-column:1/-1}
+html.jhPC-class #m:has(#af)>.ps{grid-column:1;grid-row:2}html.jhPC-class #m:has(#af):has(.ps)>.iq{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center}
+html.jhPC-class #m:has(#af)>.fq{grid-column:1;align-self:start}html.jhPC-class #m:has(#af)>.akB{grid-column:2;align-self:start}
+html.jhPC-class #af{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}html.jhPC-class #af>.item{margin:0!important}
+html.jhPC-class #af>#pf{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+html.jhPC-class #pf>*{margin:0!important;grid-column:1/-1}html.jhPC-class #pf>.pa,html.jhPC-class #pf>.gb,html.jhPC-class #pf>.lw{grid-column:auto;align-self:stretch}
+html.jhPC-class #af>.item:has(.fm){grid-column:1;grid-row:2/4}html.jhPC-class #af>.pp{grid-column:2;grid-row:2}html.jhPC-class #af>.item:has(#ak){grid-column:2;grid-row:3}
+html.jhPC-class #m:has(#f){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 20px}html.jhPC-class #m:has(#f)>*{margin:0!important;grid-column:1/-1}html.jhPC-class #m:has(#f)>#f{grid-column:1}html.jhPC-class #m:has(#f)>.iq{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center}html.jhPC-class #m:has(#f)>#tl{justify-self:center}
