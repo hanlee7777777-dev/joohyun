@@ -29,7 +29,7 @@ var pc=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches
 var F=/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/,m=location.pathname.match(F),l=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'',p=location.pathname.replace(F,'').replace(/\.html$/,'').replace(/^\/+|\/+$/g,''),h=location.hash;if(p==='index')p='';
 if(!l&&!document.documentElement.hasAttribute('data-jhlang')){var g=localStorage.getItem('jhLang');if(g&&g!=='ko')return;}
 var q='';if(p==='class'){if(!S.getItem('jhPcV')||/[?&]pc=0/.test(location.search))return;l=localStorage.getItem('jhClassLang')||'';if(l==='ko')l='';if(l==='zh-CN')l='zh';['apply','ask'].forEach(function(k){if(new RegExp('[?&]'+k+'=1').test(location.search))q+='&'+k+'=1';});}
-else if(!/^(|price|gallery|video|review|suggestion|slim-braid|color-point|restoration|retouch|black-color-cut|care|course|web-design)$/.test(p))return;
+else if(!/^(|price|gallery|video|review|suggestion|slim-braid|color-point|restoration|retouch|black-color-cut|care|course|web-design|video\/[\w-]+)$/.test(p))return;
 if(h){if(p||!/^#sub1[07]$/.test(h))return;p=h==='#sub10'?'faq':'booking';}
 window.__jhGo=1;if(!/joo92\.com/.test(document.referrer))S.setItem('jhR0',document.referrer||'-');var s=location.search.match(/[?&]src=([\w-]{1,30})/);if(s)S.setItem('jhS0',s[1]);
 var c=document.createElement('style');c.textContent='html{background:#ffe9f2!important}body{visibility:hidden!important}';document.head.appendChild(c);setTimeout(function(){c.remove();},5000);

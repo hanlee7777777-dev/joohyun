@@ -5,11 +5,11 @@ var TX={ko:'PC 버전으로 보기',en:'View PC version',vi:'Xem bản PC',ja:'P
 function tab(){return navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000;}
 function land(){return matchMedia('(orientation:landscape)').matches;}
 function lang(){return l||(location.pathname==='/class'&&document.documentElement.getAttribute('data-jhlang'))||'ko';}
-function url(){var g=lang(),p=location.pathname.replace(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/,'').replace(/\/$/,'').replace(/^\//,'').split('/')[0],o=[],b;
+function url(){var g=lang(),p=location.pathname.replace(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/,'').replace(/\/$/,'').replace(/^\//,'').replace(/\.html$/,'').replace(/^(?!video\/)([^/]*)\/.*$/,'$1'),o=[],b;
 if(!p){b=document.querySelector('.subOpen #subPage10[aria-hidden="false"]')||location.hash==='#sub10'?'faq':document.querySelector('.subOpen #subPage17[aria-hidden="false"]')||location.hash==='#sub17'?'booking':'';p=b;}
 if(p)o.push('p='+p);if(p==='class')['apply','ask'].forEach(function(k){if(new RegExp('[?&]'+k+'=1').test(location.search))o.push(k+'=1');});if(g!=='ko')o.push('l='+g);return '/api/pc'+(o.length?'?'+o.join('&'):'');}
 function go(f){if(f)S.setItem('jhPcF',f);location.replace(url());}
-function chk(){var c=location.pathname==='/class';if(c&&(/[?&]pc=0/.test(location.search)||!S.getItem('jhPcV')))return;if((tab()&&land()||c&&innerWidth>=1200&&matchMedia('(pointer:fine)').matches)&&S.getItem('jhPcF')!=='m'&&!/\/video\/./.test(location.pathname)&&!document.querySelector('.fs video'))go();}
+function chk(){var c=location.pathname==='/class';if(c&&(/[?&]pc=0/.test(location.search)||!S.getItem('jhPcV')))return;if((tab()&&land()||c&&innerWidth>=1200&&matchMedia('(pointer:fine)').matches)&&S.getItem('jhPcF')!=='m'&&!document.querySelector('.fs video'))go();}
 if(window.__jhPcNow){go('pc');return;}
 chk();
 /* 기기를 돌리면 직접 고른 것은 지우고 방향에 맞춤 */
