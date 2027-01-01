@@ -573,7 +573,7 @@ var MNG=[['예약과 손님',[['📅','예약','wait','today',function(){ S.day=
   ['손님에게 보내기',[['📋','확인 문구','','',function(){ S.day=todayStr(); rcSheet(); }],['📝','메모장','','',function(){ go('memo'); }],['🌐','번역기','','',function(){ go('trans'); }]]],
   ['온라인 수강',[['💬','1:1 문의','ask','',function(){ lecTo('ask'); }],['🎓','수강생·신청','apply','',function(){ lecTo('stu'); }],['🎬','강의 설정','','',function(){ lecTo('set'); }]]],
   ['매장 관리',[['📦','재고','low','',function(){ go('inv'); }],['💰','매출','','',function(){ go('stats'); }],['📊','방문자분석','','vis',function(){ S.visP='today'; go('visits'); }]]],
-  ['그 밖에',[['🎞️','영상 보관함','','',function(){ S.clipFrom='resv'; S.clipId=null; go('clips'); }],['🏠','홈페이지','','',function(){ window.open('/','_blank','noopener'); }],['⚙️','설정','','',function(){ go('set'); }],['🖥️','PC 화면 시안','','',function(){ window.open('/api/pc','_blank','noopener'); }]]]];
+  ['그 밖에',[['🎞️','영상 보관함','','',function(){ S.clipFrom='resv'; S.clipId=null; go('clips'); }],['🏠','홈페이지','','',function(){ window.open('/','_blank','noopener'); }],['⚙️','설정','','',function(){ go('set'); }],['🖥️','PC 화면 시안','','',function(){ window.open('/api/pc','_blank','noopener'); }],['🎓','온라인 수강 시안','','',function(){ window.open('/api/pc?p=class&apply=1','_blank','noopener'); }]]]];
 var MNL={wait:'확정 대기',ask:'답변 대기',apply:'새 신청',low:'부족'};
 function lecTo(v){ S.lecFrom='main'; S.lecV=v; go('lec'); }
 function renderMain(){
