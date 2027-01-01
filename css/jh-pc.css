@@ -25,18 +25,14 @@ html.jhPC .pcFlow{column-gap:24px;display:block!important}html.jhPC .pcFlow>*{br
 html.jhPC .pcFlow>.jhPromoTr.pcUnd{column-span:all;columns:2;column-gap:36px;padding:18px 22px!important;margin-top:4px!important}html.jhPC .pcUnd>.jhPtT{column-span:all;display:block;margin-bottom:10px}html.jhPC .pcUnd>.jhPtT br{display:none}html.jhPC .pcUnd>.jhPtT+*{margin-top:0!important}
 /* 맨 위로 버튼: 오른쪽 아래, QR 상자 밑 */
 html.jhPC .jhToTop{left:auto!important;right:52px!important;bottom:26px!important;margin:0!important}
+/* 가격 */
+.pcStk{display:flex;flex-direction:column;gap:20px;min-width:0}.pcStk>.pcC{flex:1 0 auto}.pcStk>.pcC:not(:last-child){flex-grow:0}html.jhPC .pcPr .pcFlow>.item{break-inside:auto;box-decoration-break:clone;-webkit-box-decoration-break:clone}html.jhPC .pcPr .pcFlow>.item.caution{break-inside:avoid}html.jhPC .pcPr .pcFlow .item>*,html.jhPC .pcPr .pcFlow li,html.jhPC .pcPr .pcFlow table{break-inside:avoid}html.jhPC .pcPr .pcFlow .item>ul{break-inside:auto}html.jhPC .pcPr .pcFlow .item>h2,html.jhPC .pcPr .pcFlow .item>.cap{break-after:avoid}
+@media (max-width:1679px){html.jhPC .pcPr #mCalc .mc-seg{flex-wrap:nowrap!important;gap:4px!important}html.jhPC .pcPr #mCalc .mc-seg button{min-width:0!important;padding-left:2px!important;padding-right:2px!important;font-size:13px!important;letter-spacing:-.8px;word-break:keep-all}}
 /* 온라인 수강 */
 html.jhPC-class .pcTt b[hidden]{display:none}
 html.jhPC-class #m>*{margin-left:0!important;margin-right:0!important;box-sizing:border-box;min-width:0}
-html.jhPC-class #m:has(#af){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch}
-html.jhPC-class #m:has(#af)>*{margin-top:0!important;margin-bottom:0!important;grid-column:1/-1}
-html.jhPC-class #m:has(#af)>.ps{grid-column:1;grid-row:2}html.jhPC-class #m:has(#af):has(.ps)>.iq{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center}
-html.jhPC-class #m:has(#af)>.fq{grid-column:1;align-self:start}html.jhPC-class #m:has(#af)>.akB{grid-column:2;align-self:start}
-html.jhPC-class #af{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}html.jhPC-class #af>.item{margin:0!important}
-html.jhPC-class #af>#pf{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
-html.jhPC-class #pf>*{margin:0!important;grid-column:1/-1}html.jhPC-class #pf>.pa,html.jhPC-class #pf>.gb,html.jhPC-class #pf>.lw{grid-column:auto;align-self:stretch}
-html.jhPC-class #af>.item:has(.fm){grid-column:1;grid-row:2/4}html.jhPC-class #af>.pp{grid-column:2;grid-row:2}html.jhPC-class #af>.item:has(#ak){grid-column:2;grid-row:3}
-html.jhPC-class #m:has(#f){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 20px}html.jhPC-class #m:has(#f)>*{margin:0!important;grid-column:1/-1}html.jhPC-class #m:has(#f)>#f{grid-column:1}html.jhPC-class #m:has(#f)>.iq{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center}html.jhPC-class #m:has(#f)>#tl{justify-self:center}
+/* 신청·로그인 화면: 모바일처럼 위에서 아래로 한 줄 (가운데 정렬) */
+html.jhPC-class #m:has(#af),html.jhPC-class #m:has(#f){max-width:860px;margin-left:auto!important;margin-right:auto!important}
 /* 노트북처럼 폭이 좁은 PC: 위쪽 메뉴가 두 줄로 꺾이지 않게 */
 html.jhPC .pcHd a{white-space:nowrap}
 @media (max-width:1439px){
