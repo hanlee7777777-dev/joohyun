@@ -21,17 +21,20 @@ var l=null;try{l=localStorage.getItem('jhLang');}catch(e){}
 if(l&&F[l]){location.replace(url(l));return;}
 document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('.langOpt[data-lang]');if(!o)return;var g=o.getAttribute('data-lang');if(!F[g])return;e.preventDefault();e.stopImmediatePropagation();try{localStorage.setItem('jhLang',g);}catch(x){}location.href=url(g);},true);
 }catch(e){}})();
-/* PC·가로 태블릿으로 오면 PC 화면으로 (검색 로봇, 모바일 버전을 고른 탭은 제외) */
-(function(){try{if(window.__jhPc||top!==self)return;var S=sessionStorage,n=navigator,A=n.userAgent,mn=Math.min(screen.width,screen.height),mx=Math.max(screen.width,screen.height);
+/*PCGO*/
+/* PC·가로 태블릿으로 오면 PC 화면으로 (빌드할 때 각 페이지 맨 위에도 넣음. 검색 로봇, 모바일 버전을 고른 탭은 제외) */
+(function(){try{if(window.__jhPc||window.__jhGo||top!==self)return;var S=sessionStorage,n=navigator,A=n.userAgent,mn=Math.min(screen.width,screen.height),mx=Math.max(screen.width,screen.height);
 if(/bot|crawl|spider|slurp|yeti|daum|lighthouse|inspectiontool|facebookexternal|scrap|preview/i.test(A)||S.getItem('jhPcF')==='m')return;
 var pc=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches&&innerWidth>=1000&&!/Android|iPhone|iPad|Mobile/i.test(A), tb=n.maxTouchPoints>0&&mn>=600&&mx>=1000&&matchMedia('(orientation:landscape)').matches;if(!pc&&!tb)return;
 var F=/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/,m=location.pathname.match(F),l=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'',p=location.pathname.replace(F,'').replace(/\.html$/,'').replace(/^\/+|\/+$/g,''),h=location.hash;if(p==='index')p='';
 if(!l&&!document.documentElement.hasAttribute('data-jhlang')){var g=localStorage.getItem('jhLang');if(g&&g!=='ko')return;}
-if(!/^(|price|gallery|video|review|suggestion|slim-braid|color-point|restoration|retouch|black-color-cut|care|course)$/.test(p))return;
+var q='';if(p==='class'){if(!S.getItem('jhPcV')||/[?&]pc=0/.test(location.search))return;l=localStorage.getItem('jhClassLang')||'';if(l==='ko')l='';if(l==='zh-CN')l='zh';['apply','ask'].forEach(function(k){if(new RegExp('[?&]'+k+'=1').test(location.search))q+='&'+k+'=1';});}
+else if(!/^(|price|gallery|video|review|suggestion|slim-braid|color-point|restoration|retouch|black-color-cut|care|course)$/.test(p))return;
 if(h){if(p||!/^#sub1[07]$/.test(h))return;p=h==='#sub10'?'faq':'booking';}
 window.__jhGo=1;if(!/joo92\.com/.test(document.referrer))S.setItem('jhR0',document.referrer||'-');var s=location.search.match(/[?&]src=([\w-]{1,30})/);if(s)S.setItem('jhS0',s[1]);
-var c=document.createElement('style');c.textContent='html{visibility:hidden!important}';document.head.appendChild(c);setTimeout(function(){c.remove();},5000);
-location.replace('/api/pc'+(p||l?'?':'')+(p?'p='+p:'')+(l?(p?'&':'')+'l='+l:''));}catch(e){}})();
+var c=document.createElement('style');c.textContent='html{background:#ffe9f2!important}body{visibility:hidden!important}';document.head.appendChild(c);setTimeout(function(){c.remove();},5000);
+location.replace('/api/pc'+(p||l?'?':'')+(p?'p='+p+q:'')+(l?(p?'&':'')+'l='+l:''));}catch(e){}})();
+/*PCGO-END*/
 /* 하위 페이지: 아래로 읽을 때 제목 줄만, 위로 되돌아갈 때 로고 줄도 표시 */
 (function(){try{var last=window.scrollY||0,H=document.documentElement;
 window.addEventListener('scroll',function(){var y=window.scrollY||0,b=document.body;

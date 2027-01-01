@@ -4,16 +4,19 @@ var H=document.documentElement, P=window.__jhPc||'price';H.classList.add('jhPC',
 var M=[['price','가격 비용안내','/price'],['gallery','시술 사진 모음집','/gallery'],['video','시술 영상 모음','/video'],['review','고객님 후기','/review'],['suggestion','주현 원장의 제안','/suggestion'],['slim-braid','1mm 슬림 땋기','/slim-braid'],['color-point','컬러·레인보우 포인트','/color-point'],['restoration','붙임머리 복구 솔루션','/restoration'],['retouch','리터치·제거 안내','/retouch'],['black-color-cut','블랙빼기·탈색·염색·커트','/black-color-cut'],['care','관리 방법 안내','/care'],['course','붙임머리 수강 교육','/course'],['faq','자주 묻는 질문','/#sub10'],['booking','예약·오시는 길','/#sub17']];
 var I=window.__jhPcI, W=I.t, U=I.u, N=[['price','가격'],['gallery','시술 사진'],['video','시술 영상'],['review','고객 후기'],['course','붙임머리 수강'],['booking','예약·오시는 길']];
 function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
+/* 맨 위 메뉴는 본문을 기다리지 않고 먼저 보여 줌 */
+function head(){var hd=el('<div class="pcHd"><div class="pcW"><a class="pcLg" href="'+U('')+'"><small>'+W('티 나지 않는 자연스러움')+'</small>'+W('제이주현 붙임머리')+'</a>'+N.map(function(n){return '<a class="pcNv'+(n[0]===P?' on':'')+'" href="'+U(n[0])+'">'+W(n[1])+'</a>';}).join('')+'</div></div>');hd.querySelector('.pcW').appendChild(I.sel());I.olc(hd.querySelector('a[href*="p=course"]'),'pcNv');return hd;}
+window.__jhPcSk=function(){try{var B=document.body,h=window.__jhPcHd=head();B.insertBefore(h,B.firstChild);h.insertAdjacentHTML('afterend','<div class="pcTt" id="jhPcSk" style="min-height:190px"></div>');}catch(e){}};
+function go(){try{init();}catch(e){}var h=document.getElementById('jhPcHide');if(h)h.remove();}
 function init(){
   var S=document.getElementById('subPage'+({price:12,gallery:14,review:14,course:18,suggestion:8,retouch:14,'slim-braid':7,'color-point':14,'black-color-cut':14,care:14,'class':18,booking:17,faq:10})[P]), R=S||document.body;
   if(S){S.classList.add('pcRoot');S.style.display='block';}
   var main=R.querySelector(S?'main .wrap':'main.wrap'), me=M.filter(function(m){return m[0]===P;})[0]||['class','온라인 수강','/class'];
   var t=(R.querySelector('.jhPageH1,.navTitle')||{}).textContent||W(me[1]), sub=R.querySelector('.hero .sub,.heroSection .sub'), wt=R.querySelector('.welcomeText');
   var top=el('<div class="pcTop"></div>');
-  var hd=el('<div class="pcHd"><div class="pcW"><a class="pcLg" href="'+U('')+'"><small>'+W('티 나지 않는 자연스러움')+'</small>'+W('제이주현 붙임머리')+'</a>'+N.map(function(n){return '<a class="pcNv'+(n[0]===P?' on':'')+'" href="'+U(n[0])+'">'+W(n[1])+'</a>';}).join('')+'</div></div>');
+  var hd=window.__jhPcHd||head(), sk=document.getElementById('jhPcSk');if(sk)sk.remove();
   var tt=el('<div class="pcTt"><h1></h1><p></p><b></b></div>');tt.querySelector('h1').textContent=t.trim();if(sub)tt.querySelector('p').innerHTML=sub.innerHTML;if(wt)tt.querySelector('b').innerHTML=wt.innerHTML.replace(/<br\s*\/?>/gi,' ');
   var mn=el('<div class="pcMn">'+M.map(function(m){return '<a href="'+U(m[0])+'"'+(m[0]===P?' class="on"':'')+'>'+W(m[1])+'</a>';}).join('')+'</div>');
-  hd.querySelector('.pcW').appendChild(I.sel());I.olc(hd.querySelector('a[href*="p=course"]'),'pcNv');
   var ko=I.l==='ko', K=ko?'https://pf.kakao.com/_DQYZT/chat':I.line, q=el('<div class="pcQ"><img alt="QR"><span>'+W('휴대폰으로 찍으면')+'<br>'+W('카톡 상담')+'</span><a class="k'+(ko?'':' ln')+'" target="_blank" rel="noopener" href="'+K+'">'+W('카톡')+'</a><a class="d" target="_blank" rel="noopener" href="https://ig.me/m/j._.joohyun">DM</a></div>');q.querySelector('img').src=ko?window.__jhPcQr||'':I.lineQr;
   var B=document.body;B.insertBefore(mn,B.firstChild);B.insertBefore(tt,mn);B.insertBefore(hd,tt);B.insertBefore(top,hd);B.appendChild(q);(S||B).appendChild(I.mb());if(P==='class'){var sy=function(){var x=document.getElementById('nt').textContent.trim(),h=document.getElementById('hr').innerHTML,w=(document.getElementById('wl')||{}).hidden?'':document.getElementById('wt').innerHTML.replace(/<br\s*\/?>/gi,' ');tt.querySelector('h1').textContent=x||t;tt.querySelector('p').innerHTML=h;tt.querySelector('b').innerHTML=w;tt.querySelector('b').hidden=!w;};sy();['nt','hr','wt'].forEach(function(k){new MutationObserver(sy).observe(document.getElementById(k),{childList:true,subtree:true,characterData:true});});}
   R.querySelectorAll('.priceTable td').forEach(function(d){if(/^₩\s?[\d,]+$/.test(d.textContent.trim())){d.style.whiteSpace='nowrap';d.textContent=d.textContent.trim().replace(/\s/,'');}});
@@ -43,5 +46,5 @@ function lay(w){
   put();window.addEventListener('load',function(){setTimeout(function(){var h=[].map.call(box.children,function(c){return c.lastElementChild?c.lastElementChild.getBoundingClientRect().bottom:0;});if(Math.max.apply(0,h)-Math.min.apply(0,h)>900&&scrollY<300)put();},900);});
   window.addEventListener('resize',function(){var k=innerWidth>=1680?4:3;if(k!==n)put();});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0);});else init();
-}catch(e){document.documentElement.classList.remove('jhPC');}})();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0);});else go();
+}catch(e){document.documentElement.classList.remove('jhPC');var h=document.getElementById('jhPcHide');if(h)h.remove();}})();
