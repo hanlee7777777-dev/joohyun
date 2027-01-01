@@ -313,7 +313,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* PC 화면을 연 적이 있는 탭: PC 버전 버튼과 태블릿 방향 전환 */
 (function(){try{if(!window.__jhPc&&!window.__jhGo&&(sessionStorage.getItem('jhPcV')||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000)){var s=document.createElement('script');s.src='/js/jh-pc-back.js';document.head.appendChild(s);}}catch(e){}})();
 /* 휴대폰: 맨 아래 작은 글씨 'PC 버전' */
-(function(){try{var n=navigator;if(window.__jhPc||window.__jhGo||!(n.maxTouchPoints>0)||Math.min(screen.width,screen.height)>=600||/web-design/.test(location.pathname))return;
+(function(){try{var n=navigator;if(window.__jhPc||window.__jhGo||!(n.maxTouchPoints>0&&!/Windows|CrOS/.test(n.userAgent))||Math.min(screen.width,screen.height)>=600&&Math.max(screen.width,screen.height)>=1000||/web-design/.test(location.pathname))return;
 var T={ko:'PC 버전',en:'PC version',vi:'Bản PC',ja:'PC版',th:'เวอร์ชัน PC',zh:'电脑版','zh-TW':'電腦版',es:'Versión PC',hy:'ԱՀ տարբերակ'};
 function add(){var m=location.pathname.match(/^\/(en|vi|ja|th|zh-tw|zh|es|hy)(?=\/|$)/),g=m?(m[1]==='zh-tw'?'zh-TW':m[1]):'ko';
 [].forEach.call(document.querySelectorAll('p,footer,div'),function(e){if(e.children.length>12||e.textContent.length>400||e.textContent.indexOf('All Right Reserved')<0||e.querySelector('.jhPcLk')||[].some.call(e.querySelectorAll('p,div,footer'),function(c){return c.textContent.indexOf('All Right Reserved')>=0;}))return;

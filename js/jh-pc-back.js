@@ -14,6 +14,12 @@ if(window.__jhPcNow){go('pc');return;}
 chk();
 /* 기기를 돌리면 직접 고른 것은 지우고 방향에 맞춤 */
 matchMedia('(orientation:landscape)').addEventListener('change',function(){if(!tab())return;S.removeItem('jhPcF');setTimeout(chk,150);});
-function btn(){if(!tab()&&(S.getItem('jhPcF')!=='m'||navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)||/web-design/.test(location.pathname)||/[?&]pc=0/.test(location.search))return;var b=document.createElement('button');b.type='button';b.id='jhPcBack';b.textContent='🖥️ '+(TX[lang()]||TX.ko);b.style.cssText='position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;border:1.5px solid #f48fb1;border-radius:99px;background:#fff;color:#c2185b;font:700 14px/1.2 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;padding:11px 15px;box-shadow:0 6px 18px rgba(120,20,70,.25);cursor:pointer';b.onclick=function(){go('pc');};document.body.appendChild(b);}
+function btn(){
+/* 휴대폰은 떠 있는 버튼 없이 맨 아래 글씨로만 (js/jh-head.js). 온라인 수강 페이지는 관리자 기기에서만 여기서 넣음 */
+var K=location.pathname==='/class'&&localStorage.getItem('jhAdmDevice')==='1';
+if(navigator.maxTouchPoints>0&&!/Windows|CrOS/.test(navigator.userAgent)&&!tab()){if(location.pathname!=='/class'||localStorage.getItem('jhAdmDevice')!=='1')return;
+[].forEach.call(document.querySelectorAll('p'),function(e){if(e.textContent.indexOf('All Right Reserved')<0||e.querySelector('.jhPcLk'))return;var a=document.createElement('a');a.className='jhPcLk';a.href='#';a.textContent=(TX[lang()]||TX.ko);a.style.cssText='display:table;margin:10px auto 0;padding:8px 14px;color:#b98a9f;font-size:12px;line-height:1.3;text-decoration:underline;text-underline-offset:3px';a.onclick=function(v){v.preventDefault();S.setItem('jhPcV','1');go('pc');};e.appendChild(a);});return;}
+/* 태블릿은 항상, PC는 모바일 버전을 골랐을 때 떠 있는 버튼으로 */
+if(!K&&(location.pathname==='/class'||S.getItem('jhPcF')!=='m'&&!tab())||/web-design/.test(location.pathname)||!K&&/[?&]pc=0/.test(location.search))return;var b=document.createElement('button');b.type='button';b.id='jhPcBack';b.textContent='🖥️ '+(TX[lang()]||TX.ko);b.style.cssText='position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;border:1.5px solid #f48fb1;border-radius:99px;background:#fff;color:#c2185b;font:700 14px/1.2 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;padding:11px 15px;box-shadow:0 6px 18px rgba(120,20,70,.25);cursor:pointer';b.onclick=function(){go('pc');};document.body.appendChild(b);}
 if(document.body)btn();else document.addEventListener('DOMContentLoaded',btn);
 }catch(e){}})();
