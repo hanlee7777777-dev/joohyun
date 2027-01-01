@@ -1,5 +1,5 @@
 // 홈페이지 방문 기록(공개). 개인정보(IP 등)는 저장하지 않고 숫자 집계용 정보만 남김
-const { db, ensureTables, popNow, packOff, sideOf } = require('./_lib');
+const { isAuthed, db, ensureTables, popNow, packOff, sideOf } = require('./_lib');
 
 let ready = false;
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|axios|node-fetch/i;
@@ -38,7 +38,8 @@ module.exports = async (req, res) => {
         oc = { n: Array.isArray(v.lessons) && v.lessons.length ? v.lessons.length : 5, d: Number(v.days) || 90, x, xE };
       }
     } catch (e) {}
-    res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ webPop: pop === 'web', pop, cls, disc, discE, oc }));
+    let adm = false; try { adm = !!req.headers.cookie && await isAuthed(req) === true; } catch (e) {} // 지금 관리자로 로그인한 상태인지 (PC 화면의 온라인 수강 버튼)
+    res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(Object.assign({ webPop: pop === 'web', pop, cls, disc, discE, oc }, adm ? { adm: true } : {})));
   }
   if (req.method !== 'POST') { res.statusCode = 204; return res.end(); }
   try {
