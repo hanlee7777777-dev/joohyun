@@ -112,20 +112,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(window.__jhGo||/^\/(admin|api)/.test(location.pathname))return;
  if(localStorage.getItem('jhAdmDevice')==='1')return;
  var m=location.pathname.match(/^\/(en|ja|zh-tw|zh|vi|th|es|hy)(\/|$)/i), l=m?m[1].toLowerCase():'ko'; if(l==='zh-tw')l='zh-TW';
- var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), u=localStorage.getItem('jhVisitDay')!==t; if(u)localStorage.setItem('jhVisitDay',t);
+ var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), od=localStorage.getItem('jhVisitDay'), u=od!==t; if(u)localStorage.setItem('jhVisitDay',t);
  function rid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
- var sid=sessionStorage.getItem('jhSid'); if(!sid){ sid=rid(); sessionStorage.setItem('jhSid',sid); }
+ var sid=sessionStorage.getItem('jhSid'); if(!sid){ sid=rid(); sessionStorage.setItem('jhSid',sid); sessionStorage.setItem('jhRv',od?(od===t?2:1):0); } var rv=+sessionStorage.getItem('jhRv')||0; /* 0 처음 · 1 전에 왔던 사람 · 2 오늘 다시 온 사람 */
  var vid=rid(), shown=Date.now(), visMs=0, visAt=document.visibilityState==='visible'?Date.now():0, durSent=0;
  function post(o){ var d=JSON.stringify(o); try{ if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([d],{type:'text/plain'})))return; }catch(e){} try{ fetch('/api/track',{method:'POST',body:d,keepalive:true,headers:{'Content-Type':'text/plain'}}); }catch(e){} }
  var src=(location.search.match(/[?&]src=([\w-]{1,30})/)||[])[1]||'', r0=''; try{ r0=sessionStorage.getItem('jhR0')||''; src=src||sessionStorage.getItem('jhS0')||''; sessionStorage.removeItem('jhR0'); sessionStorage.removeItem('jhS0'); }catch(e){} if(src&&/[?&]src=/.test(location.search)){ try{ var cu=new URL(location.href); cu.searchParams.delete('src'); history.replaceState(history.state,'',cu.pathname+cu.search+cu.hash); }catch(e){} }
  /* PC처럼 접속하는 아이패드·갤럭시탭 구분: 손가락 터치 + 맥/리눅스 표시 */
  function dev(){ var n=navigator, a=n.userAgent||''; if((n.maxTouchPoints||0)>1&&/Macintosh|X11; Linux/i.test(a)&&!/CrOS/.test(a)) return Math.min(screen.width,screen.height)>=600?'tablet':'phone'; return ''; }
- function pv(){ var o={p:location.pathname,l:l,r:r0==='-'?'':r0||document.referrer||'',u:u,vid:vid,sid:sid,d:dev()}; if(src){o.s=src;src='';} gone=false; post(o); if(document.visibilityState!=='visible') bye(); }
+ function pv(){ var o={p:location.pathname,l:l,r:r0==='-'?'':r0||document.referrer||'',u:u,rv:rv,vid:vid,sid:sid,d:dev()}; if(src){o.s=src;src='';} gone=false; post(o); if(document.visibilityState!=='visible') bye(); }
  function dur(){ var ms=visMs+(visAt?Date.now()-visAt:0); if(ms-durSent<1000) return; durSent=ms; post({t:'dur',vid:vid,ms:Math.round(ms)}); }
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); bye(); } else { visAt=Date.now(); beat(); } });
  window.addEventListener('pagehide',function(){ if(visAt){ visMs+=Date.now()-visAt; visAt=0; } dur(); bye(); });
  /* 현재 접속자: 화면을 보고 있는 동안 40초마다 알림. 1시간 동안 아무것도 안 만지면 멈춤 */
- var act=Date.now(), gone=true; function beat(){ if(document.visibilityState!=='visible'||Date.now()-act>3600000) return; gone=false; post({t:'live',p:location.pathname,l:l,vid:vid,sid:sid,d:dev()}); }
+ var act=Date.now(), gone=true; function beat(){ if(document.visibilityState!=='visible'||Date.now()-act>3600000) return; gone=false; post({t:'live',rv:rv,p:location.pathname,l:l,vid:vid,sid:sid,d:dev()}); }
  function bye(){ if(gone) return; gone=true; post({t:'bye',vid:vid,sid:sid}); }
  ['pointerdown','scroll','keydown'].forEach(function(e){ window.addEventListener(e,function(){ act=Date.now(); },{passive:true,capture:true}); }); setInterval(beat,40000); window.addEventListener('pageshow',function(e){ if(e.persisted) beat(); });
  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href],[onclick*="jhSendInquiry"]'); if(!a)return; var k='', h=a.getAttribute('href')||'', oc=a.getAttribute('onclick')||''; if(oc.indexOf('jhGoToInquiry')>=0) return;
