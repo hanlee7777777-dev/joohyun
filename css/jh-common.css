@@ -302,6 +302,8 @@ html[data-jhlang]:not([data-jhlang="ko"]) .jhEP3.jhEP3 .e3T b{font-size:25px}
 .jhWP.jhEP3 .e3T{left:28px;right:51%;bottom:0;text-align:left}
 .jhWP.jhEP3 .e3D{margin:8px 0}.jhWP.jhEP3 .e3Go{min-height:44px;padding:5px 16px;font-size:16px}
 }
+.jhEP3 .e3V{position:absolute;z-index:4;overflow:hidden;border-radius:12px}.jhEP3 .e3V>div{position:absolute;inset:0;will-change:transform}
+.jhWP.jhEP3.jhEP3 .e3V .e3S{position:absolute;left:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
 /* 팝업이 떠 있는 동안 뒤 화면 스크롤 막기 */
 html.jhLock{overflow:hidden!important}
 .jhWP.jhEP3{touch-action:none;overscroll-behavior:contain}
