@@ -45,7 +45,7 @@ function lay(w){
   var cards=G.map(function(g){var d=document.createElement('div');d.className='pcC'+(g[0].matches('.sect,.item,.sect-h,.jhPrCalc,.jhPrInc,.jhPrRv,.jhPrBA,.jhPrNext,.jhPointCards,.closing,a,button')?' tx':'');g.forEach(function(e){d.appendChild(e);});g[0].style.setProperty('margin-top','0','important');g[0].style.setProperty('top','0','important');return d;});
   /* 맨 아래 공통 안내(브랜드 사진·간편 문의·평점·요약 카드·맺음말)는 PC에서 안 보이게 */
   var hid=document.createElement('div');hid.hidden=true;hid.className='pcHid';hid.style.setProperty('display','none','important');
-  cards=cards.filter(function(d,i){var e=d.firstElementChild,x=cards[i+1];if(e.matches('.equip-photo,.jhInqToggleBtn,.jhRstInq,.jhPointCards,.closing,.jhRate')||e.matches('.item')&&x&&x.firstElementChild.matches('.jhRate')){d.__hd=1;}if(P==='course'){var c=function(y){return y&&!y.querySelector('.sect-h,video')&&y.querySelector('.jhRate,.jhPointCards');},m=d.querySelector('.equip-photo');if(c(d)||c(x)&&x.querySelector('.jhRate')&&!d.querySelector('img,video,.sect-h'))d.__hd=1;else if(m)m.style.setProperty('display','none','important');}return true;}).filter(function(d){if(d.__hd)hid.appendChild(d);return !d.__hd;});
+  cards=cards.filter(function(d,i){var e=d.firstElementChild,x=cards[i+1];if(e.matches('.equip-photo,.jhInqToggleBtn,.jhRstInq,.jhPointCards,.closing,.jhRate')||e.matches('.item')&&x&&x.firstElementChild.matches('.jhRate')){d.__hd=1;}if(P==='course'){var c=function(y){return y&&!y.querySelector('.sect-h,video')&&y.querySelector('.jhRate,.jhPointCards');},m=d.querySelector('.equip-photo');if(d.querySelector('.jhInqFormPanel')&&!d.querySelector('.sect-h')||c(d)||c(x)&&x.querySelector('.jhRate')&&!d.querySelector('img,video,.sect-h'))d.__hd=1;else if(m)m.style.setProperty('display','none','important');}return true;}).filter(function(d){if(d.__hd)hid.appendChild(d);return !d.__hd;});
   w.appendChild(hid);
   w.insertBefore(box,w.firstChild);
   if(P==='price'&&priceRows(box,cards)) return;
@@ -79,7 +79,9 @@ function priceRows(box,cards){
 /* 주제별로 끊어 왼쪽→오른쪽 줄 단위로 놓음. 긴 이야기(영상+글)는 옆으로 펼쳐 한 줄 높이에 맞춤 */
 function rows(w,box,cards){
   box.className='pcRows';
-  var med=function(d){return d.querySelector('video,img:not(.jhCapClean)');}, kE=-1;
+  /* 수강 페이지: 넘기는 사진을 맨 위에 모두 펼쳐 놓음 */
+  cards=cards.filter(function(d){if(P!=='course'||!d.querySelector('.jhEP3'))return true;d.className='pcWide';w.insertBefore(d,box);return false;});
+  var med=function(d){return [].some.call(d.querySelectorAll('video,img:not(.jhCapClean)'),function(x){return !x.closest('.equip-photo');});}, kE=-1;
   var eq=cards.filter(function(d){return d.firstElementChild.matches('.equip-photo');});cards=cards.filter(function(d){return eq.indexOf(d)<0;});
   for(var z0=cards.length-1;z0>0&&cards[z0].firstElementChild.matches('.equip-photo,.jhInqToggleBtn,.jhRstInq,.jhPointCards,.closing,.jhRate,.item');z0--)kE=z0;
   var tail=eq.concat(kE<0?[]:cards.slice(kE)), S=[{h:null,c:[]}];
@@ -98,8 +100,8 @@ function rows(w,box,cards){
     var old=[].slice.call(box.children), me=document.createElement('div');me.className='pcRow';me.style.cssText='visibility:hidden;display:block;width:'+W+'px';box.appendChild(me);
     G.forEach(function(g){g.c.forEach(function(d){var e=d.__in||(d.__in=inner(d));e.classList.remove('pcFlow');e.style.removeProperty('column-count');d.style.flex='';me.appendChild(d);d.__h=d.offsetHeight;d.__fx=d.__h>940&&e.children.length>1;});});
     G.forEach(function(g){ if(g.b)box.appendChild(g.b);var R=[],r=[],left=k;
-      var end=function(){if(!r.length)return;if(left){var x=r.filter(function(c){return c.__fx;}).sort(function(a,b){return b.__h/b.__s-a.__h/a.__s;})[0];while(x&&left&&x.__h/(x.__s+1)>500){x.__s++;left--;}}R.push([r,left]);r=[];left=k;};
-      g.c.forEach(function(d){var s=d.__fx?Math.min(k,Math.max(2,Math.round(d.__h/760))):1; if(s>left){if(d.__h/left<1180)s=left;else end();} if(!left){end();s=Math.min(s,k);} d.__s=s;r.push(d);left-=s;if(!left)end();});end();
+      var end=function(){if(!r.length)return;if(left){var x=r.filter(function(c){return c.__fx;}).sort(function(a,b){return b.__h/b.__s-a.__h/a.__s;})[0];while(x&&left&&x.__h/(x.__s+1)>500&&x.__s<[].filter.call(x.__in.children,function(y){return !y.matches('.sect-h,.jhPhTtl,.jhVidMore,script,style');}).length){x.__s++;left--;}}R.push([r,left]);r=[];left=k;};
+      g.c.forEach(function(d){var s=d.__fx?Math.min(k,Math.max(2,Math.round(d.__h/760))):1; if(s>left){if(d.__h/left<(P==='course'?1000:1180))s=left;else end();} if(!left){end();s=Math.min(s,k);} d.__s=s;r.push(d);left-=s;if(!left)end();});end();
       var z=R.length;if(z>1&&R[z-1][0].length===1&&R[z-1][0][0].__s===1&&R[z-2][0].length>2)R[z-1][0].unshift(R[z-2][0].pop());
       R.forEach(function(x){var q=document.createElement('div');q.className='pcRow';x[0].forEach(function(d){d.style.flex='0 0 '+(W*d.__s+20*(d.__s-1))+'px';if(d.__s>1){d.__in.classList.add('pcFlow');d.__in.style.setProperty('column-count',d.__s);}under(d);q.appendChild(d);});box.appendChild(q);});
     });
