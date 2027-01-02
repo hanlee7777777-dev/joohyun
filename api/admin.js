@@ -14,7 +14,7 @@ const STATUS = ['대기', '확정', '취소', '완료'];
 const int = v => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Math.round(Number(v)));
 const str = (v, n = 2000) => (v === null || v === undefined ? null : String(v).trim().slice(0, n) || null);
 const sayRead = async (q, k, d) => { const r = (await q(`SELECT value FROM settings WHERE key=$1`, [k]))[0]; try { return r ? JSON.parse(r.value) : d; } catch (e) { return d; } }, sayWrite = (q, k, v) => q(`INSERT INTO settings(key, value) VALUES($1, $2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [k, JSON.stringify(v)]);
-const sayAll = async q => ({ list: await sayRead(q, 'say', []), base: await sayRead(q, 'say_base', {}) });
+const sayAll = async q => ({ list: await sayRead(q, 'say', []) });
 const phoneNorm = p => (p ? String(p).replace(/[^0-9+]/g, '') : null);
 
 async function findOrCreateCustomer(q, b) {
@@ -465,13 +465,6 @@ const A = {
     await sayWrite(q, 'say', A); return sayAll(q);
   },
   async 'say.del'(q, b) { await sayWrite(q, 'say', (await sayRead(q, 'say', [])).filter(x => x.id !== String(b.id || ''))); return sayAll(q); },
-  // 처음부터 있던 답변 버튼을 고친 것: { 버튼: { name: 제목, t: { 상황: 글 }, off: 숨김 } }. 비어 있으면 원래 제목과 글
-  async 'say.base'(q, b) {
-    const k = String(b.k || ''), v = String(int(b.v) || 0), B = await sayRead(q, 'say_base', {}); if (!/^(paid|nopay|inv|tech|fbbuy)$/.test(k)) throw new Error('문구를 찾지 못했어요');
-    const o = B[k] || {}; o.t = o.t || {};
-    if (b.op === 'reset') delete B[k]; else { if (b.op === 'off') o.off = 1; else if (b.op === 'on') delete o.off; else { const n = str(b.name, 20), x = String(b.text || '').replace(/\r/g, '').trim().slice(0, 3000); if (n) o.name = n; else delete o.name; if (x) o.t[v] = x; else delete o.t[v]; } B[k] = o; }
-    await sayWrite(q, 'say_base', B); return sayAll(q);
-  },
   async 'pp.save'(q, b) {
     if (b.k === 'bank') { const v = String(b.v || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (!/\d{2,}-?\d{2,}/.test(v)) throw new Error('은행, 계좌번호, 예금주를 확인해 주세요'); await q(`INSERT INTO settings(key, value) VALUES('bank', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { v }; }
     let v = String(b.v || '').normalize('NFKC').trim(); const m = /^(?:https?:\/\/)?(?:www\.)?(?:paypal\.me|paypal\.com\/paypalme)\/([A-Za-z0-9._-]{1,60})(?:\/.*)?$/i.exec(v);
