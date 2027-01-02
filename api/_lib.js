@@ -297,10 +297,16 @@ async function askApply(q, req, res, o) {
   await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, APPLIED[o.lang] + d, ko ? null : '🎓 온라인 수강을 신청했습니다. PayPal 결제 방법을 보내 주세요.' + d]);
   await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2, amt=$3 WHERE id=$1`, [a.id, o.lang, o.amount]); askCookie(res, t);
 }
-async function askMine(req) {
-  const t = askTok(req); if (!t) return { msgs: [] };
+// 로그인한 수강생의 대화: 등록된 연락처와 같은 대화를 먼저 찾고, 없으면 이 기기에서 열어 둔 대화
+async function askStu(q, req) {
+  const s = await studentOf(req); if (!s || !s.live || !s.begun) return null;
+  const ck = phoneKey(s.phone), a = ck && (await q(`SELECT id, name, unread, ckey FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 1`, [ck]))[0];
+  return { s, ck, a: a || await askOf(q, askTok(req)) };
+}
+async function askMine(req, st) {
+  const t = askTok(req); if (!t && !st) return { msgs: [] };
   await ensureTables(); const q = await module.exports.db();
-  const a = await askOf(q, t); if (!a) return { msgs: [] };
+  const a = st ? ((await askStu(q, req)) || {}).a : await askOf(q, t); if (!a) return { msgs: [] };
   return { name: a.name, wait: a.unread, msgs: (await q(`SELECT id, who, text, tr, extract(epoch FROM at)*1000 AS at FROM ask_msgs WHERE ask_id=$1 ORDER BY id`, [a.id])).map(m => ({ id: m.id, me: m.who === 'c', t: m.who === 'c' ? m.text : m.tr || m.text, at: Number(m.at) })) };
 }
 async function askNew(req, res, b, translate) {
@@ -310,8 +316,10 @@ async function askNew(req, res, b, translate) {
   await ensureTables(); const q = await module.exports.db();
   if (!(await tryCount(q, 'q:' + ipKey(req), 10))) return 'many';
   const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
-  let t = askTok(req), a = await askOf(q, t);
-  if (!a) {
+  const S = b.st ? await askStu(q, req) : null; if (b.st && !S) return 'login';
+  let t = askTok(req), a = S ? S.a : await askOf(q, t);
+  if (!a && S) a = (await q(`INSERT INTO asks(tok, name, contact, ckey, lang) VALUES($1,$2,$3,$4,$5) RETURNING id, name`, [sha(crypto.randomBytes(24).toString('hex')), S.s.name, S.s.phone, S.ck, lang]))[0];
+  else if (!a) {
     const name = one(b.name, 50), con = contactOf(b.contact), ck = phoneKey(con), pin = String(b.pin || '').normalize('NFKC'); if (!name || !/^\d{4}$/.test(pin)) return 'chk';
     if (lang === 'ko' ? ck.includes('@') || ck.length < 8 : !ck.includes('@')) return 'con'; // 한국어는 전화번호, 외국어는 이메일
     await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); // 6개월 지난 문의는 자동 삭제
@@ -319,11 +327,11 @@ async function askNew(req, res, b, translate) {
     t = crypto.randomBytes(24).toString('hex');
     a = (await q(`INSERT INTO asks(tok, name, contact, ckey, pin, lang, pinv) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id, name`, [sha(t), name, con, ck, pinHash(pin), lang, pin]))[0];
   } else if ((await q(`SELECT count(*)::int AS n FROM ask_msgs WHERE ask_id=$1`, [a.id]))[0].n >= 200) return 'many';
-  askCookie(res, t);
+  if (!S) askCookie(res, t);
   let tr = null; if (!/[\uAC00-\uD7A3]/.test(text)) { try { tr = (await translate(text, 'auto', 'ko')).text || null; } catch (e) {} } // 실패하면 관리자에서 다시 번역
   await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, text, tr]);
   await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2 WHERE id=$1`, [a.id, lang]);
-  try { await module.exports.pushAll(q, { title: '💬 결제 문의', body: a.name + '님 · ' + (tr || text).replace(/\s+/g, ' ').slice(0, 120), url: '/admin#lec/ask', tag: 'ask-' + a.id }); } catch (e) {}
+  try { await module.exports.pushAll(q, { title: S ? '💬 수강생 1:1 문의' : '💬 결제 문의', body: a.name + '님 · ' + (tr || text).replace(/\s+/g, ' ').slice(0, 120), url: '/admin#lec/ask', tag: 'ask-' + a.id }); } catch (e) {}
   return null;
 }
 
