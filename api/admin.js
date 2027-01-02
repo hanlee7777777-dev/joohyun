@@ -427,9 +427,11 @@ const A = {
   async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
   /* 1:1 결제 문의 */
   async 'ask.list'(q) {
-    const A = await q(`SELECT id, name, contact, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 500`), M = {};
+    const A = await q(`SELECT id, name, contact, ckey, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 500`), M = {};
     if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
-    return A.map(a => ({ ...a, msgs: M[a.id] || [] }));
+    // 같은 연락처로 등록된 수강생 (로그인 번호를 바로 보낼 수 있게)
+    const K = {}; for (const s of await q(`SELECT id, phone FROM students`)) K[L.phoneKey(s.phone)] = s.id;
+    return A.map(({ ckey, ...a }) => ({ ...a, sid: (ckey && K[ckey]) || null, msgs: M[a.id] || [] }));
   },
   async 'ask.count'(q) { await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
   async 'ask.reply'(q, b) {
@@ -488,7 +490,16 @@ const A = {
     if (!s.code || b.reset === 'code') { s.code = L.newCode(); await q(`UPDATE students SET code=$2 WHERE id=$1`, [id, s.code]); }
     if (b.reset) { await q(`DELETE FROM student_devices WHERE student_id=$1`, [id]); await q(`DELETE FROM login_fails WHERE key=$1`, ['p:' + L.phoneKey(s.phone)]); }
     const d = (await q(`SELECT count(*)::int AS n, (max(last_at) AT TIME ZONE 'Asia/Seoul')::date::text AS last FROM student_devices WHERE student_id=$1`, [id]))[0];
-    return Object.assign(s, { devices: d.n, last: d.last });
+    const ask = (await q(`SELECT id, name, lang, last_at FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 1`, [L.phoneKey(s.phone)]))[0] || null; // 이 연락처로 연 1:1 대화
+    return Object.assign(s, { devices: d.n, last: d.last, ask });
+  },
+  // 로그인 번호 안내문을 1:1 대화창으로 보냄. 등록된 수강생과 연락처가 같은 대화에만 보냄
+  async 'student.chat'(q, b) {
+    const text = str(b.text, 3000), s = (await q(`SELECT phone, code FROM students WHERE id=$1`, [int(b.id)]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    if (!text || !s.code || !text.includes(s.code)) throw new Error('안내문에 지금 로그인 번호가 없어요. 창을 닫고 다시 열어 주세요');
+    const a = (await q(`SELECT id, lang FROM asks WHERE id=$1 AND ckey=$2`, [int(b.ask), L.phoneKey(s.phone)]))[0]; if (!a) throw new Error('이 수강생의 1:1 대화를 찾지 못했어요');
+    const ko = a.lang === 'ko'; await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'a',$2,$3)`, [a.id, ko ? text : '🔑 로그인 번호 안내문을 보냈습니다.', ko ? null : text]);
+    await q(`UPDATE asks SET unread=FALSE, last_at=now() WHERE id=$1`, [a.id]); return { ok: true };
   },
   // 수강생 로그인 · 시청 기록
   async 'student.log'(q, b) {
