@@ -430,8 +430,8 @@ const A = {
     const A = await q(`SELECT id, name, contact, ckey, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 500`), M = {};
     if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, pic IS NOT NULL AS pic, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
     // 같은 연락처로 등록된 수강생 (로그인 번호를 바로 보낼 수 있게)
-    const K = {}; for (const s of await q(`SELECT id, phone FROM students`)) K[L.phoneKey(s.phone)] = s.id;
-    return A.map(({ ckey, ...a }) => ({ ...a, sid: (ckey && K[ckey]) || null, msgs: M[a.id] || [] }));
+    const K = {}; for (const s of await q(`SELECT id, phone, logins FROM students`)) K[L.phoneKey(s.phone)] = s;
+    return A.map(({ ckey, ...a }) => ({ ...a, sid: (ckey && K[ckey] && K[ckey].id) || null, sin: !!(ckey && K[ckey] && K[ckey].logins > 0), msgs: M[a.id] || [] }));
   },
   async 'ask.count'(q) { await L.askWipe(q); await L.fbWipe(q); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) + (SELECT count(*)::int FROM fb_reqs WHERE reply_at IS NULL) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
   async 'ask.reply'(q, b) {
