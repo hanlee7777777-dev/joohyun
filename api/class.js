@@ -12,6 +12,7 @@ module.exports = async (req, res) => {
     if (b.action === 'ask.find') { const e = await L.askFind(req, res, b); return e ? res.status(e === 'locked' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
     if (b.action === 'ask.out') { L.askCookie(res, ''); return res.json({ ok: true }); }
     if (b.action === 'ask.send') { const e = await L.askNew(req, res, b, require('./admin').translate); return e ? res.status(e === 'many' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
+    if (b.action === 'ask.photo') { const e = await L.askPhoto(req, b); return e ? res.status(e === 'many' ? 429 : e === 'login' ? 401 : 400).json({ error: e }) : res.json({ ok: true }); }
     const s = await L.studentOf(req);
     if (b.action === 'logout') { if (s) { const q = await L.db(); await q(`DELETE FROM student_devices WHERE id=$1`, [s.device]); } L.classCookie(res, null); return res.json({ ok: true }); }
     if (!['me', 'watch', 'agree'].includes(b.action)) return res.status(400).json({ error: 'err' });

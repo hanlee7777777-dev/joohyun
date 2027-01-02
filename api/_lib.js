@@ -130,7 +130,7 @@ async function ensureTables() {
   await q(`CREATE TABLE IF NOT EXISTS ask_msgs (id SERIAL PRIMARY KEY, ask_id INT NOT NULL REFERENCES asks(id) ON DELETE CASCADE, who TEXT NOT NULL, text TEXT NOT NULL, tr TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE TABLE IF NOT EXISTS ask_toks (tok TEXT PRIMARY KEY, ask_id INT NOT NULL REFERENCES asks(id) ON DELETE CASCADE, at TIMESTAMPTZ NOT NULL DEFAULT now())`); // 확인 번호로 연 다른 기기
   await q(`CREATE INDEX IF NOT EXISTS asks_ckey ON asks(ckey)`);
-  await q(`ALTER TABLE asks ADD COLUMN IF NOT EXISTS amt INT`); await q(`ALTER TABLE asks ADD COLUMN IF NOT EXISTS pinv TEXT`); // pinv = 관리자에게 보여 줄 확인 번호
+  await q(`ALTER TABLE asks ADD COLUMN IF NOT EXISTS amt INT`); await q(`ALTER TABLE asks ADD COLUMN IF NOT EXISTS pinv TEXT`); await q(`ALTER TABLE ask_msgs ADD COLUMN IF NOT EXISTS pic TEXT`); // pinv = 관리자에게 보여 줄 확인 번호
   // 신청 금액 (한국어는 원, 외국어는 달러)
   await q(`CREATE INDEX IF NOT EXISTS ask_msgs_aid ON ask_msgs(ask_id, id)`);
   await sixLessons(q);
@@ -303,11 +303,42 @@ async function askStu(q, req) {
   const ck = phoneKey(s.phone), a = ck && (await q(`SELECT id, name, unread, ckey FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 1`, [ck]))[0];
   return { s, ck, a: a || await askOf(q, askTok(req)) };
 }
+// 1:1 대화 사진: 비공개 저장소에 두고 본인과 관리자만 봄. 대화를 지우면 사진도 지움
+async function askPicSave(q, id, who, data) {
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(data || '')), buf = m && Buffer.from(m[1], 'base64');
+  if (!buf || buf.length < 100 || buf.length > 3 * 1024 * 1024 || buf[0] !== 255 || buf[1] !== 216 || buf[2] !== 255) return 'chk';
+  const n = (await q(`SELECT count(*)::int AS n, count(pic)::int AS p FROM ask_msgs WHERE ask_id=$1`, [id]))[0]; if (n.n >= 400 || n.p >= 100) return 'many';
+  const { put } = await import('@vercel/blob'), o = await put(`asks/${id}/${Date.now()}.jpg`, buf, { access: 'private', contentType: 'image/jpeg', addRandomSuffix: true });
+  await q(`INSERT INTO ask_msgs(ask_id, who, text, pic) VALUES($1,$2,'',$3)`, [id, who, o.pathname]); return null;
+}
+async function askPicOf(req, id) {
+  await ensureTables(); const q = await module.exports.db(), m = (await q(`SELECT ask_id, pic FROM ask_msgs WHERE id=$1 AND pic IS NOT NULL`, [id]))[0]; if (!m) return null;
+  if (await module.exports.isAuthed(req)) return m.pic;
+  const a = await askOf(q, askTok(req)); if (a && a.id === m.ask_id) return m.pic;
+  const s = await askStu(q, req); return s && s.a && s.a.id === m.ask_id ? m.pic : null;
+}
+// id 가 없으면 6개월 지난 대화를 모두 지움
+async function askWipe(q, id) {
+  const w = id ? `id=$1` : `last_at < now() - interval '180 days'`, P = id ? [id] : [];
+  const ps = (await q(`SELECT pic FROM ask_msgs WHERE pic IS NOT NULL AND ask_id IN (SELECT id FROM asks WHERE ${w})`, P)).map(r => r.pic);
+  if (ps.length) { try { const { del } = await import('@vercel/blob'); await del(ps); } catch (e) {} }
+  await q(`DELETE FROM asks WHERE ${w}`, P);
+}
+async function askPhoto(req, b) {
+  await ensureTables(); const q = await module.exports.db(), S = await askStu(q, req); if (!S) return 'login';
+  if (!(await tryCount(q, 'i:' + S.s.id, 20))) return 'many';
+  const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko', a = S.a || await askOpen(q, S, lang);
+  const e = await askPicSave(q, a.id, 'c', b.data); if (e) return e;
+  await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2 WHERE id=$1`, [a.id, lang]);
+  try { await module.exports.pushAll(q, { title: '💬 수강생 1:1 문의', body: a.name + '님 · 📷 사진을 보냈습니다', url: '/admin#lec/ask', tag: 'ask-' + a.id }); } catch (e) {}
+  return null;
+}
+const askOpen = async (q, S, lang) => (await q(`INSERT INTO asks(tok, name, contact, ckey, lang) VALUES($1,$2,$3,$4,$5) RETURNING id, name`, [sha(crypto.randomBytes(24).toString('hex')), S.s.name, S.s.phone, S.ck, lang]))[0];
 async function askMine(req, st) {
   const t = askTok(req); if (!t && !st) return { msgs: [] };
   await ensureTables(); const q = await module.exports.db();
   const a = st ? ((await askStu(q, req)) || {}).a : await askOf(q, t); if (!a) return { msgs: [] };
-  return { name: a.name, wait: a.unread, msgs: (await q(`SELECT id, who, text, tr, extract(epoch FROM at)*1000 AS at FROM ask_msgs WHERE ask_id=$1 ORDER BY id`, [a.id])).map(m => ({ id: m.id, me: m.who === 'c', t: m.who === 'c' ? m.text : m.tr || m.text, at: Number(m.at) })) };
+  return { name: a.name, wait: a.unread, msgs: (await q(`SELECT id, who, text, tr, pic IS NOT NULL AS pic, extract(epoch FROM at)*1000 AS at FROM ask_msgs WHERE ask_id=$1 ORDER BY id`, [a.id])).map(m => ({ id: m.id, me: m.who === 'c', t: m.who === 'c' ? m.text : m.tr || m.text, at: Number(m.at), ...(m.pic ? { pic: 1 } : {}) })) };
 }
 async function askNew(req, res, b, translate) {
   if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
@@ -318,11 +349,11 @@ async function askNew(req, res, b, translate) {
   const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
   const S = b.st ? await askStu(q, req) : null; if (b.st && !S) return 'login';
   let t = askTok(req), a = S ? S.a : await askOf(q, t);
-  if (!a && S) a = (await q(`INSERT INTO asks(tok, name, contact, ckey, lang) VALUES($1,$2,$3,$4,$5) RETURNING id, name`, [sha(crypto.randomBytes(24).toString('hex')), S.s.name, S.s.phone, S.ck, lang]))[0];
+  if (!a && S) a = await askOpen(q, S, lang);
   else if (!a) {
     const name = one(b.name, 50), con = contactOf(b.contact), ck = phoneKey(con), pin = String(b.pin || '').normalize('NFKC'); if (!name || !/^\d{4}$/.test(pin)) return 'chk';
     if (lang === 'ko' ? ck.includes('@') || ck.length < 8 : !ck.includes('@')) return 'con'; // 한국어는 전화번호, 외국어는 이메일
-    await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); // 6개월 지난 문의는 자동 삭제
+    await askWipe(q); // 6개월 지난 문의는 자동 삭제
     if ((await q(`SELECT count(*)::int AS n FROM asks`))[0].n >= 2000) return 'many';
     t = crypto.randomBytes(24).toString('hex');
     a = (await q(`INSERT INTO asks(tok, name, contact, ckey, pin, lang, pinv) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id, name`, [sha(t), name, con, ck, pinHash(pin), lang, pin]))[0];
@@ -343,4 +374,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { askPhoto, askPicSave, askPicOf, askWipe, askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };

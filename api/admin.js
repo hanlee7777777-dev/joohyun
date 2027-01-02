@@ -428,17 +428,23 @@ const A = {
   /* 1:1 결제 문의 */
   async 'ask.list'(q) {
     const A = await q(`SELECT id, name, contact, ckey, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 500`), M = {};
-    if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
+    if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, pic IS NOT NULL AS pic, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
     // 같은 연락처로 등록된 수강생 (로그인 번호를 바로 보낼 수 있게)
     const K = {}; for (const s of await q(`SELECT id, phone FROM students`)) K[L.phoneKey(s.phone)] = s.id;
     return A.map(({ ckey, ...a }) => ({ ...a, sid: (ckey && K[ckey]) || null, msgs: M[a.id] || [] }));
   },
-  async 'ask.count'(q) { await q(`DELETE FROM asks WHERE last_at < now() - interval '180 days'`); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
+  async 'ask.count'(q) { await L.askWipe(q); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
   async 'ask.reply'(q, b) {
     const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), a = (await q(`SELECT lang FROM asks WHERE id=$1`, [id]))[0];
     if (!a) throw new Error('삭제된 문의예요'); if (!text) throw new Error('답변을 적어 주세요'); if (a.lang !== 'ko' && !tr) throw new Error('번역을 먼저 확인해 주세요');
     await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'a',$2,$3)`, [id, text, a.lang === 'ko' ? null : tr]);
     await q(`UPDATE asks SET unread=FALSE, last_at=now() WHERE id=$1`, [id]); return { ok: true };
+  },
+  async 'ask.photo'(q, b) {
+    const id = int(b.id); if (!(await q(`SELECT 1 FROM asks WHERE id=$1`, [id])).length) throw new Error('삭제된 문의예요');
+    const e = await L.askPicSave(q, id, 'a', b.data); if (e) throw new Error(e === 'many' ? '이 대화에는 사진을 더 넣을 수 없어요' : '사진을 읽을 수 없어요');
+    await q(`UPDATE asks SET unread=FALSE, last_at=now() WHERE id=$1`, [id]);
+    return { msgs: await q(`SELECT id, who, text, tr, pic IS NOT NULL AS pic, at FROM ask_msgs WHERE ask_id=$1 ORDER BY id`, [id]) };
   },
   /* 확인 번호를 잊은 손님: 새 번호로 바꿈  */
   /* PayPal 받는 계정: PayPal.Me 링크 또는 이메일 (서버에만 저장) */
@@ -459,7 +465,7 @@ const A = {
     const m = (await q(`SELECT text FROM ask_msgs WHERE id=$1`, [int(b.id)]))[0]; if (!m) throw new Error('삭제된 문의예요');
     const tr = (await translate(m.text, 'auto', 'ko')).text; await q(`UPDATE ask_msgs SET tr=$2 WHERE id=$1`, [int(b.id), tr]); return { tr };
   },
-  async 'ask.delete'(q, b) { await q(`DELETE FROM asks WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+  async 'ask.delete'(q, b) { const id = int(b.id); if (id) await L.askWipe(q, id); return { ok: true }; },
   async 'apply.delete'(q, b) { await q(`DELETE FROM applies WHERE id=$1`, [int(b.id)]); return { ok: true }; },
   async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lang, lessons, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {
