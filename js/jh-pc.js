@@ -92,7 +92,7 @@ function rows(w,box,cards){
   /* 사진이 셋 이상인 주제만 제목을 가로로 길게. 한두 장짜리는 카드 안 제목 그대로 이어서 놓음 */
   var G=[],cur=null;S.forEach(function(s){ if(!s.c.length)return;
     if(s.h&&s.c.length>3){var b=document.createElement('div'),f=s.c[0];b.className='pcSec';b.appendChild(s.h);if(!med(f)){b.appendChild(f);f.className='pcSecT';s.c.shift();}G.push({b:b,c:s.c});cur=null;}
-    else{if(!cur||cur.b){cur={b:null,c:[]};G.push(cur);}cur.c=cur.c.concat(s.c);} });
+    else{if(!cur||cur.b||s.h&&!cur.n){cur={b:null,c:[],n:!!s.h};G.push(cur);} /* 번호(01~)가 시작되면 새 줄에서 */cur.c=cur.c.concat(s.c);} });
   if(G[1]&&!G[0].b&&G[0].c.length===1){G[1].c.unshift(G[0].c[0]);G.shift();}
   var gl=G[G.length-1];if(tail.length&&gl&&!gl.b&&gl.c.length<2&&G.length>1){tail=gl.c.concat(tail);G.pop();}
   cards.forEach(function(d){if(!d.__tx&&!d.querySelector('.jhPhTtl,.sect-h,.item,.jhPromoTr'))d.classList.add('ph');});
