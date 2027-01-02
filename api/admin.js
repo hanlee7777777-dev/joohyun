@@ -424,7 +424,7 @@ const A = {
     const v = JSON.stringify({ title: str(c.title, 80) || '', intro: str(c.intro, 1000) || '', disc, discE: int(c.discE), days, teaser: /^s?\d{1,9}$/.test(String(c.teaser || '')) ? String(c.teaser) : 'none', lessons });
     await q(`INSERT INTO settings(key, value) VALUES('course', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { ok: true };
   },
-  async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, created_at FROM applies ORDER BY id DESC`); },
+  async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, fb, fbp, created_at FROM applies ORDER BY id DESC`); },
   /* 1:1 결제 문의 */
   async 'ask.list'(q) {
     const A = await q(`SELECT id, name, contact, ckey, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 500`), M = {};
@@ -433,7 +433,7 @@ const A = {
     const K = {}; for (const s of await q(`SELECT id, phone FROM students`)) K[L.phoneKey(s.phone)] = s.id;
     return A.map(({ ckey, ...a }) => ({ ...a, sid: (ckey && K[ckey]) || null, msgs: M[a.id] || [] }));
   },
-  async 'ask.count'(q) { await L.askWipe(q); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
+  async 'ask.count'(q) { await L.askWipe(q); await L.fbWipe(q); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) + (SELECT count(*)::int FROM fb_reqs WHERE reply_at IS NULL) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
   async 'ask.reply'(q, b) {
     const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), a = (await q(`SELECT lang FROM asks WHERE id=$1`, [id]))[0];
     if (!a) throw new Error('삭제된 문의예요'); if (!text) throw new Error('답변을 적어 주세요'); if (a.lang !== 'ko' && !tr) throw new Error('번역을 먼저 확인해 주세요');
@@ -466,8 +466,22 @@ const A = {
     const tr = (await translate(m.text, 'auto', 'ko')).text; await q(`UPDATE ask_msgs SET tr=$2 WHERE id=$1`, [int(b.id), tr]); return { tr };
   },
   async 'ask.delete'(q, b) { const id = int(b.id); if (id) await L.askWipe(q, id); return { ok: true }; },
+  /* 연습 사진 피드백 */
+  async 'fb.get'(q) { return L.fbConf(q); },
+  async 'fb.save'(q, b) {
+    const v = { on: b.on === true, n: int(b.n), krw: int(b.krw), usd: int(b.usd) };
+    if (!(v.n >= 1 && v.n <= 30)) throw new Error('횟수는 1~30회로 적어 주세요'); if (!(v.krw >= 1000 && v.krw <= 10000000) || !(v.usd >= 1 && v.usd <= 10000)) throw new Error('피드백 가격을 확인해 주세요');
+    await q(`INSERT INTO settings(key, value) VALUES('fb', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(v)]); return v;
+  },
+  async 'fb.list'(q) { return q(`SELECT f.id, f.student_id, f.no, f.lang, f.text, f.tr, jsonb_array_length(f.pics) AS n, f.at, f.at + interval '${L.FBD} days' AS due, f.reply, f.reply_tr, COALESCE(jsonb_array_length(f.reply_pics),0) AS rn, f.reply_at, s.name, s.phone, s.fb, s.fb_used FROM fb_reqs f JOIN students s ON s.id=f.student_id ORDER BY (f.reply_at IS NULL) DESC, CASE WHEN f.reply_at IS NULL THEN f.at END, f.reply_at DESC LIMIT 300`); },
+  async 'fb.reply'(q, b) {
+    const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), f = (await q(`SELECT student_id, lang, reply_pics FROM fb_reqs WHERE id=$1`, [id]))[0];
+    if (!f) throw new Error('삭제된 피드백이에요'); if (!text) throw new Error('답변을 적어 주세요'); if (f.lang !== 'ko' && !tr) throw new Error('번역을 먼저 확인해 주세요');
+    let ps = f.reply_pics || []; if (Array.isArray(b.data) && b.data.length) { const n = await L.fbPut(f.student_id, b.data, 1); if (!n) throw new Error('사진을 읽을 수 없어요'); if (ps.length) { try { const { del } = await import('@vercel/blob'); await del(ps); } catch (e) {} } ps = n; }
+    await q(`UPDATE fb_reqs SET reply=$2, reply_tr=$3, reply_pics=$4::jsonb, reply_at=now() WHERE id=$1`, [id, text, f.lang === 'ko' ? null : tr, JSON.stringify(ps)]); return { ok: true };
+  },
   async 'apply.delete'(q, b) { await q(`DELETE FROM applies WHERE id=$1`, [int(b.id)]); return { ok: true }; },
-  async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lang, lessons, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
+  async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lang, lessons, fb, fb_used, fb_paid, fb_usd, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },
   async 'student.save'(q, b) {
     const name = str(b.name, 50), phone = L.contactOf(b.phone), own = {};
     for (const [k, v] of Object.entries(b.lessons || {}).slice(0, 60)) {
@@ -478,15 +492,18 @@ const A = {
       own[k] = { s, d, p }; if (v.b) own[k].b = 1; if (v.e === 0 || v.e === 1) own[k].e = v.e; // b = 전체 묶음으로 구매, e = 영어 음성 포함(1, 받은 금액은 달러) · 한국어만(0). 없으면 예전 등록(원)
     }
     if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || (!phone.includes('@') && phone.length < 9)) throw new Error('전화번호나 이메일을 확인해 주세요');
+    const fn = int(b.fb) || 0, fp = int(b.fbPaid); if (fn < 0 || fn > 99 || (fp !== null && (fp < 0 || fp > 100000000))) throw new Error('피드백 횟수와 금액을 확인해 주세요');
     const V = Object.values(own); if (!V.length) throw new Error('수강할 강의를 골라 주세요');
     const st = V.map(v => v.s).sort()[0], days = Math.round((Date.parse(V.map(v => L.dayAdd(v.s, v.d)).sort().pop()) - Date.parse(st)) / 86400000); // 전체 기간 = 가장 빠른 시작일부터 가장 늦은 끝까지
     const p = [name, phone, st, days, str(b.memo, 500), JSON.stringify(own)];
+    const fbSet = id => q(`UPDATE students SET fb_at=CASE WHEN $2::int > fb THEN (now() AT TIME ZONE 'Asia/Seoul')::date ELSE fb_at END, fb=$2::int, fb_paid=$3, fb_usd=$4 WHERE id=$1`, [id, fn, fn ? fp : null, b.fbUsd === true]);
     // 신청에서 등록하면 신청할 때 동의한 시간을 옮기고 신청 목록에서 지움
     const from = async id => { const a = int(b.apply) ? (await q(`DELETE FROM applies WHERE id=$1 RETURNING created_at, lang`, [int(b.apply)]))[0] : null; if (a) await q(`UPDATE students SET applied_at=$2, lang=$3 WHERE id=$1`, [id, a.created_at, a.lang || 'ko']); };
-    if (int(b.id)) { await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5, lessons=$6::jsonb WHERE id=$7`, [...p, int(b.id)]); await from(int(b.id)); }
+    if (int(b.id)) { const o = (await q(`SELECT fb_used FROM students WHERE id=$1`, [int(b.id)]))[0]; if (o && fn < o.fb_used) throw new Error('이미 쓴 피드백이 ' + o.fb_used + '회예요. 그보다 적게 할 수 없어요');
+      await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5, lessons=$6::jsonb WHERE id=$7`, [...p, int(b.id)]); await fbSet(int(b.id)); await from(int(b.id)); }
     else {
       if ((await q(`SELECT 1 FROM students WHERE phone=$1`, [phone])).length) throw new Error('이미 등록된 전화번호나 이메일이에요');
-      const n = (await q(`INSERT INTO students(name, phone, start_day, days, memo, lessons, code) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) RETURNING id`, [...p, L.newCode()]))[0]; await from(n.id); return n;
+      const n = (await q(`INSERT INTO students(name, phone, start_day, days, memo, lessons, code) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) RETURNING id`, [...p, L.newCode()]))[0]; await fbSet(n.id); await from(n.id); return n;
     }
     return { ok: true };
   },
@@ -509,14 +526,14 @@ const A = {
   },
   // 수강생 로그인 · 시청 기록
   async 'student.log'(q, b) {
-    const id = int(b.id), s = (await q(`SELECT id, name, logins, lessons, terms_ver, terms_at, applied_at FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    const id = int(b.id), s = (await q(`SELECT id, name, logins, lessons, fb, fb_used, fb_paid, fb_usd, fb_at::text AS fb_at, terms_ver, terms_at, applied_at FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
     s.devices = (await q(`SELECT d.id, d.created_at, d.last_at, l.device, l.place FROM student_devices d LEFT JOIN LATERAL (SELECT device, place FROM student_logs WHERE student_id=d.student_id AND dev=d.id ORDER BY id DESC LIMIT 1) l ON TRUE WHERE d.student_id=$1 ORDER BY d.last_at DESC`, [id]));
     s.logs = await q(`SELECT at, kind, device, place FROM student_logs WHERE student_id=$1 ORDER BY id DESC LIMIT 100`, [id]);
     s.watch = (await q(`SELECT title, pos, dur, seen, first_at, at FROM student_watch WHERE student_id=$1 ORDER BY at DESC`, [id])).map(w => ({ title: w.title, pos: w.pos, dur: w.dur, pct: Math.round(w.seen.replace(/0/g, '').length / w.seen.length * 100), first_at: w.first_at, at: w.at }));
     return s;
   },
   async 'student.lang'(q, b) { if (!/^(ko|en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || ''))) throw new Error('언어를 확인해 주세요'); await q(`UPDATE students SET lang=$2 WHERE id=$1`, [int(b.id), b.lang]); return { ok: true }; },
-  async 'student.delete'(q, b) { await q(`DELETE FROM students WHERE id=$1`, [int(b.id)]); return { ok: true }; },
+  async 'student.delete'(q, b) { if (int(b.id)) await L.fbWipe(q, int(b.id)); await q(`DELETE FROM students WHERE id=$1`, [int(b.id)]); return { ok: true }; },
 
   /* 메인 화면: 오늘 예약과 할 일 숫자 */
   async 'main.get'(q) {

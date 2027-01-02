@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
     if (b.action === 'ask.photo') { const e = await L.askPhoto(req, b); return e ? res.status(e === 'many' ? 429 : e === 'login' ? 401 : 400).json({ error: e }) : res.json({ ok: true }); }
     const s = await L.studentOf(req);
     if (b.action === 'logout') { if (s) { const q = await L.db(); await q(`DELETE FROM student_devices WHERE id=$1`, [s.device]); } L.classCookie(res, null); return res.json({ ok: true }); }
-    if (!['me', 'watch', 'agree'].includes(b.action)) return res.status(400).json({ error: 'err' });
+    if (!['me', 'watch', 'agree', 'fb.send'].includes(b.action)) return res.status(400).json({ error: 'err' });
     if (!s) return res.status(401).json({ error: 'login' });
     if (!s.live || !s.begun) return res.status(401).json({ error: s.live ? 'early' : 'ended' });
     if (b.action === 'agree') { // 약관 동의: 날짜·시간과 약관 날짜를 남김
@@ -23,6 +23,7 @@ module.exports = async (req, res) => {
       const q = await L.db(); await q(`UPDATE students SET terms_ver=$2, terms_at=now() WHERE id=$1 AND terms_ver IS DISTINCT FROM $2`, [s.id, L.TERMS]); return res.json({ ok: true });
     }
     if (!s.agreed) return res.status(403).json({ error: 'terms' });
+    if (b.action === 'fb.send') { const e = await L.fbNew(await L.db(), s, b, require('./admin').translate); return e ? res.status(e === 'many' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
     const q = await L.db(); await q(`UPDATE student_devices SET last_at=now() WHERE id=$1`, [s.device]);
     if (b.action === 'watch') { // 시청 기록: seen = 10초 칸마다 봤으면 1
       const t = String(b.t || '').trim().slice(0, 170), p = Number(b.p), d = Number(b.d), seen = String(b.b || '');
@@ -39,6 +40,6 @@ module.exports = async (req, res) => {
     const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
     const own = L.ownedOf(s); // 안 산 강의와 기간이 끝난 강의는 영상 정보를 보내지 않음
     const c = v.course && { title: v.course.title, lessons: v.course.lessons.map((l, i) => { const id = L.lessonId(l, i); return !own || (own[id] || {}).on ? { ...l, id } : { ...l, id, clip: '', pre: '', more: l.more || '', parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) }; }) };
-    return res.json({ id: s.id, name: s.name, tail: (p => p.includes('@') ? p.replace(/^(.{1,2})[^@]*/, '$1***') : p.slice(-4))(L.phoneKey(s.phone)), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w, own });
+    return res.json({ id: s.id, name: s.name, tail: (p => p.includes('@') ? p.replace(/^(.{1,2})[^@]*/, '$1***') : p.slice(-4))(L.phoneKey(s.phone)), end: s.end_day, course: c || null, tr: v.course_tr || {}, watch: w, own, fb: await L.fbMine(q, s) });
   } catch (e) { return res.status(500).json({ error: 'err' }); }
 };

@@ -106,6 +106,11 @@ async function ensureTables() {
   await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS cur TEXT`); // usd = 달러, 비어 있으면 원
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_ver TEXT`);
   await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS terms_at TIMESTAMPTZ`);
+  // 연습 사진 피드백: fb = 산 횟수, fb_used = 쓴 횟수, fb_paid = 받은 금액(fb_usd 면 달러)
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS fb INT NOT NULL DEFAULT 0`); await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS fb_used INT NOT NULL DEFAULT 0`);
+  await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS fb_paid INT`); await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS fb_usd BOOLEAN NOT NULL DEFAULT FALSE`); await q(`ALTER TABLE students ADD COLUMN IF NOT EXISTS fb_at DATE`); // 피드백을 넣은 날 (환불 7일 계산)
+  await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS fb INT`); await q(`ALTER TABLE applies ADD COLUMN IF NOT EXISTS fbp INT`); // fbp = 신청 금액(amount) 안에 든 피드백 금액
+  await q(`CREATE TABLE IF NOT EXISTS fb_reqs (id SERIAL PRIMARY KEY, student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE, no INT NOT NULL, lang TEXT NOT NULL DEFAULT 'ko', text TEXT NOT NULL DEFAULT '', tr TEXT, pics JSONB NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now(), reply TEXT, reply_tr TEXT, reply_pics JSONB, reply_at TIMESTAMPTZ)`);
   await q(`CREATE TABLE IF NOT EXISTS login_fails (key TEXT PRIMARY KEY, n INT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS pageviews_day ON pageviews(day)`);
   await q(`ALTER TABLE pageviews ADD COLUMN IF NOT EXISTS prev TEXT`);
@@ -160,7 +165,7 @@ async function pushAll(q, payload, onlyEndpoint) {
 
 // ---------- 온라인 강의 수강생 로그인 ----------
 const SCOOKIE = 'jh_class', SDAYS = 180, SMAX = 2; // 한 사람이 쓸 수 있는 기기 수
-const TERMS = '2026-12-29'; // 약관 날짜 (js/jh-terms.js 의 JHT_DATE 와 같게). 바꾸면 수강생이 다시 동의해야 강의가 열림
+const TERMS = '2027-01-02'; // 약관 날짜 (js/jh-terms.js 의 JHT_DATE 와 같게). 바꾸면 수강생이 다시 동의해야 강의가 열림
 const sha = t => crypto.createHash('sha256').update(String(t)).digest('hex');
 // 연락처는 전화번호 또는 이메일 (외국어 화면은 이메일로 신청). 둘 다 phone 칸에 저장
 const isMail = p => { p = String(p || ''); return p.length <= 80 && /^[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[^\s@.<>"'(),;:]{2,}$/.test(p); };
@@ -172,7 +177,7 @@ const SQL_ON = `(now() AT TIME ZONE 'Asia/Seoul')::date >= s.start_day AS begun,
 async function studentOf(req) {
   const t = readCookie(req, SCOOKIE); if (!t || t.length > 100) return null;
   await ensureTables(); const q = await module.exports.db();
-  return (await q(`SELECT s.id, s.name, s.phone, s.terms_ver = '${TERMS}' AS agreed, s.lessons, d.id AS device, ${SQL_ON} FROM student_devices d JOIN students s ON s.id=d.student_id WHERE d.token=$1`, [sha(t)]))[0] || null;
+  return (await q(`SELECT s.id, s.name, s.phone, s.terms_ver = '${TERMS}' AS agreed, s.lessons, s.fb, s.fb_used, d.id AS device, ${SQL_ON} FROM student_devices d JOIN students s ON s.id=d.student_id WHERE d.token=$1`, [sha(t)]))[0] || null;
 }
 // 산 강의: students.lessons = { 강의id: { s:시작일, d:일수, p:낸 금액 } }, 비어 있으면 전체 강의
 const dayAdd = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -226,10 +231,48 @@ async function studentLogin(req, res, phone, code) {
   classCookie(res, t); return null;
 }
 
+// 연습 사진 피드백 옵션: 횟수와 가격은 관리자 강의 설정에서 바꿈. 답변 기한(5일)은 약관에도 적혀 있음
+const FBD = 5, FB0 = { on: true, n: 3, krw: 150000, usd: 150 };
+async function fbConf(q) { const r = (await q(`SELECT value FROM settings WHERE key='fb'`))[0]; return { ...FB0, ...(r ? JSON.parse(r.value) : {}) }; }
+const jpgOf = d => { const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d || '')), b = m && Buffer.from(m[1], 'base64'); return b && b.length >= 100 && b.length <= 3 * 1024 * 1024 && b[0] === 255 && b[1] === 216 && b[2] === 255 ? b : null; };
+async function blobDel(ps) { if (!ps.length) return; try { const { del } = await import('@vercel/blob'); await del(ps); } catch (e) {} }
+// 사진 여러 장 저장. 하나라도 잘못됐으면 null
+async function fbPut(sid, data, min) {
+  const B = (Array.isArray(data) ? data.slice(0, 5) : []).map(jpgOf); if (B.length < min || B.some(b => !b)) return null;
+  const { put } = await import('@vercel/blob'), ps = [];
+  try { for (const b of B) ps.push((await put(`feedback/${sid}/${Date.now()}.jpg`, b, { access: 'private', contentType: 'image/jpeg', addRandomSuffix: true })).pathname); } catch (e) { await blobDel(ps); throw e; }
+  return ps;
+}
+async function fbMine(q, s) {
+  if (!s.fb) return null;
+  const R = await q(`SELECT id, no, text, jsonb_array_length(pics) AS n, extract(epoch FROM at)*1000 AS at, reply, reply_tr, COALESCE(jsonb_array_length(reply_pics),0) AS rn, extract(epoch FROM reply_at)*1000 AS rat FROM fb_reqs WHERE student_id=$1 ORDER BY id DESC LIMIT 50`, [s.id]);
+  return { n: s.fb, used: s.fb_used, list: R.map(r => ({ id: r.id, no: r.no, t: r.text, n: r.n, at: Number(r.at), due: Number(r.at) + FBD * 86400000, r: r.rat ? r.reply_tr || r.reply || '' : null, rn: r.rn, rat: r.rat ? Number(r.rat) : 0 })) };
+}
+async function fbNew(q, s, b, translate) {
+  if (s.fb_used >= s.fb) return 'used'; if (!(await tryCount(q, 'b:' + s.id, 10))) return 'many';
+  const text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000)), lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
+  const ps = await fbPut(s.id, b.data, 1); if (!ps) return 'chk';
+  const u = (await q(`UPDATE students SET fb_used=fb_used+1 WHERE id=$1 AND fb_used < fb RETURNING fb_used`, [s.id]))[0]; if (!u) { await blobDel(ps); return 'used'; }
+  let tr = null; if (text && !/[\uAC00-\uD7A3]/.test(text)) { try { tr = (await translate(text, 'auto', 'ko')).text || null; } catch (e) {} }
+  try { await q(`INSERT INTO fb_reqs(student_id, no, lang, text, tr, pics) VALUES($1,$2,$3,$4,$5,$6::jsonb)`, [s.id, u.fb_used, lang, text, tr, JSON.stringify(ps)]); }
+  catch (e) { await q(`UPDATE students SET fb_used=fb_used-1 WHERE id=$1`, [s.id]); await blobDel(ps); throw e; }
+  try { await module.exports.pushAll(q, { title: '📷 연습 사진 피드백 요청', body: s.name + '님 · 사진 ' + ps.length + '장' + (text ? ' · ' + (tr || text).replace(/\s+/g, ' ').slice(0, 90) : ''), url: '/admin#lec/ask', tag: 'fb-' + s.id }); } catch (e) {}
+  return null;
+}
+async function fbPicOf(req, id, i, r) {
+  await ensureTables(); const q = await module.exports.db(), f = (await q(`SELECT student_id, ${r ? 'reply_pics' : 'pics'} AS p FROM fb_reqs WHERE id=$1`, [id]))[0]; if (!f || !f.p || !f.p[i]) return null;
+  if (await module.exports.isAuthed(req)) return f.p[i];
+  const s = await studentOf(req); return s && s.live && s.id === f.student_id ? f.p[i] : null;
+}
+// 수강생을 지울 때(sid), 또는 6개월 지난 피드백을 사진까지 지움. 쓴 횟수는 그대로 남음
+async function fbWipe(q, sid) {
+  const R = await q(`DELETE FROM fb_reqs WHERE ${sid ? 'student_id=$1' : `COALESCE(reply_at, at) < now() - interval '180 days'`} RETURNING pics, reply_pics`, sid ? [sid] : []);
+  await blobDel(R.flatMap(r => [...(r.pics || []), ...(r.reply_pics || [])]));
+}
 // 수강 신청 (로그인 없이): 약관에 동의하고 강의를 골라 신청하면 관리자 신청 목록에 쌓이고 알림이 감
 async function classInfo(q) {
   const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
-  const c = v.course, nz = x => (x === undefined || x === null ? null : Number(x)); return { tr: v.course_tr || {}, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, discE: nz(c.discE), teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, usd: nz(l.usd), discE: nz(l.discE), clip: '', pv: l.pv || (l.clip && l.clip !== 's6' ? 1 : undefined), parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
+  const c = v.course, nz = x => (x === undefined || x === null ? null : Number(x)), F = await fbConf(q); return { tr: v.course_tr || {}, fb: F.on ? { n: F.n, krw: F.krw, usd: F.usd } : null, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, discE: nz(c.discE), teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, usd: nz(l.usd), discE: nz(l.discE), clip: '', pv: l.pv || (l.clip && l.clip !== 's6' ? 1 : undefined), parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
 }
 // 할인 계산 (100원 단위). js/jh-class.js lecOff와 같은 식이어야 함
 const offOf = (p, d, u) => d > 0 ? (u ? Math.round(p * (100 - d) / 100) : Math.round(p * (100 - d) / 10000) * 100) : p; // u = 달러
@@ -251,13 +294,14 @@ async function applyNew(req, b, res) {
   const course = sideOf((await classInfo(q)).course, eng), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: eng ? feeUp(USD) : null, disc: 0 }));
   const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
   const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc, eng), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
-  const amount = sum === null ? null : pack ? offOf(sum, disc, eng) : sum;
+  const F = b.fb === true ? await fbConf(q) : null, fb = F && F.on ? F.n : null, fbp = fb ? (eng ? F.usd : F.krw) : null, fT = fb ? (eng ? ' + Practice photo feedback x' + fb : ' + 연습 사진 피드백 ' + fb + '회') : '';
+  const amount = sum === null ? null : (pack ? offOf(sum, disc, eng) : sum) + (fbp || 0);
   // 같은 번호로 다시 신청하면 새 신청으로 바꿈
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
-  await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, lang, TERMS, eng ? 'usd' : 'krw']);
-  if (res) try { await askApply(q, req, res, { name, con: phone, ck: pk, pin: String(b.pin || ''), lang, amount, what: !eng ? (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => all.indexOf(l) + 1 + '편').join(', ')) : pack ? 'Full bundle (' + L1.length + ' lessons)' : (L1.length > 1 ? 'Lessons ' : 'Lesson ') + L1.map(l => all.indexOf(l) + 1).join(', ') }); } catch (e) {} // 문의창이 안 만들어져도 신청은 그대로 접수
-  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + sha(pk).slice(0, 8) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
+  await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur, fb, fbp) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, lang, TERMS, eng ? 'usd' : 'krw', fb, fbp]);
+  if (res) try { await askApply(q, req, res, { name, con: phone, ck: pk, pin: String(b.pin || ''), lang, amount, what: (!eng ? (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => all.indexOf(l) + 1 + '편').join(', ')) : pack ? 'Full bundle (' + L1.length + ' lessons)' : (L1.length > 1 ? 'Lessons ' : 'Lesson ') + L1.map(l => all.indexOf(l) + 1).join(', ')) + fT }); } catch (e) {} // 문의창이 안 만들어져도 신청은 그대로 접수
+  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (fb ? ' + 피드백 ' + fb + '회' : '') + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + sha(pk).slice(0, 8) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
   // 마지막 신청 알림이 갔는지 남겨 둠 (관리자 설정 화면에 보임)
   try { await q(`INSERT INTO settings(key, value) VALUES('push_apply', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify({ ...last, at: new Date().toISOString() })]); } catch (e) {}
   return null;
@@ -374,4 +418,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { askPhoto, askPicSave, askPicOf, askWipe, askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { FBD, fbConf, fbPut, fbMine, fbNew, fbPicOf, fbWipe, askPhoto, askPicSave, askPicOf, askWipe, askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
