@@ -6,8 +6,8 @@ module.exports = async (req, res) => {
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
   try {
     if (b.action === 'login') { const e = await L.studentLogin(req, res, String(b.phone || '').slice(0, 90), String(b.code || '').slice(0, 20)); return e ? res.status(e === 'locked' ? 429 : 401).json({ error: e }) : res.json({ ok: true }); }
-    if (b.action === 'info') { await L.ensureTables(); const s = await L.studentOf(req); return res.json({ ...(await L.classInfo(await L.db())), me: s && s.live && s.begun ? 1 : 0 }); }
-    if (b.action === 'apply') { const e = await L.applyNew(req, b, res); return e ? res.status(e === 'many' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
+    if (b.action === 'info') { await L.ensureTables(); const q = await L.db(), w = await L.whoOf(q, req); return res.json({ ...(await L.classInfo(q)), me: w && w.st ? 1 : 0, who: w ? { n: w.name, m: w.con.includes('@') ? 1 : 0 } : null }); }
+    if (b.action === 'apply') { const e = await L.applyNew(req, b, res); return e ? res.status(e === 'many' ? 429 : e === 'login' ? 401 : 400).json({ error: e }) : res.json({ ok: true }); }
     if (b.action === 'ask.mine') return res.json(await L.askMine(req, !!b.st));
     if (b.action === 'ask.find') { const e = await L.askFind(req, res, b); return e ? res.status(e === 'locked' ? 429 : 400).json({ error: e }) : res.json({ ok: true }); }
     if (b.action === 'ask.out') { L.askCookie(res, ''); return res.json({ ok: true }); }

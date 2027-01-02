@@ -304,8 +304,15 @@ const USD = 290;
 const feeUp = n => n > 0 ? Math.ceil(((n + 0.3) / 0.956) / 5 - 1e-9) * 5 : 0;
 const sideOf = (c, en) => !en || !c ? c : { ...c, u: 1, disc: Number(c.discE) || 0, lessons: (c.lessons || []).map(l => ({ ...l, u: 1, price: feeUp(l.usd === null || l.usd === undefined ? USD : Number(l.usd)), disc: Number(l.discE) || 0 })) };
 const packOff = c => { const L = c.lessons || [], d = Number(c.disc) || 0; if (!d) return 0; if (!L.length || L.some(l => l.price === null || l.price === undefined)) return d; const s = L.reduce((a, l) => a + l.price, 0), n = offOf(L.reduce((a, l) => a + offOf(l.price, Number(l.disc) || 0, c.u), 0), d, c.u); return s ? Math.round((s - n) * 100 / s) : d; };
+// 이미 로그인한 사람: 수강생이거나, 이 기기에서 1:1 문의가 열려 있는 손님 (이름·연락처를 다시 묻지 않음)
+async function whoOf(q, req) {
+  const S = await askStu(q, req); if (S) return { st: 1, S, a: S.a, name: S.s.name, con: S.s.phone };
+  const t = askTok(req), x = t ? (await q(`SELECT id, name, contact FROM asks WHERE tok=$1 OR id=(SELECT ask_id FROM ask_toks WHERE tok=$1)`, [sha(t)]))[0] : null;
+  return x && x.contact && phoneKey(x.contact).length >= 8 ? { a: x, name: x.name, con: x.contact } : null;
+}
 async function applyNew(req, b, res) {
-  await ensureTables(); const q = await module.exports.db();
+  await ensureTables(); const q = await module.exports.db(), W = b.known === true ? await whoOf(q, req) : null; if (b.known === true && !W) return 'login';
+  if (W) b = { ...b, name: W.name, phone: W.con, payer: '' };
   const cut = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), name = cut(b.name, 50), phone = contactOf(b.phone), pk = phoneKey(phone);
   if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
   if (!name || (pk.includes('@') ? false : pk.length < 8)) return 'chk'; if (b.ver !== TERMS) return 'err';
@@ -321,7 +328,7 @@ async function applyNew(req, b, res) {
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur, fb, fbp) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, lang, TERMS, eng ? 'usd' : 'krw', fb, fbp]);
-  if (res) try { await askApply(q, req, res, { name, con: phone, ck: pk, pin: String(b.pin || ''), lang, amount, what: (!eng ? (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => all.indexOf(l) + 1 + '편').join(', ')) : pack ? 'Full bundle (' + L1.length + ' lessons)' : (L1.length > 1 ? 'Lessons ' : 'Lesson ') + L1.map(l => all.indexOf(l) + 1).join(', ')) + fT }); } catch (e) {} // 문의창이 안 만들어져도 신청은 그대로 접수
+  if (res) try { await askApply(q, req, res, { W, name, con: phone, ck: pk, pin: String(b.pin || ''), lang, amount, what: (!eng ? (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => all.indexOf(l) + 1 + '편').join(', ')) : pack ? 'Full bundle (' + L1.length + ' lessons)' : (L1.length > 1 ? 'Lessons ' : 'Lesson ') + L1.map(l => all.indexOf(l) + 1).join(', ')) + fT }); } catch (e) {} // 문의창이 안 만들어져도 신청은 그대로 접수
   let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (fb ? ' + 피드백 ' + fb + '회' : '') + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + sha(pk).slice(0, 8) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
   // 마지막 신청 알림이 갔는지 남겨 둠 (관리자 설정 화면에 보임)
   try { await q(`INSERT INTO settings(key, value) VALUES('push_apply', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify({ ...last, at: new Date().toISOString() })]); } catch (e) {}
@@ -354,13 +361,14 @@ async function askFind(req, res, b) {
 // 신청 내용을 1:1 문의에 남겨서, 관리자가 거기로 계좌나 PayPal 결제 방법을 보냄
 const APPLIED = { ko: '온라인 수강을 신청했습니다.', en: 'I applied for the online course.', vi: 'Tôi đã đăng ký khóa học online.', ja: 'オンライン講座に申し込みました。', th: 'ฉันสมัครคอร์สออนไลน์แล้ว', 'zh-CN': '我已报名线上课程。', 'zh-TW': '我已報名線上課程。', es: 'Me he inscrito en el curso online.', hy: 'Ես գրանցվեցի առցանց դասընթացին։' };
 async function askApply(q, req, res, o) {
-  const ko = o.lang === 'ko'; if (!/^\d{4}$/.test(o.pin) || (!ko && !o.ck.includes('@'))) return;
-  let t = askTok(req), a = await askOf(q, t); if (a && a.ckey !== o.ck) a = null; // 다른 사람의 문의에는 붙이지 않음
-  if (a) await q(`UPDATE asks SET pin=$2, pinv=$3, fails=0 WHERE id=$1`, [a.id, pinHash(o.pin), o.pin]);
+  const ko = o.lang === 'ko'; if (!o.W && (!/^\d{4}$/.test(o.pin) || (!ko && !o.ck.includes('@')))) return;
+  let t = askTok(req), a = o.W ? o.W.a || await askOpen(q, o.W.S, o.lang) : await askOf(q, t); if (!o.W && a && a.ckey !== o.ck) a = null; // 다른 사람의 문의에는 붙이지 않음
+  if (o.W) ; // 로그인한 사람은 확인 번호를 그대로 둠
+  else if (a) await q(`UPDATE asks SET pin=$2, pinv=$3, fails=0 WHERE id=$1`, [a.id, pinHash(o.pin), o.pin]);
   else { t = crypto.randomBytes(24).toString('hex'); a = (await q(`INSERT INTO asks(tok, name, contact, ckey, pin, lang, pinv) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [sha(t), o.name, o.con, o.ck, pinHash(o.pin), o.lang, o.pin]))[0]; }
   const d = '\n' + o.what + (o.amount === null ? '' : ' · ' + (ko ? o.amount.toLocaleString('ko-KR') + '원' : '$' + o.amount.toLocaleString('en-US')));
   await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, APPLIED[o.lang] + d, ko ? null : '🎓 온라인 수강을 신청했습니다. PayPal 결제 방법을 보내 주세요.' + d]);
-  await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2, amt=$3 WHERE id=$1`, [a.id, o.lang, o.amount]); askCookie(res, t);
+  await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2, amt=$3 WHERE id=$1`, [a.id, o.lang, o.amount]); if (!o.W) askCookie(res, t);
 }
 // 로그인한 수강생의 대화: 등록된 연락처와 같은 대화를 먼저 찾고, 없으면 이 기기에서 열어 둔 대화
 async function askStu(q, req) {
@@ -439,4 +447,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { askFor, fbOffer, fbOrder, FBD, fbConf, fbPut, fbMine, fbNew, fbPicOf, fbWipe, askPhoto, askPicSave, askPicOf, askWipe, askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { whoOf, askFor, fbOffer, fbOrder, FBD, fbConf, fbPut, fbMine, fbNew, fbPicOf, fbWipe, askPhoto, askPicSave, askPicOf, askWipe, askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
