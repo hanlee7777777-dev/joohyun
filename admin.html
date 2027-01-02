@@ -228,7 +228,7 @@ nav.tabs button{position:relative}nav .nb{position:absolute;top:4px;left:50%;mar
 
 <div id="app" class="hide">
   <aside id="pcS"></aside>
-  <header><h1 id="title">예약</h1><span class="sub" id="hsub"></span><button type="button" class="hHome hVis" id="hVis" aria-label="방문자 분석"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>방문자분석</button><a class="hHome" href="/" target="_blank" rel="noopener" aria-label="홈페이지 바로가기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>홈<span class="hl">페이지</span></a></header>
+  <header><h1 id="title">예약</h1><span class="sub" id="hsub"></span><button type="button" class="hHome hVis" id="hMenu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>메뉴</button></header>
   <main id="view"></main>
   <button class="fab" id="fab">＋ 예약</button>
   <nav class="tabs">
@@ -350,7 +350,7 @@ function staffOptions(sel){ var h='<option value="">담당자 선택</option>'; 
 
 /* ---------- 탭 ---------- */
 document.querySelectorAll('nav.tabs button').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.tab); }); });
-document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#hVis'); if(b){ go('visits'); } });
+document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#hMenu')) menuSheet(); });
 function go(tab,cid){
   posSave(); S._sb=null; S._nav=true; try{ goTab(tab,cid); } finally { S._nav=false; }
 }
@@ -611,10 +611,15 @@ var MNG=[['예약과 손님',[['📅','예약','wait','today',function(){ S.day=
   ['그 밖에',[['🎞️','영상 보관함','','',function(){ S.clipFrom='resv'; S.clipId=null; go('clips'); }],['🏠','홈페이지','','',function(){ window.open('/','_blank','noopener'); }],['⚙️','설정','','',function(){ go('set'); }],['🖥️','PC 화면','','',function(){ window.open('/api/pc','_blank','noopener'); }],['🎓','온라인 수강 시안','','',function(){ var n=navigator, t=n.maxTouchPoints>0&&!/Windows|CrOS/.test(n.userAgent), mn=Math.min(screen.width,screen.height), pc=t?mn>=600&&innerWidth>innerHeight:innerWidth>=1000; /* PC·가로 태블릿은 PC 화면, 휴대폰·세로 태블릿은 모바일 화면 */ window.open(pc?'/api/pc?p=class&apply=1':'/class?apply=1','_blank','noopener'); }]]]];
 var MNL={wait:'확정 대기',ask:'답변 대기',apply:'새 신청',low:'부족'};
 function lecTo(v){ S.lecFrom='main'; S.lecV=v; go('lec'); }
+function mnGrid(){ return MNG.map(function(g,i){ return '<div class="mnH">'+g[0]+'</div><div class="mnG">'+g[1].map(function(t,j){ return '<button type="button" data-m="'+i+','+j+'"><i>'+t[0]+'</i><b>'+t[1]+'</b><small></small></button>'; }).join('')+'</div>'; }).join(''); }
+function mnSm(D){ return {today:'오늘 '+D.day.length+'건',ret:D.ret?D.ret+'명':'',vis:'오늘 '+D.vis.toLocaleString('ko-KR')+'명'}; }
+function mnNum(bx,D){ var sm=mnSm(D); bx.querySelectorAll('[data-m]').forEach(function(b){ var k=b.dataset.m.split(','), t=MNG[k[0]][1][k[1]], n=t[2]?D[t[2]]:0, e=b.querySelector('em'); if(e) e.remove(); if(n) b.insertAdjacentHTML('beforeend','<em>'+(n>99?'99+':n)+'</em>'); b.querySelector('small').textContent=n?MNL[t[2]]:sm[t[3]]||''; }); }
+/* 위쪽 메뉴 버튼: 어느 화면에서나 메인과 같은 바로가기 */
+function menuSheet(){ if(document.querySelector('.mnS')) return; var bg=sheet('<div class="mnS"><button type="button" class="shX" aria-label="닫기">✕</button><h2>메뉴</h2>'+mnGrid()+'</div>'); bg.querySelectorAll('[data-m]').forEach(function(b){ var k=b.dataset.m.split(','); b.onclick=function(){ bg.close(); MNG[k[0]][1][k[1]][4](); }; }); if(S.mainD) mnNum(bg,S.mainD); mainLoad().then(function(){ if(S.mainD&&bg.isConnected) mnNum(bg,S.mainD); }); }
 function renderMain(){
   if(S.pc) return pcMain();
   var v=$('#view'), D=S.mainD;
-  v.innerHTML='<div id="mnTop"></div>'+MNG.map(function(g,i){ return '<div class="mnH">'+g[0]+'</div><div class="mnG">'+g[1].map(function(t,j){ return '<button type="button" data-m="'+i+','+j+'"><i>'+t[0]+'</i><b>'+t[1]+'</b><small></small></button>'; }).join('')+'</div>'; }).join('');
+  v.innerHTML='<div id="mnTop"></div>'+mnGrid();
   v.querySelectorAll('[data-m]').forEach(function(b){ var k=b.dataset.m.split(','); b.onclick=MNG[k[0]][1][k[1]][4]; });
   if(D) mainFill(D); else $('#mnTop').innerHTML='<div class="card empty" style="padding:22px 10px">불러오는 중…</div>';
   mainLoad();
@@ -623,10 +628,10 @@ function mainLoad(){ return api('main.get').then(function(D){ S.mainD=D; mainNav
 function mainNav(D){ var n=D.wait+D.ask+D.apply+D.low, e=$('#nbMain'); e.textContent=n>99?'99+':n; e.classList.toggle('hide',!n); pcSide(); }
 function mainFill(D){
   if(S.pc) return pcMainFill(D);
-  var R=D.day, L=R.filter(function(r){ return r.status!=='완료'; }), sm={today:'오늘 '+R.length+'건',ret:D.ret?D.ret+'명':'',vis:'오늘 '+D.vis.toLocaleString('ko-KR')+'명'};
+  var R=D.day, L=R.filter(function(r){ return r.status!=='완료'; });
   $('#mnTop').innerHTML='<button type="button" class="card mnT"><div class="row"><b class="grow">'+fmtDay(todayStr())+' 오늘 예약</b><b style="color:var(--pk)">'+R.length+'건 ›</b></div>'+(L.length?'<div style="margin-top:6px">'+L.slice(0,3).map(function(r){ return '<div class="mr"><b>'+timeOf(r.start_at)+'</b><span class="grow">'+esc(r.name)+' <span class="muted">'+esc(r.service||'')+'</span></span><span class="chip st-'+r.status+'">'+r.status+'</span></div>'; }).join('')+(L.length>3?'<div class="muted" style="padding-top:6px">외 '+(L.length-3)+'건 더 있어요</div>':'')+'</div>':'<div class="muted" style="margin-top:6px">'+(R.length?'오늘 예약을 모두 마쳤어요 👍':'오늘은 예약이 없어요')+'</div>')+'</button>';
   $('#mnTop button').onclick=MNG[0][1][0][4];
-  document.querySelectorAll('#view [data-m]').forEach(function(b){ var k=b.dataset.m.split(','), t=MNG[k[0]][1][k[1]], n=t[2]?D[t[2]]:0, e=b.querySelector('em'); if(e) e.remove(); if(n) b.insertAdjacentHTML('beforeend','<em>'+(n>99?'99+':n)+'</em>'); b.querySelector('small').textContent=n?MNL[t[2]]:sm[t[3]]||''; });
+  mnNum($('#view'),D);
 }
 /* 1분마다, 그리고 다른 앱에서 돌아왔을 때 숫자를 새로 셈 */
 setInterval(function(){ if(!document.hidden&&!$('#app').classList.contains('hide')) mainLoad(); },60000);
@@ -640,15 +645,10 @@ function renderResv(){
   var month=S.resvView==='month', v=$('#view'), ws, we, mFirst;
   if(month){ mFirst=S.day.slice(0,8)+'01'; var nm=new Date(Date.UTC(+S.day.slice(0,4),+S.day.slice(5,7),1)).toISOString().slice(0,10); ws=weekStart(mFirst); we=addDays(weekStart(addDays(nm,-1)),7); }
   else { ws=weekStart(S.day); we=addDays(ws,7); }
-  v.innerHTML=clipBtn()+'<div class="rtop"><button class="memoBtn trBtn" id="trBtn" type="button">🌐 번역기</button><button class="memoBtn" id="memoBtn" type="button">📝 메모장</button><button class="memoBtn" id="msgBtn" type="button">📋 확인 문구</button></div>'+
-    '<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+(month?(+S.day.slice(0,4))+'년 '+(+S.day.slice(5,7))+'월':fmtDay(S.day))+'</div><button class="iconbtn" id="nw1">›</button></div>'+
+  v.innerHTML='<div class="datebar"><button class="iconbtn" id="pw1">‹</button><div class="t" id="dtitle">'+(month?(+S.day.slice(0,4))+'년 '+(+S.day.slice(5,7))+'월':fmtDay(S.day))+'</div><button class="iconbtn" id="nw1">›</button></div>'+
     '<div class="rday"><div class="seg" id="rView"><button data-v="week" class="'+(month?'':'on')+'">주간</button><button data-v="month" class="'+(month?'on':'')+'">월간</button></div><button class="btn sm gray" id="todayBtn">오늘</button><input type="date" class="i" id="pickDay" value="'+S.day+'"></div>'+
     (month?'<div class="mcal" id="week"></div><div class="sec-h" style="margin:12px 2px 8px"><h3>'+fmtDay(S.day)+'</h3></div>':'<div class="week" id="week"></div>')+'<div class="sum" id="sum"></div><div id="dayList"><div class="empty">불러오는 중…</div></div>';
   v.querySelectorAll('#rView button').forEach(function(b){ b.onclick=function(){ S.resvView=b.dataset.v; renderResv(); }; });
-  lecBadge();
-  $('#memoBtn').onclick=function(){ go('memo'); };
-  $('#trBtn').onclick=function(){ go('trans'); };
-  $('#msgBtn').onclick=function(){ rcSheet(); };
   function shiftMonth(n){ var y=+S.day.slice(0,4), m=+S.day.slice(5,7)-1+n, d=+S.day.slice(8); var last=new Date(Date.UTC(y,m+1,0)).getUTCDate(); S.day=new Date(Date.UTC(y,m,Math.min(d,last))).toISOString().slice(0,10); }
   $('#pw1').onclick=function(){ if(month) shiftMonth(-1); else S.day=addDays(S.day,-1); renderResv(); };
   $('#nw1').onclick=function(){ if(month) shiftMonth(1); else S.day=addDays(S.day,1); renderResv(); };
@@ -1007,7 +1007,7 @@ function renderVisitsPage(){
   var P={ today:[t,addDays(t,1),'오늘'], week:[weekStart(t),addDays(weekStart(t),7),'이번 주'], month:[mStart,next,'이번 달'], last:[pm,mStart,'지난 달'], year:[y+'-01-01',(+y+1)+'-01-01','올해'] };
   if(!S.visP) S.visP='today';
   var isDay=S.visP==='day'&&S.visDay; if(isDay){ var dw='일월화수목금토'.charAt(new Date(S.visDay+'T00:00:00Z').getUTCDay()); P.day=[S.visDay,addDays(S.visDay,1),(+S.visDay.slice(5,7))+'월 '+(+S.visDay.slice(8))+'일 ('+dw+')']; } else if(S.visP==='day') S.visP='today';
-  v.innerHTML='<div class="card lvC" id="lvC"><div class="row"><i class="lvD"></i><b class="grow">지금 접속 중</b><strong id="lvN">–</strong></div><div id="lvL"></div></div>'+clipBtn()+'<div class="seg" id="vp" style="margin-bottom:6px">'+Object.keys(P).filter(function(k){ return k!=='day'; }).map(function(k){ return '<button data-k="'+k+'" class="'+(S.visP===k||k==='today'&&isDay&&S.visPrev==='today'?'on':'')+'">'+P[k][2]+'</button>'; }).join('')+'</div>'+(isDay||S.visP==='today'?'<div class="vday"><button type="button" id="vDPrev">‹ 전날</button><b>📅 '+(isDay?P.day[2]:(+m)+'월 '+(+t.slice(8))+'일 ('+'일월화수목금토'.charAt(new Date(t+'T00:00:00Z').getUTCDay())+')')+'</b><button type="button" id="vDNext"'+(!isDay||S.visDay>=t?' disabled':'')+'>다음날 ›</button></div>':'')+(isDay&&S.visPrev!=='today'?'<button type="button" class="btn sm gray" id="vDBack" style="margin-bottom:8px">‹ '+(P[S.visPrev]?P[S.visPrev][2]:'이번 달')+'로 돌아가기</button>':'')+'<div id="vBody"></div>'+
+  v.innerHTML='<div class="card lvC" id="lvC"><div class="row"><i class="lvD"></i><b class="grow">지금 접속 중</b><strong id="lvN">–</strong></div><div id="lvL"></div></div>'+'<div class="seg" id="vp" style="margin-bottom:6px">'+Object.keys(P).filter(function(k){ return k!=='day'; }).map(function(k){ return '<button data-k="'+k+'" class="'+(S.visP===k||k==='today'&&isDay&&S.visPrev==='today'?'on':'')+'">'+P[k][2]+'</button>'; }).join('')+'</div>'+(isDay||S.visP==='today'?'<div class="vday"><button type="button" id="vDPrev">‹ 전날</button><b>📅 '+(isDay?P.day[2]:(+m)+'월 '+(+t.slice(8))+'일 ('+'일월화수목금토'.charAt(new Date(t+'T00:00:00Z').getUTCDay())+')')+'</b><button type="button" id="vDNext"'+(!isDay||S.visDay>=t?' disabled':'')+'>다음날 ›</button></div>':'')+(isDay&&S.visPrev!=='today'?'<button type="button" class="btn sm gray" id="vDBack" style="margin-bottom:8px">‹ '+(P[S.visPrev]?P[S.visPrev][2]:'이번 달')+'로 돌아가기</button>':'')+'<div id="vBody"></div>'+
     '<a class="card vaLink" href="https://vercel.com/kaglass/joohyun/analytics?environment=all" target="_blank" rel="noopener"><span class="vaIco">📈</span><span class="grow"><b>Vercel 방문자 분석</b><br><span class="muted">더 자세한 분석 (Vercel 로그인 필요)</span></span><span class="vaGo">›</span></a>';
   v.querySelectorAll('#vp button').forEach(function(b){ b.onclick=function(){ S.visP=b.dataset.k; renderVisitsPage(); }; });
   if(S.visP==='today') $('#vDPrev').onclick=function(){ S.visPrev='today'; S.visDay=addDays(t,-1); S.visP='day'; renderVisitsPage(); };
@@ -1328,7 +1328,6 @@ function fbSet(bx){ var d=document.createElement('div'); d.className='card'; d.i
   api('fb.get').then(function(v){ on=v.on; seg(); $('#fK',d).value=v.krw.toLocaleString('ko-KR'); $('#fU',d).value=v.usd.toLocaleString('ko-KR'); $('#fN',d).value=v.n; fw(); $('#fG',d).disabled=false; }).catch(fail);
   $('#fG',d).onclick=function(){ var b=this; b.disabled=true; api('fb.save',{on:on,n:+$('#fN',d).value.replace(/[^0-9]/g,''),krw:wonOf($('#fK',d)),usd:wonOf($('#fU',d))}).then(function(){ toast('저장했어요'); }).catch(fail).then(function(){ b.disabled=false; }); }; }
 /* 온라인 수강 버튼에 새 신청 + 답변 대기 문의 수 표시 */
-function lecBadge(){ api('ask.count').then(function(n){ var s=(n.ask||0)+(n.apply||0); document.querySelectorAll('.lecGo').forEach(function(b){ if(s&&!b.querySelector('.apN')) b.insertAdjacentHTML('beforeend',' <em class="apN">'+s+'</em>'); }); }).catch(function(){}); }
 function applyBox(bx,A,L){ if(!A.length) return;
   bx.insertAdjacentHTML('afterbegin','<div class="sec-title" style="margin-top:4px">새 수강 신청 '+A.length+'건</div>'+A.map(function(a,i){ var T=S.course.lessons.filter(function(l){ return a.lessons.indexOf(l.id)>=0; }), had=L.some(function(s){ return telKey(s.phone)===telKey(a.phone); }), g=LECN.find(function(x){ return x[0]===a.lang; });
     return '<div class="card apC"><b>'+esc(a.name)+'</b> <span class="muted">'+esc(phoneFmt(a.phone))+(had?' · 이미 수강생':'')+'</span><p>'+(!a.lessons.length?'<b>수강 중 추가</b>':a.pack?'전체 묶음 '+T.length+'편':T.map(function(l){ return esc(l.title); }).join(', '))+(a.fb?' + 📷 피드백 '+a.fb+'회':'')+' · <b>'+(a.amount==null?'가격 미정':a.cur==='usd'?lecUsd(a.amount):won(a.amount))+'</b></p><p><span class="edT'+(a.lang==='ko'||!a.lang?'':' en')+'">'+(a.lang==='ko'||!a.lang?'한국어 강의':'영어 포함 강의 · 🌐 '+langKo(a.lang))+'</span></p>'+(a.payer?'<p>입금자: <b>'+esc(a.payer)+'</b></p>':'')+'<p class="muted">'+stuWhen(a.created_at)+' 신청 · 약관 동의함'+(g&&a.lang!=='ko'?' · '+g[1]:'')+'</p>'+(a.cur==='usd'&&a.amount!=null?'<button class="btn sm line" data-pp="'+i+'" style="width:100%;margin-top:10px">💳 PayPal 청구서 만들기</button>':'')+'<div class="row" style="margin-top:10px"><button class="btn sm red" data-x="'+i+'">삭제</button><button class="btn sm grow" data-r="'+i+'">입금 확인 · 등록</button></div></div>'; }).join('')+'<div class="sec-title">수강생</div>');
@@ -1460,7 +1459,6 @@ function lecMine(bx){ var c=S.course, g=S.lecL||'ko', dt=lecDate(addDays(todaySt
       [['8%','24%'],['38%','60%']].forEach(function(p){ var w=document.createElement('div'); w.className='lcW'; w.style.left=p[0]; w.style.top=p[1]; w.textContent=lecU('name')+' · 010-****-0000'; o.appendChild(w); }); }).catch(fail); }; });
 }
 /* ---------- 영상 보관함 (관리자만 보는 영상) ---------- */
-function clipBtn(){ return '<div class="goRow"><button class="clipGo" type="button">🎬 영상 보관함 ›</button><button class="lecGo" type="button">🎓 온라인 수강 ›</button></div>'; }
 document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.clipGo')){ S.clipFrom=S.tab; clipOpen(null); } });
 /* 사이트 파일로 넣은 영상 목록: admin-media/list.json */
 function clips0(){ return fetch('/admin-media/list.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; }); }
