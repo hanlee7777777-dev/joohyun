@@ -255,6 +255,7 @@ async function askFor(q, s, lang) { const ck = phoneKey(s.phone); return ((await
 async function fbNew(q, s, b, translate) {
   if (s.fb_used >= s.fb) return 'used'; if (!(await tryCount(q, 'b:' + s.id, 10))) return 'many';
   const text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000)), lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
+  if (!text) return 'txt'; // 글 없이 사진만 보내면 횟수를 쓰지 않음
   const ps = await fbPut(s.id, b.data, 1); if (!ps) return 'chk';
   const u = (await q(`UPDATE students SET fb_used=fb_used+1 WHERE id=$1 AND fb_used < fb RETURNING fb_used`, [s.id]))[0]; if (!u) { await blobDel(ps); return 'used'; }
   let tr = null; if (text && !/[\uAC00-\uD7A3]/.test(text)) { try { tr = (await translate(text, 'auto', 'ko')).text || null; } catch (e) {} }
