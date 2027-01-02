@@ -295,7 +295,6 @@ var PNM={main:'메인',resv:'예약',cust:'고객 목록',retouch:'리터치',in
 function backLb(def){ var k=S.hi>0&&S.trail[S.hi-1]; if(!k) return PNM[def]; return /^#cust\//.test(k)?'고객':/^#clips\//.test(k)?'영상':PNM[k.slice(1).split('/')[0]]||PNM[def]; }
 function goBack(def){ if(S.hi>0&&S.trail[S.hi-1]) history.back(); else go(def); }
 /* 온라인 수강 들어오기 전 화면의 순서 (없으면 -1) */
-function lecOut(){ var i=S.hi; while(i>=0&&/^#lec/.test(S.trail[i]||'')) i--; return i>=0&&S.trail[i]?i:-1; }
 function saveLoc(){
   if(S._ign){ setTimeout(saveLoc,40); return; }
   var h=locHash(), k=pageKey(h), st=history.state||{};
@@ -382,8 +381,7 @@ function copyText(t){
 }
 function renderMemo(){
   var v=$('#view');
-  v.innerHTML='<button class="btn sm gray" id="mBack" style="margin-bottom:10px">‹ '+backLb('resv')+'</button><div class="row" style="align-items:center;gap:8px;margin:0 2px 10px"><p class="muted grow" style="margin:0">자주 보내는 문구를 저장해 두고 <b>복사</b>를 눌러 카톡·DM·문자에 붙여넣으세요.</p><span class="vwrap" style="flex:none">🔊 '+voiceSeg()+'</span></div><div id="mList"><div class="empty">불러오는 중…</div></div>';
-  $('#mBack').onclick=function(){ goBack('resv'); };
+  v.innerHTML='<div class="row" style="align-items:center;gap:8px;margin:0 2px 10px"><p class="muted grow" style="margin:0">자주 보내는 문구를 저장해 두고 <b>복사</b>를 눌러 카톡·DM·문자에 붙여넣으세요.</p><span class="vwrap" style="flex:none">🔊 '+voiceSeg()+'</span></div><div id="mList"><div class="empty">불러오는 중…</div></div>';
   bindVoiceSeg(v);
   api('memo.list').then(function(list){
     if(!$('#mList')) return;
@@ -534,14 +532,13 @@ function faceOpen(){
 function faceClose(){ var F=$('#cFace'); if(F){ micStop(); F.remove(); document.documentElement.style.overflow=''; } }
 function renderChat(){
   var R=trState(), C=chatState(), v=$('#view');
-  v.innerHTML='<button class="btn sm gray" id="tBack" style="margin-bottom:10px">‹ '+backLb('resv')+'</button>'+
+  v.innerHTML=
     '<div class="seg" id="tDir" style="margin-bottom:10px"><button data-d="out">한국어 → 외국어</button><button data-d="in">외국어 → 한국어</button><button data-d="chat" class="on">💬 대화</button></div>'+
     '<div class="tlangs" id="cLangs">'+CHL.map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(C.lang===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>'+
     '<div class="row" style="gap:6px;margin-bottom:8px;align-items:center"><button class="btn sm line" id="cFaceBtn">↕ 마주보기</button><button class="btn sm gray" id="cNew">새 대화</button><span class="vwrap" style="margin-left:auto">🔊 '+voiceSeg()+'</span></div>'+
     '<div class="card" style="padding:10px"><div id="cList" class="clist"></div>'+
     '<textarea class="i" id="cIn" rows="2" placeholder="입력하거나, 비워두고 아래 🎤 버튼을 누르세요" style="margin-top:8px"></textarea>'+
     '<div class="cbtns"><button class="btn" id="cMe" type="button">🎤 나 (한국어)<small>쓰고 누르면 '+esc(TRK[C.lang])+'로 번역</small></button><button class="btn cbl" id="cCu" type="button">🎤 '+esc(TRL[C.lang])+'<small>손님 말 → 한국어로 번역</small></button></div></div>';
-  $('#tBack').onclick=function(){ goBack('resv'); };
   v.querySelectorAll('#tDir button').forEach(function(b){ b.onclick=function(){ if(R.dir===b.dataset.d) return; R.dir=b.dataset.d; trSave(); renderTrans(); saveLoc(); }; });
   v.querySelectorAll('#cLangs button').forEach(function(b){ b.onclick=function(){ C.lang=b.dataset.l; R.inLang=b.dataset.l; trSave(); renderChat(); }; });
   $('#cNew').onclick=function(){ if(C.msgs.length&&!confirm('대화 내용을 지우고 새로 시작할까요?')) return; C.msgs=[]; trSave(); chatPaint(); };
@@ -559,14 +556,13 @@ function renderTrans(){
   var R=trState(); if(R.dir==='chat') return renderChat();
   var out=R.dir==='out', T=R[R.dir]; T.tl=R.tl;
   var v=$('#view');
-  v.innerHTML='<button class="btn sm gray" id="tBack" style="margin-bottom:10px">‹ '+backLb('resv')+'</button>'+
+  v.innerHTML=
     '<div class="seg" id="tDir" style="margin-bottom:10px"><button data-d="out" class="'+(out?'on':'')+'">한국어 → 외국어</button><button data-d="in" class="'+(out?'':'on')+'">외국어 → 한국어</button><button data-d="chat">💬 대화</button></div>'+
     (out?'<div class="tlangs" id="tLangs">'+['en','ja','zh-CN','zh-TW','vi','th','es','es-MX','it','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.tl===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>':'<p class="muted" style="margin:0 2px 6px">메시지를 붙여넣으면 언어를 자동으로 알아내요. 🎤 음성은 손님 언어를 먼저 골라 주세요.</p><div class="tlangs" id="tSpk">'+['en','ja','zh-CN','zh-TW','vi','th','es','es-MX','it','hy'].map(function(l){ return '<button type="button" data-l="'+l+'" class="'+(R.inLang===l?'on':'')+'">'+TRK[l]+'</button>'; }).join('')+'</div>')+
     '<div class="card" style="padding:12px"><textarea class="i" id="tIn" rows="12" placeholder="'+(out?'한국어로 입력하세요':'외국어 메시지를 붙여넣으세요')+'">'+esc(T.input)+'</textarea>'+
     '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm gray" id="tClr">지우기</button><button class="btn sm micBtn" id="tMic" type="button" aria-label="음성으로 입력">🎤</button>'+(out?'':'<button class="btn sm gray" id="tPaste">붙여넣기</button>')+'<button class="btn grow" id="tGo">'+(out?TRK[R.tl]+'로 번역':'한국어로 번역')+'</button></div></div>'+
     '<div class="card tout" id="tOutBox" style="padding:12px'+(T.out?'':';display:none')+'"><div class="ml tlabrow"><span id="tLab">'+(out?TRL[T.outTl||R.tl]:'한국어'+(T.src&&TRK[T.src]?' · 원문 '+(T.src==='es'?'스페인어':TRK[T.src]):''))+'</span><span class="vwrap">🔊 목소리 '+voiceSeg()+'</span></div><textarea class="i" id="tOut" rows="12">'+esc(T.out)+'</textarea>'+
     '<div class="row" style="gap:6px;margin-top:8px"><button class="btn spk tSpkBtn" id="tSpeak" type="button" aria-label="소리로 듣기">🔊</button><button class="btn grow" id="tCopy">📋 복사</button>'+(out?'<button class="btn line" id="tSave">📝 메모장에 저장</button>':'')+'</div></div>';
-  $('#tBack').onclick=function(){ goBack('resv'); };
   v.querySelectorAll('#tDir button').forEach(function(b){ b.onclick=function(){ if(R.dir===b.dataset.d) return; R.dir=b.dataset.d; trSave(); renderTrans(); saveLoc(); }; });
   v.querySelectorAll('#tLangs button').forEach(function(b){ b.onclick=function(){ if(R.tl===b.dataset.l) return; R.tl=b.dataset.l; var had=T.out&&T.input.trim(); trSave(); renderTrans(); if(had) $('#tGo').click(); }; });
   $('#tIn').oninput=function(){ T.input=this.value; trSave(); };
@@ -1158,8 +1154,7 @@ document.addEventListener('click',function(e){ if(e.target.closest&&e.target.clo
 function lecOpen(k){ S.lecV=k; go('lec'); }
 function renderLec(){
   var v=$('#view'), k=S.lecV||(S.lecV='set'); $('#fab').classList.toggle('hide',k!=='stu');
-  v.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm gray" id="lBack">‹ '+(lecOut()<0?PNM[S.lecFrom==='visits'?'visits':'resv']:(PNM[S.trail[lecOut()].slice(1).split('/')[0]]||'뒤로'))+'</button><a class="btn sm" href="/class?apply=1" target="_blank" rel="noopener" style="text-decoration:none">신청 페이지 바로가기 ›</a></div><p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['ask','문의'],['p2','수강생 화면']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
-  $('#lBack').onclick=function(){ var i=lecOut(); if(i<0) go(S.lecFrom==='visits'?'visits':'resv'); else history.go(i-S.hi); };
+  v.innerHTML='<p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['ask','문의'],['p2','수강생 화면']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
   v.querySelectorAll('#lSeg button').forEach(function(b){ b.onclick=function(){ lecOpen(b.dataset.k); }; });
   var bx=$('#lBody');
   Promise.all([api('course.get'),k==='stu'?api('student.list'):[],api('apply.list').catch(function(){ return []; }),api('site.get').catch(function(){ return {}; }),api('ask.list').catch(function(){ return []; })]).then(function(R){ if(!bx.isConnected) return; var ak=$('#lSeg [data-k=ask]'), an=R[4].reduce(function(n,a){ return n+(a.unread?1:0)+(a.fp||0); },0); if(ak&&an) ak.innerHTML='문의 <em class="apN">'+an+'</em>'; S.cls=!!R[3].cls; $('#lInfo').textContent=S.cls?'수강 페이지에 신청 버튼이 나오고 있어요.':'수강 페이지의 신청 버튼이 꺼져 있어요. 손님에게는 안 보여요.'; var ab=$('#lSeg [data-k=stu]'); if(ab&&R[2].length) ab.innerHTML='수강생 <em class="apN">'+R[2].length+'</em>'; S.course=lecNorm(R[0].course); S.courseNew=!R[0].course; S.courseTr=R[0].tr||{};
@@ -1467,8 +1462,8 @@ function clipList(){ if(S.hi>0&&S.trail[S.hi-1]==='#clips') history.back(); else
 function clipThumb(c){ return '<button type="button" class="cThumb" data-cp="'+c.id+'" aria-label="영상 보기">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="">':'')+'<span>▶</span></button>'; }
 function renderClips(){
   var v=$('#view'), id=S.clipId; $('#fab').classList.toggle('hide',!!id);
-  v.innerHTML='<button class="btn sm gray" id="cBack" style="margin-bottom:10px">‹ '+backLb(id?'clips':S.clipFrom==='visits'?'visits':'resv')+'</button>'+(id?'':'<p class="muted" style="margin:0 2px 10px">관리자 화면에서만 보여요. 홈페이지에는 나오지 않아요.</p>')+'<div id="cList"><div class="empty">불러오는 중…</div></div>';
-  $('#cBack').onclick=function(){ if(S.hi>0&&S.trail[S.hi-1]) history.back(); else if(id) clipOpen(null); else go(S.clipFrom==='visits'?'visits':'resv'); };
+  v.innerHTML=(id?'<button class="btn sm gray" id="cBack" style="margin-bottom:10px">‹ '+backLb('clips')+'</button>':'<p class="muted" style="margin:0 2px 10px">관리자 화면에서만 보여요. 홈페이지에는 나오지 않아요.</p>')+'<div id="cList"><div class="empty">불러오는 중…</div></div>';
+  if(id) $('#cBack').onclick=function(){ if(S.hi>0&&S.trail[S.hi-1]) history.back(); else if(id) clipOpen(null); else go(S.clipFrom==='visits'?'visits':'resv'); };
   Promise.all([api('clip.list').catch(function(){ return []; }),clips0()]).then(function(R){ var L=R[0];
     var box=$('#cList'); if(!box||S.clipId!==id) return; L=L.concat(R[1]); S.clips=L; $('#hsub').textContent=id?'':(L.length?L.length+'개':'');
     if(id){
