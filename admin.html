@@ -162,7 +162,7 @@ nav.tabs button{position:relative}nav .nb{position:absolute;top:4px;left:50%;mar
 .mgrid button.on .dot{background:#fff;color:var(--pk)}
 .iqg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.iqb{border-radius:14px;padding:12px;position:relative}.iqb span{display:block;font-size:12.5px;font-weight:700;color:#555}.iqb b{display:block;font-size:24px;margin-top:4px}.iqb b small{font-size:13px;font-weight:600;margin-left:2px}.iqb em{font-style:normal;font-weight:800;font-size:13px;margin-left:6px}.iqF{background:#fff1f7;border:1px solid #f8bbd0}.iqF em{color:#c2185b}.iqD{background:#eef5ff;border:1px solid #c9dcf7}.iqD em{color:#2a5da8}.iqs{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}.iqc{font-size:12px;background:#fff;border-radius:8px;padding:3px 7px;color:#444}.iqc b{display:inline;font-size:12px;margin:0}
 .goRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.goRow button{margin:0;padding:10px 4px;font-size:14.5px}
-#lSeg{display:grid;grid-template-columns:1.1fr .85fr 1.1fr 1.3fr;gap:5px}#lSeg button{padding:8px 0;font-size:13.5px;white-space:nowrap}
+#lSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#lSeg button{padding:9px 0;font-size:14.5px;white-space:nowrap}
 .lcL{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f6e6ed;width:100%;background:none;border-width:0 0 1px;text-align:left;font-size:15.5px}.lcL:last-child{border-bottom:0}.lcL i{flex:none;width:27px;height:27px;border-radius:50%;background:#fde6f0;color:var(--pk);font-style:normal;font-weight:800;font-size:13.5px;line-height:27px;text-align:center}.lcL b{flex:1;min-width:0;word-break:keep-all}.lcL span{flex:none;color:var(--mu);font-size:13px}
 .lcP{border:1.5px dashed var(--pk2);border-radius:20px;padding:12px;background:#fde6f0}.lcV{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/10;margin-bottom:12px}.lcV img{display:block;width:100%;height:100%;object-fit:cover}.lcV em{position:absolute;left:10px;bottom:10px;background:var(--pk);color:#fff;font-style:normal;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px}.lcV i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:rgba(194,24,91,.92);color:#fff;font-style:normal;font-size:23px;line-height:62px;text-align:center;padding-left:4px}.lcD{border-bottom:1px solid #f6e6ed}.lcD:last-child{border-bottom:0}.lcD summary{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:14px 0;list-style:none;cursor:pointer}.lcD summary::-webkit-details-marker{display:none}.lcD summary>i{flex:none;width:27px;height:27px;border-radius:50%;background:#fde6f0;color:var(--pk);font-style:normal;font-weight:800;font-size:13.5px;line-height:27px;text-align:center}.lcD summary>div{flex:1;min-width:0}.lcD summary b{font-size:16px;line-height:27px;word-break:keep-all;overflow-wrap:anywhere}.lcD p{flex:0 0 100%;padding-left:37px;margin:-6px 0 0;color:#6d5c67;font-size:14.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.lcD strong{flex:0 0 100%;padding-left:37px;margin-top:-4px;color:var(--pk);font-size:16.5px}.lcD summary>span{flex:none;display:flex;align-items:center;gap:7px;color:var(--mu);font-size:13px;line-height:27px}.lcD u{width:8px;height:8px;border:solid var(--pk);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}.lcD[open] u{transform:rotate(225deg) translate(-3px,-3px)}.lcQ{margin:0 0 14px 37px;background:#fdf3f7;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6}.lcQ b{color:var(--pk)}.lcQ ul{margin:5px 0 0;padding-left:18px}.lcQ li{margin:3px 0;word-break:keep-all;overflow-wrap:anywhere}.lcT{font-size:19px;font-weight:800;line-height:1.4;word-break:keep-all}.lcPr{font-size:22px;font-weight:800;color:var(--pk);margin-top:10px}.lcPr small{font-size:13.5px;color:var(--mu);font-weight:600}
 .cSub{position:absolute;z-index:2;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}.cSub span{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:rgba(0,0,0,.66);color:#fff;font-size:18px;font-weight:700;line-height:1.75;padding:4px 9px;border-radius:7px;word-break:keep-all;overflow-wrap:anywhere}.cLg{position:absolute;z-index:4;right:14px;top:calc(14px + env(safe-area-inset-top));max-width:60%;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(255,255,255,.85);color:var(--pk);font-weight:700;font-size:14.5px;padding:9px 12px}
@@ -323,7 +323,7 @@ function readLoc(){
   if(['main','resv','cust','retouch','inv','stats','set','memo','trans','visits','clips','lec'].indexOf(m[0])<0) return null;
   S.tab=m[0]; if(m[0]==='clips') S.clipId=/^\d+$/.test(m[1]||'')?+m[1]:(/^s\d+$/.test(m[1]||'')?m[1]:null);
   if(m[0]==='visits'){ if(/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ if(S.visP&&S.visP!=='day') S.visPrev=S.visP; S.visP='day'; S.visDay=m[1]; } else S.visP=['week','month','last','year'].indexOf(m[1])<0?'today':m[1]; }
-  if(m[0]==='lec') S.lecV=['set','stu','ask','p2'].indexOf(m[1])<0?'set':m[1];
+  if(m[0]==='lec') S.lecV=['set','stu','ask'].indexOf(m[1])<0?'set':m[1];
   if(m[0]==='resv'&&/^\d{4}-\d{2}-\d{2}$/.test(m[1]||'')){ S.day=m[1]; if(m[2]==='m') S.resvView='month'; }
   if(m[0]==='cust'&&/^\d+$/.test(m[1]||'')) return m[1];
   if(m[0]==='trans'&&(m[1]==='in'||m[1]==='out'||m[1]==='chat')) trState().dir=m[1];
@@ -1155,16 +1155,16 @@ document.addEventListener('click',function(e){ if(e.target.closest&&e.target.clo
 function lecOpen(k){ S.lecV=k; go('lec'); }
 function renderLec(){
   var v=$('#view'), k=S.lecV||(S.lecV='set'); $('#fab').classList.toggle('hide',k!=='stu');
-  v.innerHTML='<p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['ask','문의'],['p2','수강생 화면']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
+  v.innerHTML='<p class="muted" id="lInfo" style="margin:0 2px 10px">&nbsp;</p><div class="seg" id="lSeg" style="margin-bottom:12px">'+[['set','강의 설정'],['stu','수강생'],['ask','문의']].map(function(x){ return '<button data-k="'+x[0]+'" class="'+(k===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div><div id="lBody"><div class="empty">불러오는 중…</div></div>';
   v.querySelectorAll('#lSeg button').forEach(function(b){ b.onclick=function(){ lecOpen(b.dataset.k); }; });
   var bx=$('#lBody');
   Promise.all([api('course.get'),k==='stu'?api('student.list'):[],api('apply.list').catch(function(){ return []; }),api('site.get').catch(function(){ return {}; }),api('ask.list').catch(function(){ return []; })]).then(function(R){ if(!bx.isConnected) return; var ak=$('#lSeg [data-k=ask]'), an=R[4].reduce(function(n,a){ return n+(a.unread?1:0)+(a.fp||0); },0); if(ak&&an) ak.innerHTML='문의 <em class="apN">'+an+'</em>'; S.cls=!!R[3].cls; $('#lInfo').textContent=S.cls?'수강 페이지에 신청 버튼이 나오고 있어요.':'수강 페이지의 신청 버튼이 꺼져 있어요. 손님에게는 안 보여요.'; var ab=$('#lSeg [data-k=stu]'); if(ab&&R[2].length) ab.innerHTML='수강생 <em class="apN">'+R[2].length+'</em>'; S.course=lecNorm(R[0].course); S.courseNew=!R[0].course; S.courseTr=R[0].tr||{};
-    if(k==='stu') lecStu(bx,R[1],R[2]); else if(k==='ask')qnaList(bx,R[4]); else if(k==='p2') lecMine(bx); else lecSet(bx);
+    if(k==='stu') lecStu(bx,R[1],R[2]); else if(k==='ask') qnaList(bx,R[4]); else lecSet(bx);
   }).catch(function(e){ bx.innerHTML='<div class="card empty">'+esc(e.message)+'</div>'; });
 }
-/* 저장하면 새로 쓴 글을 8개 언어로 자동 번역 (이미 번역된 글은 건너뜀). 고치기는 수강생 화면 탭에서 */
+/* 저장하면 새로 쓴 글을 8개 언어로 자동 번역 (이미 번역된 글은 건너뜀). 고치기는 강의 설정 아래 '강의 글 번역'에서 */
 function lecTrAll(c){ var now=S.lecL, C=S.course, jobs=[]; S.course=lecNorm(JSON.parse(JSON.stringify(c))); LECN.forEach(function(x){ if(x[0]==='ko') return; S.lecL=x[0]; var m=lecMiss(); if(m.length) jobs.push([x[0],m]); }); S.lecL=now; S.course=C; if(!jobs.length) return;
-  var bad=0; jobs.reduce(function(p,j){ return p.then(function(){ return api('course.tr',{tl:j[0],texts:j[1]}).then(function(r){ S.courseTr=S.courseTr||{}; S.courseTr[j[0]]=r.tr; if(r.failed) bad++; }).catch(function(){ bad++; }); }); },Promise.resolve()).then(function(){ toast(bad?'번역하지 못한 글이 있어요. 수강생 화면 탭에서 언어를 골라 주세요':'외국어 번역도 마쳤어요'); }); }
+  var bad=0; jobs.reduce(function(p,j){ return p.then(function(){ return api('course.tr',{tl:j[0],texts:j[1]}).then(function(r){ S.courseTr=S.courseTr||{}; S.courseTr[j[0]]=r.tr; if(r.failed) bad++; }).catch(function(){ bad++; }); }); },Promise.resolve()).then(function(){ toast(bad?'번역하지 못한 글이 있어요. 강의 설정 아래 강의 글 번역에서 고쳐 주세요':'외국어 번역도 마쳤어요'); }); }
 function lecSave(c,ok,no){ api('course.save',{course:c}).then(function(){ toast('저장했어요'); lecTrAll(c); ok(); }).catch(function(e){ fail(e); if(no) no(); }); }
 function lecTot(c){ return c.lessons.reduce(function(s,l){ return s+(+l.min||0); },0); }
 function lecRow(l,i,r){ return '<button type="button" class="lcL" data-i="'+i+'"><i>'+(i+1)+'</i><b>'+esc(l.title)+'</b><span>'+r+'</span></button>'; }
@@ -1193,7 +1193,7 @@ function lecSet(bx){ var c=S.course, pk=lecPack(c);
   bx.querySelectorAll('#dcE button').forEach(function(b){ b.onclick=function(){ en=+b.dataset.e; S.lecE=en; dDraw(); }; }); dDraw();
   function form(){ return {title:$('#lT').value.trim(),intro:$('#lI').value.trim(),disc:W[0].d||0,discE:W[1].d,days:+$('#lD').value.replace(/[^0-9]/g,''),teaser:tz,lessons:dLs()}; }
   $('#lS').onclick=$('#lS2').onclick=function(){ var b=this; b.disabled=true; lecSave(form(),renderLec,function(){ b.disabled=false; }); };
-  fbSet(bx);
+  fbSet(bx); lecLang(bx);
   $('#lA').onclick=function(){ lecSheet(form(),-1); };
   bx.querySelectorAll('.lcL').forEach(function(b){ b.onclick=function(){ lecSheet(form(),+b.dataset.i); }; });
 }
@@ -1431,29 +1431,18 @@ function lecU(k,o){ var s=LECU[S.lecL||'ko'][k]; for(var x in o||{}) s=s.replace
 function lecTx(s){ var l=S.lecL||'ko'; if(l==='ko'||!s) return s; return ((S.courseTr||{})[l]||{})[s]||LECT[l][s]||s; }
 function lecTexts(){ var c=S.course,a=[c.title,c.intro]; c.lessons.forEach(function(l){ a.push(l.title,l.note,l.more); (l.parts||[]).forEach(function(p){ a.push(p.t); }); }); return a.filter(function(x,i){ return x&&a.indexOf(x)===i; }); }
 function lecMiss(){ var l=S.lecL||'ko'; return l==='ko'?[]:lecTexts().filter(function(x){ return !((S.courseTr||{})[l]||{})[x]&&!LECT[l][x]&&/[가-힣]/.test(x); }); }
-function lecBar(t){ var l=S.lecL||'ko'; return '<p class="muted" style="margin:0 2px 8px">'+t+'</p><div class="row" style="margin-bottom:10px"><select class="i grow" id="lLang" aria-label="언어">'+LECN.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===l?' selected':'')+'>🌐 '+x[1]+'</option>'; }).join('')+'</select>'+(l==='ko'?'':'<button class="btn line" id="lFix" type="button" style="flex:none">번역 고치기</button>')+'</div>'; }
-function lecBarOn(bx,draw){
-  $('#lLang').onchange=function(){ S.lecL=this.value; S.subL=null; draw(bx); };
-  if($('#lFix')) $('#lFix').onclick=function(){ lecFix(bx,draw); };
-  var l=S.lecL||'ko', m=lecMiss(); if(!m.length||S.lecBusy===l) return; S.lecBusy=l; toast('번역하는 중…');
-  api('course.tr',{tl:l,texts:m}).then(function(r){ S.lecBusy=null; S.courseTr=S.courseTr||{}; S.courseTr[l]=r.tr; if(r.failed){ toast('번역하지 못한 글이 있어요. 번역 고치기에서 넣어 주세요'); S.lecBusy=l; } if(bx.isConnected&&S.lecL===l&&$('#lLang')) draw(bx); if(r.failed) S.lecBusy=null; }).catch(function(e){ S.lecBusy=null; fail(e); });
-}
+/* 강의 설정: 강의 제목·설명의 외국어 번역 보고 고치기 */
+function lecLang(bx){ S.lecL='ko'; var d=document.createElement('div'); d.className='card'; d.innerHTML='<div class="sec-h"><h3>🌐 강의 글 번역</h3></div><p class="muted" style="margin:0 0 10px">강의 제목과 설명은 저장할 때 자동으로 번역돼요. 어색한 곳만 고치면 돼요.</p><div class="row" style="gap:8px"><select class="i grow" id="lLang" aria-label="언어">'+LECN.filter(function(x){ return x[0]!=='ko'; }).map(function(x){ return '<option value="'+x[0]+'">🌐 '+x[1]+'</option>'; }).join('')+'</select><button class="btn line" id="lFix" type="button" style="flex:none">번역 고치기</button></div>'; bx.appendChild(d);
+  $('#lFix',d).onclick=function(){ var b=this, l=$('#lLang',d).value; S.lecL=l; var m=lecMiss(); function open(){ b.disabled=false; b.textContent='번역 고치기'; if(d.isConnected) lecFix(bx,function(){}); } if(!m.length) return open();
+    b.disabled=true; b.textContent='번역 중…'; api('course.tr',{tl:l,texts:m}).then(function(r){ S.courseTr=S.courseTr||{}; S.courseTr[l]=r.tr; if(r.failed) toast('번역하지 못한 글은 직접 넣어 주세요'); },fail).then(open); }; }
 function lecFix(bx,draw){ var l=S.lecL, T=lecTexts(), nm=LECN.find(function(x){ return x[0]===l; })[1];
   var bg=sheet('<h2>번역 고치기 · '+nm+'</h2>'+T.map(function(x,i){ return '<label class="f"><span style="white-space:pre-wrap">'+esc(x)+'</span><textarea class="i" data-t="'+i+'" rows="2" maxlength="3000" style="min-height:0"></textarea></label>'; }).join('')+'<div class="acts"><button class="btn gray" id="fX">취소</button><button class="btn" id="fS">저장</button></div>');
   T.forEach(function(x,i){ $('[data-t="'+i+'"]',bg).value=lecTx(x); });
   $('#fX',bg).onclick=bg.close;
   $('#fS',bg).onclick=function(){ var b=this,set={}; T.forEach(function(x,i){ var v=$('[data-t="'+i+'"]',bg).value.trim(); if(v&&v!==lecTx(x)) set[x]=v; }); b.disabled=true; api('course.tr',{tl:l,set:set}).then(function(r){ S.courseTr=S.courseTr||{}; S.courseTr[l]=r.tr; bg.close(); toast('저장했어요'); draw(bx); }).catch(function(e){ b.disabled=false; fail(e); }); };
 }
-function lecAsk(t){ var l=S.lecL||'ko'; return lecAskHtml(l,t?lecU('ask'):''); }
 function lecPre(id){ lecClips().then(function(L){ var x=L.find(function(y){ return String(y.id)===id; }); if(!x){ toast('영상이 보관함에 없어요'); return; } S.clips=[x]; clipPlay(x); }).catch(fail); }
 function lecDate(e,g){ try{ if(!Intl.DateTimeFormat.supportedLocalesOf(g).length) return e.split('-').reverse().join('.'); /* 휴대폰이 모르는 언어(아르메니아어 등)는 28.03.2027 */ return new Intl.DateTimeFormat(g,{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',calendar:'gregory'}).format(new Date(e+'T12:00:00+09:00')); }catch(x){ return e; } }
-function lecMine(bx){ var c=S.course, g=S.lecL||'ko', dt=lecDate(addDays(todayStr(),+c.days-1),g);
-  bx.innerHTML=lecBar('수강생이 로그인하면 보게 될 화면 미리보기')+'<div class="lcP"><div class="card"><div class="lcT">'+esc(lecTx(c.title))+'</div><div class="muted" style="margin-top:5px">'+lecU('name')+' · '+lecU('until',{x:dt})+'</div></div><div class="card">'+c.lessons.map(function(l,i){ return lecRow({title:lecTx(l.title)},i,l.parts.length?l.parts.length+'개 · '+lecU('min',{m:l.min}):l.clip?'▶ '+lecU('min',{m:l.min}):lecU('soon')); }).join('')+'</div>'+lecAsk()+'</div>';
-  lecBarOn(bx,lecMine);
-  bx.querySelectorAll('.lcL').forEach(function(b){ b.onclick=function(){ var l=c.lessons[+b.dataset.i], vid=l.parts.length?(l.parts.find(function(p){ return p.c; })||{}).c:l.clip; if(!vid){ toast('강의 설정에서 강의 영상을 골라 주세요'); return; }
-    lecClips().then(function(L){ var x=L.find(function(y){ return String(y.id)===vid; }); if(!x){ toast('영상이 보관함에 없어요'); return; } if(!bx.isConnected) return; S.clips=[x]; clipPlay(x); var o=$('.cFs'); if(!o) return;
-      [['8%','24%'],['38%','60%']].forEach(function(p){ var w=document.createElement('div'); w.className='lcW'; w.style.left=p[0]; w.style.top=p[1]; w.textContent=lecU('name')+' · 010-****-0000'; o.appendChild(w); }); }).catch(fail); }; });
-}
 /* ---------- 영상 보관함 (관리자만 보는 영상) ---------- */
 document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.clipGo')){ S.clipFrom=S.tab; clipOpen(null); } });
 /* 사이트 파일로 넣은 영상 목록: admin-media/list.json */
