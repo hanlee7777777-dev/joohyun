@@ -503,12 +503,15 @@ const A = {
     }
     if (!name) throw new Error('이름을 입력해 주세요'); if (!phone || (!phone.includes('@') && phone.length < 9)) throw new Error('전화번호나 이메일을 확인해 주세요');
     const fn = int(b.fb) || 0, fp = int(b.fbPaid); if (fn < 0 || fn > 99 || (fp !== null && (fp < 0 || fp > 100000000))) throw new Error('피드백 횟수와 금액을 확인해 주세요');
-    const V = Object.values(own); if (!V.length) throw new Error('수강할 강의를 골라 주세요');
+    const V = Object.values(own); if (!V.length && !fn) throw new Error('수강할 강의를 골라 주세요');
+    // 피드백만 산 사람: 등록한 날부터 90일 (더 사면 산 날부터 다시 90일)
+    const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), was = V.length || !int(b.id) ? null : (await q(`SELECT start_day::text AS s, days, fb FROM students WHERE id=$1`, [int(b.id)]))[0];
+    if (!V.length) V.push(!was ? { s: today, d: 90 } : { s: was.s, d: fn > was.fb ? Math.max(was.days, Math.round((Date.parse(today) - Date.parse(was.s)) / 86400000) + 90) : was.days });
     const st = V.map(v => v.s).sort()[0], days = Math.round((Date.parse(V.map(v => L.dayAdd(v.s, v.d)).sort().pop()) - Date.parse(st)) / 86400000); // 전체 기간 = 가장 빠른 시작일부터 가장 늦은 끝까지
     const p = [name, phone, st, days, str(b.memo, 500), JSON.stringify(own)];
     const fbSet = id => q(`UPDATE students SET fb_at=CASE WHEN $2::int > fb THEN (now() AT TIME ZONE 'Asia/Seoul')::date ELSE fb_at END, fb_prev=CASE WHEN $2::int > fb THEN fb ELSE LEAST(fb_prev, $2::int) END, fb_last=CASE WHEN $2::int > fb THEN $3::int - COALESCE(fb_paid, 0) ELSE COALESCE(fb_last, 0) + $3::int - COALESCE(fb_paid, 0) END, fb=$2::int, fb_paid=$3::int, fb_usd=$4 WHERE id=$1`, [id, fn, fn ? fp : null, b.fbUsd === true]);
     // 신청에서 등록하면 신청할 때 동의한 시간을 옮기고 신청 목록에서 지움
-    const from = async id => { const a = int(b.apply) ? (await q(`DELETE FROM applies WHERE id=$1 RETURNING created_at, lang, lessons`, [int(b.apply)]))[0] : null; if (a && a.lessons.length) await q(`UPDATE students SET applied_at=$2, lang=$3 WHERE id=$1`, [id, a.created_at, a.lang || 'ko']); };
+    const from = async id => { const a = int(b.apply) ? (await q(`DELETE FROM applies WHERE id=$1 RETURNING created_at, lang, lessons`, [int(b.apply)]))[0] : null; if (a && (a.lessons.length || !int(b.id))) await q(`UPDATE students SET applied_at=$2, lang=$3 WHERE id=$1`, [id, a.created_at, a.lang || 'ko']); };
     if (int(b.id)) { const o = (await q(`SELECT fb_used FROM students WHERE id=$1`, [int(b.id)]))[0]; if (o && fn < o.fb_used) throw new Error('이미 쓴 피드백이 ' + o.fb_used + '회예요. 그보다 적게 할 수 없어요');
       await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5, lessons=$6::jsonb WHERE id=$7`, [...p, int(b.id)]); await fbSet(int(b.id)); await from(int(b.id)); }
     else {
@@ -519,7 +522,7 @@ const A = {
   },
   // 로그인 번호 보기. reset: 'code' = 새 번호(모든 기기 로그아웃), 'devices' = 모든 기기 로그아웃
   async 'student.code'(q, b) {
-    const id = int(b.id), s = (await q(`SELECT id, name, phone, code, logins, lang, lessons, (start_day + days - 1)::text AS end_day FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    const id = int(b.id), s = (await q(`SELECT id, name, phone, code, logins, lang, lessons, fb, (start_day + days - 1)::text AS end_day FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
     if (!s.code || b.reset === 'code') { s.code = L.newCode(); await q(`UPDATE students SET code=$2 WHERE id=$1`, [id, s.code]); }
     if (b.reset) { await q(`DELETE FROM student_devices WHERE student_id=$1`, [id]); await q(`DELETE FROM login_fails WHERE key=$1`, ['p:' + L.phoneKey(s.phone)]); }
     const d = (await q(`SELECT count(*)::int AS n, (max(last_at) AT TIME ZONE 'Asia/Seoul')::date::text AS last FROM student_devices WHERE student_id=$1`, [id]))[0];

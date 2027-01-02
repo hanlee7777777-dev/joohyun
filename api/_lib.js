@@ -275,9 +275,9 @@ async function fbOrder(q, s, b) {
   const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko', ko = lang === 'ko', amt = ko ? F.krw : F.u, pr = ko ? amt.toLocaleString('ko-KR') + '원' : '$' + amt.toLocaleString('en-US');
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur, fb, fbp) VALUES($1,$2,$1,'[]'::jsonb,FALSE,$3,$4,$5,$6,$7,$3)`, [s.name, s.phone, amt, lang, TERMS, ko ? 'krw' : 'usd', F.n]);
   const S = { s, ck: phoneKey(s.phone) }, a = (await q(`SELECT id, name FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 1`, [S.ck]))[0] || await askOpen(q, S, lang);
-  await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, ko ? '연습 사진 피드백 ' + F.n + '회를 신청했습니다.\n' + pr : 'Practice photo feedback x' + F.n + '\n' + pr, ko ? null : '📷 연습 사진 피드백 ' + F.n + '회를 신청했습니다. PayPal 결제 방법을 보내 주세요.\n' + pr]);
+  await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, ko ? '연습 사진 피드백 ' + F.n + '회를 구매합니다.\n' + pr : 'Practice photo feedback x' + F.n + '\n' + pr, ko ? null : '📷 연습 사진 피드백 ' + F.n + '회를 구매합니다. PayPal 결제 방법을 보내 주세요.\n' + pr]);
   await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2, amt=$3 WHERE id=$1`, [a.id, lang, amt]);
-  try { await module.exports.pushAll(q, { title: '📷 피드백 추가 신청', body: s.name + '님 · ' + F.n + '회 · ' + pr, url: '/admin#lec/stu', tag: 'fbo-' + s.id }); } catch (e) {}
+  try { await module.exports.pushAll(q, { title: '📷 피드백 추가 구매', body: s.name + '님 · ' + F.n + '회 · ' + pr, url: '/admin#lec/stu', tag: 'fbo-' + s.id }); } catch (e) {}
   return null;
 }
 async function fbPicOf(req, id, i, r) {
@@ -320,16 +320,17 @@ async function applyNew(req, b, res) {
   if (!(await tryCount(q, 'a:' + sha(ip).slice(0, 24), 10))) return 'many';
   const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko', eng = lang !== 'ko'; // 외국어 화면에서 신청하면 영어 음성 포함 강의
   const course = sideOf((await classInfo(q)).course, eng), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: eng ? feeUp(USD) : null, disc: 0 }));
-  const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
+  const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); // 강의 없이 피드백만 살 수도 있음
   const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc, eng), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
-  const F = b.fb === true ? await fbConf(q) : null, fb = F && F.on ? F.n : null, fbp = fb ? (eng ? F.u : F.krw) : null, fT = fb ? (eng ? ' + Practice photo feedback x' + fb : ' + 연습 사진 피드백 ' + fb + '회') : '';
+  const F = b.fb === true ? await fbConf(q) : null, fb = F && F.on ? F.n : null; if (!L1.length && !fb) return 'need';
+  const fo = !L1.length,  fbp = fb ? (eng ? F.u : F.krw) : null, fT = fb ? (fo ? '' : ' + ') + (eng ? 'Practice photo feedback x' + fb : '연습 사진 피드백 ' + fb + '회') : '';
   const amount = sum === null ? null : (pack ? offOf(sum, disc, eng) : sum) + (fbp || 0);
   // 같은 번호로 다시 신청하면 새 신청으로 바꿈
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
   if ((await q(`SELECT count(*)::int AS n FROM applies`))[0].n >= 500) return 'many';
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur, fb, fbp) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11)`, [name, phone, cut(b.payer, 50) || name, JSON.stringify(L1.map(l => l.id)), pack, amount, lang, TERMS, eng ? 'usd' : 'krw', fb, fbp]);
-  if (res) try { await askApply(q, req, res, { W, name, con: phone, ck: pk, pin: String(b.pin || ''), lang, amount, what: (!eng ? (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => all.indexOf(l) + 1 + '편').join(', ')) : pack ? 'Full bundle (' + L1.length + ' lessons)' : (L1.length > 1 ? 'Lessons ' : 'Lesson ') + L1.map(l => all.indexOf(l) + 1).join(', ')) + fT }); } catch (e) {} // 문의창이 안 만들어져도 신청은 그대로 접수
-  let last; try { last = await module.exports.pushAll(q, { title: '🎓 온라인 수강 신청', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (fb ? ' + 피드백 ' + fb + '회' : '') + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + sha(pk).slice(0, 8) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
+  if (res) try { await askApply(q, req, res, { W, fo, name, con: phone, ck: pk, pin: String(b.pin || ''), lang, amount, what: (fo ? '' : !eng ? (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => all.indexOf(l) + 1 + '편').join(', ')) : pack ? 'Full bundle (' + L1.length + ' lessons)' : (L1.length > 1 ? 'Lessons ' : 'Lesson ') + L1.map(l => all.indexOf(l) + 1).join(', ')) + fT }); } catch (e) {} // 문의창이 안 만들어져도 신청은 그대로 접수
+  let last; try { last = await module.exports.pushAll(q, { title: fo ? '📷 피드백 구매' : '🎓 온라인 수강 구매', body: name + '님' + (cut(b.payer, 50) && cut(b.payer, 50) !== name ? ' (입금자 ' + cut(b.payer, 50) + ')' : '') + ' · ' + (pack ? '전체 묶음 ' + L1.length + '편' : L1.map(l => l.title).join(', ')) + (fb ? (fo ? '' : ' + ') + '피드백 ' + fb + '회' : '') + (eng ? ' · 영어 포함' : '') + (amount === null ? '' : ' · ' + (eng ? '$' + amount.toLocaleString('en-US') : amount.toLocaleString('ko-KR') + '원')), url: '/admin#lec/stu', tag: 'apply-' + sha(pk).slice(0, 8) }); } catch (e) { last = { sent: 0, total: 0, err: String((e && e.message) || e).slice(0, 200) }; }
   // 마지막 신청 알림이 갔는지 남겨 둠 (관리자 설정 화면에 보임)
   try { await q(`INSERT INTO settings(key, value) VALUES('push_apply', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify({ ...last, at: new Date().toISOString() })]); } catch (e) {}
   return null;
@@ -359,7 +360,7 @@ async function askFind(req, res, b) {
   askCookie(res, t); return null;
 }
 // 신청 내용을 1:1 문의에 남겨서, 관리자가 거기로 계좌나 PayPal 결제 방법을 보냄
-const APPLIED = { ko: '온라인 수강을 신청했습니다.', en: 'I applied for the online course.', vi: 'Tôi đã đăng ký khóa học online.', ja: 'オンライン講座に申し込みました。', th: 'ฉันสมัครคอร์สออนไลน์แล้ว', 'zh-CN': '我已报名线上课程。', 'zh-TW': '我已報名線上課程。', es: 'Me he inscrito en el curso online.', hy: 'Ես գրանցվեցի առցանց դասընթացին։' };
+const APPLIED = { ko: '온라인 수강을 구매합니다.', en: 'I would like to purchase:', vi: 'Tôi muốn mua:', ja: '購入を希望します。', th: 'ฉันต้องการซื้อ:', 'zh-CN': '我要购买：', 'zh-TW': '我要購買：', es: 'Quiero comprar:', hy: 'Ցանկանում եմ գնել՝' };
 async function askApply(q, req, res, o) {
   const ko = o.lang === 'ko'; if (!o.W && (!/^\d{4}$/.test(o.pin) || (!ko && !o.ck.includes('@')))) return;
   let t = askTok(req), a = o.W ? o.W.a || await askOpen(q, o.W.S, o.lang) : await askOf(q, t); if (!o.W && a && a.ckey !== o.ck) a = null; // 다른 사람의 문의에는 붙이지 않음
@@ -367,7 +368,7 @@ async function askApply(q, req, res, o) {
   else if (a) await q(`UPDATE asks SET pin=$2, pinv=$3, fails=0 WHERE id=$1`, [a.id, pinHash(o.pin), o.pin]);
   else { t = crypto.randomBytes(24).toString('hex'); a = (await q(`INSERT INTO asks(tok, name, contact, ckey, pin, lang, pinv) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [sha(t), o.name, o.con, o.ck, pinHash(o.pin), o.lang, o.pin]))[0]; }
   const d = '\n' + o.what + (o.amount === null ? '' : ' · ' + (ko ? o.amount.toLocaleString('ko-KR') + '원' : '$' + o.amount.toLocaleString('en-US')));
-  await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, APPLIED[o.lang] + d, ko ? null : '🎓 온라인 수강을 신청했습니다. PayPal 결제 방법을 보내 주세요.' + d]);
+  await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, (o.fo && ko ? '피드백을 구매합니다.' : APPLIED[o.lang]) + d, ko ? null : (o.fo ? '📷 연습 사진 피드백' : '🎓 온라인 수강') + '을 구매합니다. PayPal 결제 방법을 보내 주세요.' + d]);
   await q(`UPDATE asks SET unread=TRUE, last_at=now(), lang=$2, amt=$3 WHERE id=$1`, [a.id, o.lang, o.amount]); if (!o.W) askCookie(res, t);
 }
 // 로그인한 수강생의 대화: 등록된 연락처와 같은 대화를 먼저 찾고, 없으면 이 기기에서 열어 둔 대화
