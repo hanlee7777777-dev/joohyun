@@ -496,9 +496,9 @@ const A = {
     const V = Object.values(own); if (!V.length) throw new Error('수강할 강의를 골라 주세요');
     const st = V.map(v => v.s).sort()[0], days = Math.round((Date.parse(V.map(v => L.dayAdd(v.s, v.d)).sort().pop()) - Date.parse(st)) / 86400000); // 전체 기간 = 가장 빠른 시작일부터 가장 늦은 끝까지
     const p = [name, phone, st, days, str(b.memo, 500), JSON.stringify(own)];
-    const fbSet = id => q(`UPDATE students SET fb_at=CASE WHEN $2::int > fb THEN (now() AT TIME ZONE 'Asia/Seoul')::date ELSE fb_at END, fb=$2::int, fb_paid=$3, fb_usd=$4 WHERE id=$1`, [id, fn, fn ? fp : null, b.fbUsd === true]);
+    const fbSet = id => q(`UPDATE students SET fb_at=CASE WHEN $2::int > fb THEN (now() AT TIME ZONE 'Asia/Seoul')::date ELSE fb_at END, fb_prev=CASE WHEN $2::int > fb THEN fb ELSE LEAST(fb_prev, $2::int) END, fb_last=CASE WHEN $2::int > fb THEN $3::int - COALESCE(fb_paid, 0) ELSE COALESCE(fb_last, 0) + $3::int - COALESCE(fb_paid, 0) END, fb=$2::int, fb_paid=$3::int, fb_usd=$4 WHERE id=$1`, [id, fn, fn ? fp : null, b.fbUsd === true]);
     // 신청에서 등록하면 신청할 때 동의한 시간을 옮기고 신청 목록에서 지움
-    const from = async id => { const a = int(b.apply) ? (await q(`DELETE FROM applies WHERE id=$1 RETURNING created_at, lang`, [int(b.apply)]))[0] : null; if (a) await q(`UPDATE students SET applied_at=$2, lang=$3 WHERE id=$1`, [id, a.created_at, a.lang || 'ko']); };
+    const from = async id => { const a = int(b.apply) ? (await q(`DELETE FROM applies WHERE id=$1 RETURNING created_at, lang, lessons`, [int(b.apply)]))[0] : null; if (a && a.lessons.length) await q(`UPDATE students SET applied_at=$2, lang=$3 WHERE id=$1`, [id, a.created_at, a.lang || 'ko']); };
     if (int(b.id)) { const o = (await q(`SELECT fb_used FROM students WHERE id=$1`, [int(b.id)]))[0]; if (o && fn < o.fb_used) throw new Error('이미 쓴 피드백이 ' + o.fb_used + '회예요. 그보다 적게 할 수 없어요');
       await q(`UPDATE students SET name=$1, phone=$2, start_day=$3, days=$4, memo=$5, lessons=$6::jsonb WHERE id=$7`, [...p, int(b.id)]); await fbSet(int(b.id)); await from(int(b.id)); }
     else {
@@ -526,7 +526,7 @@ const A = {
   },
   // 수강생 로그인 · 시청 기록
   async 'student.log'(q, b) {
-    const id = int(b.id), s = (await q(`SELECT id, name, logins, lessons, fb, fb_used, fb_paid, fb_usd, fb_at::text AS fb_at, terms_ver, terms_at, applied_at FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
+    const id = int(b.id), s = (await q(`SELECT id, name, logins, lessons, fb, fb_used, fb_paid, fb_usd, fb_at::text AS fb_at, fb_prev, fb_last, terms_ver, terms_at, applied_at FROM students WHERE id=$1`, [id]))[0]; if (!s) throw new Error('수강생을 찾지 못했어요');
     s.devices = (await q(`SELECT d.id, d.created_at, d.last_at, l.device, l.place FROM student_devices d LEFT JOIN LATERAL (SELECT device, place FROM student_logs WHERE student_id=d.student_id AND dev=d.id ORDER BY id DESC LIMIT 1) l ON TRUE WHERE d.student_id=$1 ORDER BY d.last_at DESC`, [id]));
     s.logs = await q(`SELECT at, kind, device, place FROM student_logs WHERE student_id=$1 ORDER BY id DESC LIMIT 100`, [id]);
     s.watch = (await q(`SELECT title, pos, dur, seen, first_at, at FROM student_watch WHERE student_id=$1 ORDER BY at DESC`, [id])).map(w => ({ title: w.title, pos: w.pos, dur: w.dur, pct: Math.round(w.seen.replace(/0/g, '').length / w.seen.length * 100), first_at: w.first_at, at: w.at }));
