@@ -13,6 +13,8 @@ const isDC = (cc, r, c) => !!DCS[cc] && DCS[cc].has((cc === 'US' ? String(r) : '
 const STATUS = ['대기', '확정', '취소', '완료'];
 const int = v => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Math.round(Number(v)));
 const str = (v, n = 2000) => (v === null || v === undefined ? null : String(v).trim().slice(0, n) || null);
+const sayList = async q => { const r = (await q(`SELECT value FROM settings WHERE key='say'`))[0]; try { return r ? JSON.parse(r.value) : []; } catch (e) { return []; } };
+const sayPut = async (q, A) => { await q(`INSERT INTO settings(key, value) VALUES('say', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(A)]); return A; };
 const phoneNorm = p => (p ? String(p).replace(/[^0-9+]/g, '') : null);
 
 async function findOrCreateCustomer(q, b) {
@@ -454,6 +456,15 @@ const A = {
   /* 확인 번호를 잊은 손님: 새 번호로 바꿈  */
   /* PayPal 받는 계정: PayPal.Me 링크 또는 이메일 (서버에만 저장) */
   async 'pp.get'(q) { const o = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('paypal','bank')`)) o[r.key] = r.value; return { v: o.paypal || '', bank: o.bank === undefined ? '신한은행 110-385-002203 한주현' : o.bank }; }, // 처음 값은 홈 예약금 팝업과 같은 계좌
+  // 내 문구: 자주 쓰는 답변을 저장해 두고 1:1 문의 답변 칸에 불러옴
+  async 'say.get'(q) { return { list: await sayList(q) }; },
+  async 'say.save'(q, b) {
+    const text = String(b.text || '').replace(/\r/g, '').trim().slice(0, 3000), name = str(b.name, 20) || text.replace(/\s+/g, ' ').slice(0, 14), id = String(b.id || ''), A = await sayList(q), o = A.find(x => x.id === id);
+    if (!text) throw new Error('문구를 적어 주세요'); if (id && !o) throw new Error('문구를 찾지 못했어요'); if (!o && A.length >= 50) throw new Error('문구는 50개까지 저장할 수 있어요');
+    if (o) { o.name = name; o.text = text; } else A.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, text });
+    return { list: await sayPut(q, A) };
+  },
+  async 'say.del'(q, b) { return { list: await sayPut(q, (await sayList(q)).filter(x => x.id !== String(b.id || ''))) }; },
   async 'pp.save'(q, b) {
     if (b.k === 'bank') { const v = String(b.v || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (!/\d{2,}-?\d{2,}/.test(v)) throw new Error('은행, 계좌번호, 예금주를 확인해 주세요'); await q(`INSERT INTO settings(key, value) VALUES('bank', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [v]); return { v }; }
     let v = String(b.v || '').normalize('NFKC').trim(); const m = /^(?:https?:\/\/)?(?:www\.)?(?:paypal\.me|paypal\.com\/paypalme)\/([A-Za-z0-9._-]{1,60})(?:\/.*)?$/i.exec(v);
