@@ -427,11 +427,16 @@ const A = {
   async 'apply.list'(q) { return q(`SELECT id, name, phone, contact, payer, lessons, pack, amount, cur, lang, terms_ver, fb, fbp, created_at FROM applies ORDER BY id DESC`); },
   /* 1:1 결제 문의 */
   async 'ask.list'(q) {
+    // 피드백: 대화가 없는 수강생이면 대화를 만들어 같은 창에 보이게
+    const S = await q(`SELECT id, name, phone, lang, logins, fb, fb_used FROM students`), F = {}, K = {};
+    for (const f of await q(`SELECT id, student_id, no, lang, text, tr, jsonb_array_length(pics) AS n, at, at + interval '${L.FBD} days' AS due, reply, reply_tr, COALESCE(jsonb_array_length(reply_pics),0) AS rn, reply_at FROM fb_reqs ORDER BY id`)) (F[f.student_id] = F[f.student_id] || []).push(f);
+    for (const s of S) { K[L.phoneKey(s.phone)] = s; if ((F[s.id] || []).some(f => !f.reply_at)) await L.askFor(q, s, s.lang || 'ko'); }
     const A = await q(`SELECT id, name, contact, ckey, lang, unread, amt, pinv, last_at FROM asks ORDER BY unread DESC, last_at DESC LIMIT 500`), M = {};
     if (A.length) for (const m of await q(`SELECT id, ask_id, who, text, tr, pic IS NOT NULL AS pic, at FROM ask_msgs WHERE ask_id = ANY($1::int[]) ORDER BY id`, [A.map(a => a.id)])) (M[m.ask_id] = M[m.ask_id] || []).push(m);
-    // 같은 연락처로 등록된 수강생 (로그인 번호를 바로 보낼 수 있게)
-    const K = {}; for (const s of await q(`SELECT id, phone, logins FROM students`)) K[L.phoneKey(s.phone)] = s;
-    return A.map(({ ckey, ...a }) => ({ ...a, sid: (ckey && K[ckey] && K[ckey].id) || null, sin: !!(ckey && K[ckey] && K[ckey].logins > 0), msgs: M[a.id] || [] }));
+    // 같은 연락처로 등록된 수강생: 로그인 번호와 피드백. 대화가 둘이면 최근 대화에만 피드백을 붙임
+    const top = {}; for (const a of A) if (a.ckey && (!top[a.ckey] || a.last_at > top[a.ckey].last_at)) top[a.ckey] = a;
+    return A.map(({ ckey, ...a }) => { const s = ckey && K[ckey], f = s && top[ckey].id === a.id ? F[s.id] || [] : [], w = f.filter(x => !x.reply_at); return { ...a, sid: (s && s.id) || null, sin: !!(s && s.logins > 0), fb: s ? s.fb : 0, used: s ? s.fb_used : 0, F: f, fp: w.length, due: w.length ? w[0].due : null, msgs: M[a.id] || [] }; })
+      .sort((a, b) => (b.unread || b.fp > 0) - (a.unread || a.fp > 0) || (a.due && b.due ? new Date(a.due) - new Date(b.due) : !!b.due - !!a.due) || new Date(b.last_at) - new Date(a.last_at));
   },
   async 'ask.count'(q) { await L.askWipe(q); await L.fbWipe(q); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) + (SELECT count(*)::int FROM fb_reqs WHERE reply_at IS NULL) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
   async 'ask.reply'(q, b) {
@@ -465,7 +470,8 @@ const A = {
     const m = (await q(`SELECT text FROM ask_msgs WHERE id=$1`, [int(b.id)]))[0]; if (!m) throw new Error('삭제된 문의예요');
     const tr = (await translate(m.text, 'auto', 'ko')).text; await q(`UPDATE ask_msgs SET tr=$2 WHERE id=$1`, [int(b.id), tr]); return { tr };
   },
-  async 'ask.delete'(q, b) { const id = int(b.id); if (id) await L.askWipe(q, id); return { ok: true }; },
+  async 'ask.delete'(q, b) { const id = int(b.id), a = (await q(`SELECT ckey FROM asks WHERE id=$1`, [id]))[0]; if (a && a.ckey && b.fb) for (const s of await q(`SELECT id, phone FROM students`)) if (L.phoneKey(s.phone) === a.ckey) await L.fbWipe(q, s.id);
+    if (id) await L.askWipe(q, id); return { ok: true }; },
   /* 연습 사진 피드백 */
   async 'fb.get'(q) { return L.fbConf(q); },
   async 'fb.save'(q, b) {
@@ -473,12 +479,16 @@ const A = {
     if (!(v.n >= 1 && v.n <= 30)) throw new Error('횟수는 1~30회로 적어 주세요'); if (!(v.krw >= 1000 && v.krw <= 10000000) || !(v.usd >= 1 && v.usd <= 10000)) throw new Error('피드백 가격을 확인해 주세요');
     await q(`INSERT INTO settings(key, value) VALUES('fb', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [JSON.stringify(v)]); return v;
   },
-  async 'fb.list'(q) { return q(`SELECT f.id, f.student_id, f.no, f.lang, f.text, f.tr, jsonb_array_length(f.pics) AS n, f.at, f.at + interval '${L.FBD} days' AS due, f.reply, f.reply_tr, COALESCE(jsonb_array_length(f.reply_pics),0) AS rn, f.reply_at, s.name, s.phone, s.fb, s.fb_used FROM fb_reqs f JOIN students s ON s.id=f.student_id ORDER BY (f.reply_at IS NULL) DESC, CASE WHEN f.reply_at IS NULL THEN f.at END, f.reply_at DESC LIMIT 300`); },
+  // 횟수를 직접 1회 차감(1)하거나 돌려주기(-1)
+  async 'fb.adj'(q, b) {
+    const d = b.d === 1 ? 1 : -1, r = (await q(`UPDATE students SET fb_used=fb_used+$2::int WHERE id=$1 AND fb_used+$2::int BETWEEN 0 AND fb RETURNING fb, fb_used`, [int(b.id), d]))[0];
+    if (!r) throw new Error(d > 0 ? '남은 횟수가 없어요' : '아직 쓴 횟수가 없어요'); return r;
+  },
   async 'fb.reply'(q, b) {
     const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), f = (await q(`SELECT student_id, lang, reply_pics FROM fb_reqs WHERE id=$1`, [id]))[0];
-    if (!f) throw new Error('삭제된 피드백이에요'); if (!text) throw new Error('답변을 적어 주세요'); if (f.lang !== 'ko' && !tr) throw new Error('번역을 먼저 확인해 주세요');
+    if (!f) throw new Error('삭제된 피드백이에요'); if (!text) throw new Error('답변을 적어 주세요');
     let ps = f.reply_pics || []; if (Array.isArray(b.data) && b.data.length) { const n = await L.fbPut(f.student_id, b.data, 1); if (!n) throw new Error('사진을 읽을 수 없어요'); if (ps.length) { try { const { del } = await import('@vercel/blob'); await del(ps); } catch (e) {} } ps = n; }
-    await q(`UPDATE fb_reqs SET reply=$2, reply_tr=$3, reply_pics=$4::jsonb, reply_at=now() WHERE id=$1`, [id, text, f.lang === 'ko' ? null : tr, JSON.stringify(ps)]); return { ok: true };
+    await q(`UPDATE fb_reqs SET reply=$2, reply_tr=$3, reply_pics=$4::jsonb, reply_at=now() WHERE id=$1`, [id, text, tr || null, JSON.stringify(ps)]); return { ok: true };
   },
   async 'apply.delete'(q, b) { await q(`DELETE FROM applies WHERE id=$1`, [int(b.id)]); return { ok: true }; },
   async 'student.list'(q) { return q(`SELECT id, name, phone, memo, lang, lessons, fb, fb_used, fb_paid, fb_usd, days, start_day::text AS start_day, (start_day + days - 1)::text AS end_day FROM students ORDER BY id DESC LIMIT 500`); },

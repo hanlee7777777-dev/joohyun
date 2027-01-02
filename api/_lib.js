@@ -231,8 +231,8 @@ async function studentLogin(req, res, phone, code) {
   classCookie(res, t); return null;
 }
 
-// 연습 사진 피드백 옵션: 횟수와 가격은 관리자 강의 설정에서 바꿈. 답변 기한(5일)은 약관에도 적혀 있음
-const FBD = 5, FB0 = { on: true, n: 3, krw: 150000, usd: 200 };
+// 연습 사진 피드백 옵션: 횟수와 가격은 관리자 강의 설정에서 바꿈. 답변 기한(3일)은 약관에도 적혀 있음
+const FBD = 3, FB0 = { on: true, n: 3, krw: 150000, usd: 200 };
 // usd 는 받고 싶은 금액. 손님 가격 u = 강의처럼 PayPal 수수료를 더해 5달러 단위로 올림
 async function fbConf(q) { const c = await fbRaw(q); return { ...c, u: feeUp(c.usd) }; }
 async function fbRaw(q) { const r = (await q(`SELECT value FROM settings WHERE key='fb'`))[0]; return { ...FB0, ...(r ? JSON.parse(r.value) : {}) }; }
@@ -250,13 +250,18 @@ async function fbMine(q, s) {
   const R = await q(`SELECT id, no, text, jsonb_array_length(pics) AS n, extract(epoch FROM at)*1000 AS at, reply, reply_tr, COALESCE(jsonb_array_length(reply_pics),0) AS rn, extract(epoch FROM reply_at)*1000 AS rat FROM fb_reqs WHERE student_id=$1 ORDER BY id DESC LIMIT 50`, [s.id]);
   return { n: s.fb, used: s.fb_used, list: R.map(r => ({ id: r.id, no: r.no, t: r.text, n: r.n, at: Number(r.at), due: Number(r.at) + FBD * 86400000, r: r.rat ? r.reply_tr || r.reply || '' : null, rn: r.rn, rat: r.rat ? Number(r.rat) : 0 })) };
 }
+// 수강생의 1:1 대화 번호 (없으면 새로 만듦). 피드백도 이 대화창에 같이 보임
+async function askFor(q, s, lang) { const ck = phoneKey(s.phone); return ((await q(`SELECT id FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 1`, [ck]))[0] || await askOpen(q, { s, ck }, lang, true)).id; }
 async function fbNew(q, s, b, translate) {
   if (s.fb_used >= s.fb) return 'used'; if (!(await tryCount(q, 'b:' + s.id, 10))) return 'many';
   const text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000)), lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
   const ps = await fbPut(s.id, b.data, 1); if (!ps) return 'chk';
   const u = (await q(`UPDATE students SET fb_used=fb_used+1 WHERE id=$1 AND fb_used < fb RETURNING fb_used`, [s.id]))[0]; if (!u) { await blobDel(ps); return 'used'; }
   let tr = null; if (text && !/[\uAC00-\uD7A3]/.test(text)) { try { tr = (await translate(text, 'auto', 'ko')).text || null; } catch (e) {} }
-  try { await q(`INSERT INTO fb_reqs(student_id, no, lang, text, tr, pics) VALUES($1,$2,$3,$4,$5,$6::jsonb)`, [s.id, u.fb_used, lang, text, tr, JSON.stringify(ps)]); }
+  try {
+    await q(`INSERT INTO fb_reqs(student_id, no, lang, text, tr, pics) VALUES($1,(SELECT COALESCE(MAX(no),0)+1 FROM fb_reqs WHERE student_id=$1),$2,$3,$4,$5::jsonb)`, [s.id, lang, text, tr, JSON.stringify(ps)]);
+    await q(`UPDATE asks SET last_at=now(), lang=$2 WHERE id=$1`, [await askFor(q, s, lang), lang]);
+  }
   catch (e) { await q(`UPDATE students SET fb_used=fb_used-1 WHERE id=$1`, [s.id]); await blobDel(ps); throw e; }
   try { await module.exports.pushAll(q, { title: '📷 연습 사진 피드백 요청', body: s.name + '님 · 사진 ' + ps.length + '장' + (text ? ' · ' + (tr || text).replace(/\s+/g, ' ').slice(0, 90) : ''), url: '/admin#lec/ask', tag: 'fb-' + s.id }); } catch (e) {}
   return null;
@@ -392,12 +397,12 @@ async function askPhoto(req, b) {
   try { await module.exports.pushAll(q, { title: '💬 수강생 1:1 문의', body: a.name + '님 · 📷 사진을 보냈습니다', url: '/admin#lec/ask', tag: 'ask-' + a.id }); } catch (e) {}
   return null;
 }
-const askOpen = async (q, S, lang) => (await q(`INSERT INTO asks(tok, name, contact, ckey, lang) VALUES($1,$2,$3,$4,$5) RETURNING id, name`, [sha(crypto.randomBytes(24).toString('hex')), S.s.name, S.s.phone, S.ck, lang]))[0];
+const askOpen = async (q, S, lang, read) => (await q(`INSERT INTO asks(tok, name, contact, ckey, lang, unread) VALUES($1,$2,$3,$4,$5,$6) RETURNING id, name`, [sha(crypto.randomBytes(24).toString('hex')), S.s.name, S.s.phone, S.ck, lang, !read]))[0];
 async function askMine(req, st) {
   const t = askTok(req); if (!t && !st) return { msgs: [] };
   await ensureTables(); const q = await module.exports.db();
-  const a = st ? ((await askStu(q, req)) || {}).a : await askOf(q, t); if (!a) return { msgs: [] };
-  return { name: a.name, wait: a.unread, msgs: (await q(`SELECT id, who, text, tr, pic IS NOT NULL AS pic, extract(epoch FROM at)*1000 AS at FROM ask_msgs WHERE ask_id=$1 ORDER BY id`, [a.id])).map(m => ({ id: m.id, me: m.who === 'c', t: m.who === 'c' ? m.text : m.tr || m.text, at: Number(m.at), ...(m.pic ? { pic: 1 } : {}) })) };
+  const S = st ? await askStu(q, req) : null, a = st ? S && S.a : await askOf(q, t), x = S ? { st: 1, fb: await fbMine(q, S.s), ...(await fbOffer(q, S.s)) } : {}; if (!a) return { msgs: [], ...x };
+  return { ...x, name: a.name, wait: a.unread, msgs: (await q(`SELECT id, who, text, tr, pic IS NOT NULL AS pic, extract(epoch FROM at)*1000 AS at FROM ask_msgs WHERE ask_id=$1 ORDER BY id`, [a.id])).map(m => ({ id: m.id, me: m.who === 'c', t: m.who === 'c' ? m.text : m.tr || m.text, at: Number(m.at), ...(m.pic ? { pic: 1 } : {}) })) };
 }
 async function askNew(req, res, b, translate) {
   if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
@@ -433,4 +438,4 @@ const popsOf = c => Array.isArray(c.pops) ? POPS.filter(x => c.pops.includes(x))
 const popMinOf = c => POP_MIN.includes(c.popMin) ? c.popMin : 60;
 // 지금 나올 팝업: 2개 이상 켜면 정한 시간마다 돌아가며 (한국시간 0시 기준)
 const popNow = c => { const a = popsOf(c); return a.length ? a[Math.floor((Date.now() + 32400000) / (popMinOf(c) * 60000)) % a.length] : 'off'; };
-module.exports = { fbOffer, fbOrder, FBD, fbConf, fbPut, fbMine, fbNew, fbPicOf, fbWipe, askPhoto, askPicSave, askPicOf, askWipe, askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
+module.exports = { askFor, fbOffer, fbOrder, FBD, fbConf, fbPut, fbMine, fbNew, fbPicOf, fbWipe, askPhoto, askPicSave, askPicOf, askWipe, askMine, askNew, askFind, askCookie, pinHash, sideOf, packOff, POPS, POP_MIN, popsOf, popMinOf, popNow, isAuthed, setLogin, clearLogin, passwordOk, changePassword, db, ensureTables, noStore, classInfo, applyNew, studentOf, TERMS, dayAdd, lessonId, ownedOf, studentLogin, studentLog, classCookie, phoneKey, contactOf, newCode, pushAll, VAPID_PUBLIC };
