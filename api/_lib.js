@@ -233,7 +233,9 @@ async function studentLogin(req, res, phone, code) {
 
 // 연습 사진 피드백 옵션: 횟수와 가격은 관리자 강의 설정에서 바꿈. 답변 기한(5일)은 약관에도 적혀 있음
 const FBD = 5, FB0 = { on: true, n: 3, krw: 150000, usd: 200 };
-async function fbConf(q) { const r = (await q(`SELECT value FROM settings WHERE key='fb'`))[0]; return { ...FB0, ...(r ? JSON.parse(r.value) : {}) }; }
+// usd 는 받고 싶은 금액. 손님 가격 u = 강의처럼 PayPal 수수료를 더해 5달러 단위로 올림
+async function fbConf(q) { const c = await fbRaw(q); return { ...c, u: feeUp(c.usd) }; }
+async function fbRaw(q) { const r = (await q(`SELECT value FROM settings WHERE key='fb'`))[0]; return { ...FB0, ...(r ? JSON.parse(r.value) : {}) }; }
 const jpgOf = d => { const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d || '')), b = m && Buffer.from(m[1], 'base64'); return b && b.length >= 100 && b.length <= 3 * 1024 * 1024 && b[0] === 255 && b[1] === 216 && b[2] === 255 ? b : null; };
 async function blobDel(ps) { if (!ps.length) return; try { const { del } = await import('@vercel/blob'); await del(ps); } catch (e) {} }
 // 사진 여러 장 저장. 하나라도 잘못됐으면 null
@@ -261,10 +263,10 @@ async function fbNew(q, s, b, translate) {
 }
 // 수강 중에 피드백만 신청 (강의 없이 lessons=[] 로 신청 목록에 쌓임). 결제 안내는 1:1 대화로
 const fbWait = async (q, s) => { const k = phoneKey(s.phone); return (await q(`SELECT phone FROM applies WHERE fb IS NOT NULL AND lessons='[]'::jsonb`)).some(r => phoneKey(r.phone) === k); };
-async function fbOffer(q, s) { if (await fbWait(q, s)) return { fbw: 1 }; const F = await fbConf(q); return F.on ? { fbo: { n: F.n, krw: F.krw, usd: F.usd } } : {}; }
+async function fbOffer(q, s) { if (await fbWait(q, s)) return { fbw: 1 }; const F = await fbConf(q); return F.on ? { fbo: { n: F.n, krw: F.krw, usd: F.u } } : {}; }
 async function fbOrder(q, s, b) {
   if (await fbWait(q, s)) return null; const F = await fbConf(q); if (!F.on) return 'err'; if (!(await tryCount(q, 'o:' + s.id, 5))) return 'many';
-  const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko', ko = lang === 'ko', amt = ko ? F.krw : F.usd, pr = ko ? amt.toLocaleString('ko-KR') + '원' : '$' + amt.toLocaleString('en-US');
+  const lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko', ko = lang === 'ko', amt = ko ? F.krw : F.u, pr = ko ? amt.toLocaleString('ko-KR') + '원' : '$' + amt.toLocaleString('en-US');
   await q(`INSERT INTO applies(name, phone, payer, lessons, pack, amount, lang, terms_ver, cur, fb, fbp) VALUES($1,$2,$1,'[]'::jsonb,FALSE,$3,$4,$5,$6,$7,$3)`, [s.name, s.phone, amt, lang, TERMS, ko ? 'krw' : 'usd', F.n]);
   const S = { s, ck: phoneKey(s.phone) }, a = (await q(`SELECT id, name FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 1`, [S.ck]))[0] || await askOpen(q, S, lang);
   await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'c',$2,$3)`, [a.id, ko ? '연습 사진 피드백 ' + F.n + '회를 신청했습니다.\n' + pr : 'Practice photo feedback x' + F.n + '\n' + pr, ko ? null : '📷 연습 사진 피드백 ' + F.n + '회를 신청했습니다. PayPal 결제 방법을 보내 주세요.\n' + pr]);
@@ -285,7 +287,7 @@ async function fbWipe(q, sid) {
 // 수강 신청 (로그인 없이): 약관에 동의하고 강의를 골라 신청하면 관리자 신청 목록에 쌓이고 알림이 감
 async function classInfo(q) {
   const v = {}; for (const r of await q(`SELECT key, value FROM settings WHERE key IN ('course','course_tr')`)) v[r.key] = JSON.parse(r.value);
-  const c = v.course, nz = x => (x === undefined || x === null ? null : Number(x)), F = await fbConf(q); return { tr: v.course_tr || {}, fb: F.on ? { n: F.n, krw: F.krw, usd: F.usd } : null, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, discE: nz(c.discE), teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, usd: nz(l.usd), discE: nz(l.discE), clip: '', pv: l.pv || (l.clip && l.clip !== 's6' ? 1 : undefined), parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
+  const c = v.course, nz = x => (x === undefined || x === null ? null : Number(x)), F = await fbConf(q); return { tr: v.course_tr || {}, fb: F.on ? { n: F.n, krw: F.krw, usd: F.u } : null, course: c ? { title: c.title, intro: c.intro, days: c.days, disc: c.disc, discE: nz(c.discE), teaser: c.teaser || '', lessons: c.lessons.map((l, i) => ({ id: lessonId(l, i), title: l.title, note: l.note, more: l.more || '', min: l.min, price: l.price === undefined ? null : l.price, disc: Number(l.disc) || 0, usd: nz(l.usd), discE: nz(l.discE), clip: '', pv: l.pv || (l.clip && l.clip !== 's6' ? 1 : undefined), parts: (l.parts || []).map(p => ({ t: p.t, m: p.m })) })) } : null };
 }
 // 할인 계산 (100원 단위). js/jh-class.js lecOff와 같은 식이어야 함
 const offOf = (p, d, u) => d > 0 ? (u ? Math.round(p * (100 - d) / 100) : Math.round(p * (100 - d) / 10000) * 100) : p; // u = 달러
@@ -307,7 +309,7 @@ async function applyNew(req, b, res) {
   const course = sideOf((await classInfo(q)).course, eng), all = course ? course.lessons : [1, 2, 3, 4, 5, 6].map(n => ({ id: 'd' + n, title: n + '편', price: eng ? feeUp(USD) : null, disc: 0 }));
   const pack = b.pack === true, L1 = pack ? all : all.filter(l => Array.isArray(b.lessons) && b.lessons.includes(l.id)); if (!L1.length) return 'need';
   const sum = L1.some(l => l.price === null) ? null : L1.reduce((a, l) => a + offOf(l.price, l.disc, eng), 0), disc = course && course.disc !== undefined && course.disc !== null ? course.disc : 0;
-  const F = b.fb === true ? await fbConf(q) : null, fb = F && F.on ? F.n : null, fbp = fb ? (eng ? F.usd : F.krw) : null, fT = fb ? (eng ? ' + Practice photo feedback x' + fb : ' + 연습 사진 피드백 ' + fb + '회') : '';
+  const F = b.fb === true ? await fbConf(q) : null, fb = F && F.on ? F.n : null, fbp = fb ? (eng ? F.u : F.krw) : null, fT = fb ? (eng ? ' + Practice photo feedback x' + fb : ' + 연습 사진 피드백 ' + fb + '회') : '';
   const amount = sum === null ? null : (pack ? offOf(sum, disc, eng) : sum) + (fbp || 0);
   // 같은 번호로 다시 신청하면 새 신청으로 바꿈
   for (const r of await q(`SELECT id, phone FROM applies`)) if (phoneKey(r.phone) === pk) await q(`DELETE FROM applies WHERE id=$1`, [r.id]);
