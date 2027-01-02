@@ -600,13 +600,14 @@ function memoSheet(idx){
 
 /* ---------- 메인 (바로가기 + 알림 숫자) ---------- */
 /* [아이콘, 이름, 빨간 숫자(할 일), 작은 글(참고), 누르면] */
-var MNG=[['예약과 손님',[['📅','예약','wait','today',function(){ S.day=todayStr(); go('resv'); }],['👤','고객','','',function(){ go('cust'); }],['⏰','리터치 알림','','ret',function(){ go('retouch'); }]]],
+var MNG=[['온라인 수강',[['💬','1:1 문의','ask','',function(){ lecTo('ask'); }],['🎓','수강생·신청','apply','',function(){ lecTo('stu'); }],['🎬','강의 설정','','',function(){ lecTo('set'); }]]],
+  ['예약과 손님',[['📅','예약','wait','today',function(){ S.day=todayStr(); go('resv'); }],['👤','고객','','',function(){ go('cust'); }],['📊','방문자분석','','vis',function(){ S.visP='today'; go('visits'); }]]],
   ['손님에게 보내기',[['📋','확인 문구','','',function(){ S.day=todayStr(); rcSheet(); }],['📝','메모장','','',function(){ go('memo'); }],['🌐','번역기','','',function(){ go('trans'); }]]],
-  ['온라인 수강',[['💬','1:1 문의','ask','',function(){ lecTo('ask'); }],['🎓','수강생·신청','apply','',function(){ lecTo('stu'); }],['🎬','강의 설정','','',function(){ lecTo('set'); }]]],
-  ['매장 관리',[['📦','재고','low','',function(){ go('inv'); }],['💰','매출','','',function(){ go('stats'); }],['📊','방문자분석','','vis',function(){ S.visP='today'; go('visits'); }]]],
+  ['매장 관리',[['📦','재고','low','',function(){ go('inv'); }],['💰','매출','','',function(){ go('stats'); }],['⏰','리터치 알림','','ret',function(){ go('retouch'); }]]],
   ['그 밖에',[['🎞️','영상 보관함','','',function(){ S.clipFrom='resv'; S.clipId=null; go('clips'); }],['🏠','홈페이지','','',function(){ window.open('/','_blank','noopener'); }],['⚙️','설정','','',function(){ go('set'); }],['🖥️','PC 화면','','',function(){ window.open('/api/pc','_blank','noopener'); }],['🎓','온라인 수강 시안','','',function(){ var n=navigator, t=n.maxTouchPoints>0&&!/Windows|CrOS/.test(n.userAgent), mn=Math.min(screen.width,screen.height), pc=t?mn>=600&&innerWidth>innerHeight:innerWidth>=1000; /* PC·가로 태블릿은 PC 화면, 휴대폰·세로 태블릿은 모바일 화면 */ window.open(pc?'/api/pc?p=class&apply=1':'/class?apply=1','_blank','noopener'); }]]]];
 var MNL={wait:'확정 대기',ask:'답변 대기',apply:'새 신청',low:'부족'};
 function lecTo(v){ S.lecFrom='main'; S.lecV=v; go('lec'); }
+function mnBy(n){ var f=null; MNG.forEach(function(g){ g[1].forEach(function(t){ if(t[1]===n) f=t[4]; }); }); return f; } /* 이름으로 찾아서 메뉴 순서를 바꿔도 맞게 감 */
 function mnGrid(){ return MNG.map(function(g,i){ return '<div class="mnH">'+g[0]+'</div><div class="mnG">'+g[1].map(function(t,j){ return '<button type="button" data-m="'+i+','+j+'"><i>'+t[0]+'</i><b>'+t[1]+'</b><small></small></button>'; }).join('')+'</div>'; }).join(''); }
 function mnSm(D){ return {today:'오늘 '+D.day.length+'건',ret:D.ret?D.ret+'명':'',vis:'오늘 '+D.vis.toLocaleString('ko-KR')+'명'}; }
 function mnNum(bx,D){ var sm=mnSm(D); bx.querySelectorAll('[data-m]').forEach(function(b){ var k=b.dataset.m.split(','), t=MNG[k[0]][1][k[1]], n=t[2]?D[t[2]]:0, e=b.querySelector('em'); if(e) e.remove(); if(n) b.insertAdjacentHTML('beforeend','<em>'+(n>99?'99+':n)+'</em>'); b.querySelector('small').textContent=n?MNL[t[2]]:sm[t[3]]||''; }); }
@@ -626,7 +627,7 @@ function mainFill(D){
   if(S.pc) return pcMainFill(D);
   var R=D.day, L=R.filter(function(r){ return r.status!=='완료'; });
   $('#mnTop').innerHTML='<button type="button" class="card mnT"><div class="row"><b class="grow">'+fmtDay(todayStr())+' 오늘 예약</b><b style="color:var(--pk)">'+R.length+'건 ›</b></div>'+(L.length?'<div style="margin-top:6px">'+L.slice(0,3).map(function(r){ return '<div class="mr"><b>'+timeOf(r.start_at)+'</b><span class="grow">'+esc(r.name)+' <span class="muted">'+esc(r.service||'')+'</span></span><span class="chip st-'+r.status+'">'+r.status+'</span></div>'; }).join('')+(L.length>3?'<div class="muted" style="padding-top:6px">외 '+(L.length-3)+'건 더 있어요</div>':'')+'</div>':'<div class="muted" style="margin-top:6px">'+(R.length?'오늘 예약을 모두 마쳤어요 👍':'오늘은 예약이 없어요')+'</div>')+'</button>';
-  $('#mnTop button').onclick=MNG[0][1][0][4];
+  $('#mnTop button').onclick=mnBy('예약');
   mnNum($('#view'),D);
 }
 /* 1분마다, 그리고 다른 앱에서 돌아왔을 때 숫자를 새로 셈 */
@@ -1689,7 +1690,7 @@ function dayRange(d){ return {from:d+'T00:00:00+09:00',to:addDays(d,1)+'T00:00:0
 function pcMain(){
   var v=$('#view'), T=todayStr(), fab=$('#fab'); $('#hsub').textContent=fmtDay(T); fab.classList.remove('hide'); fab.textContent='＋ 예약'; fab.onclick=function(){ S.day=todayStr(); resvSheet(null); };
   v.innerHTML='<div id="mnTop" class="pK"></div><div class="pG"><div class="pB"><h3>오늘 예약<button type="button" data-go="resv">예약 전체 ›</button></h3><div id="pDay"></div></div><div><div class="pB"><h3>새 문의<button type="button" data-go="ask">1:1 문의 ›</button></h3><div id="pAsk"></div></div><div class="pB"><h3>지금 보고 있는 페이지<button type="button" data-go="vis">방문자분석 ›</button></h3><div id="pLive"></div></div></div></div><div class="pB"><h3>리터치 안내할 손님<button type="button" data-go="ret">리터치 알림 ›</button></h3><div id="pRet" class="pCh"></div></div>';
-  var G={resv:MNG[0][1][0][4],ret:MNG[0][1][2][4],ask:MNG[2][1][0][4],vis:MNG[3][1][2][4]};
+  var G={resv:mnBy('예약'),ret:mnBy('리터치 알림'),ask:mnBy('1:1 문의'),vis:mnBy('방문자분석')};
   v.onclick=function(e){ var b=e.target.closest&&e.target.closest('[data-go]'); if(b&&G[b.dataset.go]&&S.tab==='main') G[b.dataset.go](); };
   var w='<p class="muted">불러오는 중…</p>', no=function(t){ return '<p class="muted" style="margin:6px 2px">'+t+'</p>'; }, put=function(id,h){ var e=$(id); if(e) e.innerHTML=h; return e; };
   ['#pDay','#pAsk','#pLive','#pRet'].forEach(function(i){ put(i,w); }); pcMainFill(S.mainD||{day:[],ask:'-',vis:'-'});
