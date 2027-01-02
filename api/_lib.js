@@ -254,7 +254,7 @@ async function fbMine(q, s) {
 async function askFor(q, s, lang) { const ck = phoneKey(s.phone); return ((await q(`SELECT id FROM asks WHERE ckey=$1 ORDER BY last_at DESC LIMIT 1`, [ck]))[0] || await askOpen(q, { s, ck }, lang, true)).id; }
 async function fbNew(q, s, b, translate) {
   if (s.fb_used >= s.fb) return 'used'; if (!(await tryCount(q, 'b:' + s.id, 10))) return 'many';
-  const text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000)), lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
+  const text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000)), lang = /^(en|vi|ja|th|zh-CN|zh-TW|es|hy)$/.test(String(b.lang || '')) ? b.lang : 'ko';
   if (!text) return 'txt'; // 글 없이 사진만 보내면 횟수를 쓰지 않음
   const ps = await fbPut(s.id, b.data, 1); if (!ps) return 'chk';
   const u = (await q(`UPDATE students SET fb_used=fb_used+1 WHERE id=$1 AND fb_used < fb RETURNING fb_used`, [s.id]))[0]; if (!u) { await blobDel(ps); return 'used'; }
@@ -407,7 +407,7 @@ async function askMine(req, st) {
 }
 async function askNew(req, res, b, translate) {
   if (b.web) return null; // 자동 등록 프로그램이 채우는 숨은 칸
-  const one = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000));
+  const one = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), text = hideCard(String(b.text || '').normalize('NFKC').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, b.st ? 3000 : 1000));
   if (!text) return 'chk';
   await ensureTables(); const q = await module.exports.db();
   if (!(await tryCount(q, 'q:' + ipKey(req), 10))) return 'many';

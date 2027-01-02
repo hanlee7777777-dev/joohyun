@@ -440,7 +440,7 @@ const A = {
   },
   async 'ask.count'(q) { await L.askWipe(q); await L.fbWipe(q); /* 6개월 지난 문의 자동 삭제 */ return (await q(`SELECT (SELECT count(*)::int FROM asks WHERE unread) + (SELECT count(*)::int FROM fb_reqs WHERE reply_at IS NULL) AS ask, (SELECT count(*)::int FROM applies p WHERE NOT EXISTS (SELECT 1 FROM asks a WHERE a.unread AND a.ckey = lower(p.phone))) AS apply`))[0]; },
   async 'ask.reply'(q, b) {
-    const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), a = (await q(`SELECT lang FROM asks WHERE id=$1`, [id]))[0];
+    const id = int(b.id), text = str(b.text, 3000), tr = str(b.tr, 6000), a = (await q(`SELECT lang FROM asks WHERE id=$1`, [id]))[0];
     if (!a) throw new Error('삭제된 문의예요'); if (!text) throw new Error('답변을 적어 주세요'); if (a.lang !== 'ko' && !tr) throw new Error('번역을 먼저 확인해 주세요');
     await q(`INSERT INTO ask_msgs(ask_id, who, text, tr) VALUES($1,'a',$2,$3)`, [id, text, a.lang === 'ko' ? null : tr]);
     await q(`UPDATE asks SET unread=FALSE, last_at=now() WHERE id=$1`, [id]); return { ok: true };
@@ -485,7 +485,7 @@ const A = {
     if (!r) throw new Error(d > 0 ? '남은 횟수가 없어요' : '아직 쓴 횟수가 없어요'); return r;
   },
   async 'fb.reply'(q, b) {
-    const id = int(b.id), text = str(b.text, 2000), tr = str(b.tr, 3000), f = (await q(`SELECT student_id, lang, reply_pics FROM fb_reqs WHERE id=$1`, [id]))[0];
+    const id = int(b.id), text = str(b.text, 3000), tr = str(b.tr, 6000), f = (await q(`SELECT student_id, lang, reply_pics FROM fb_reqs WHERE id=$1`, [id]))[0];
     if (!f) throw new Error('삭제된 피드백이에요'); if (!text) throw new Error('답변을 적어 주세요');
     let ps = f.reply_pics || []; if (Array.isArray(b.data) && b.data.length) { const n = await L.fbPut(f.student_id, b.data, 1); if (!n) throw new Error('사진을 읽을 수 없어요'); if (ps.length) { try { const { del } = await import('@vercel/blob'); await del(ps); } catch (e) {} } ps = n; }
     await q(`UPDATE fb_reqs SET reply=$2, reply_tr=$3, reply_pics=$4::jsonb, reply_at=now() WHERE id=$1`, [id, text, tr || null, JSON.stringify(ps)]); return { ok: true };
