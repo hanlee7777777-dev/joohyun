@@ -32,7 +32,10 @@ html.jhPC .jhToTop{left:auto!important;right:52px!important;bottom:26px!importan
 html.jhPC-class .pcTt b[hidden]{display:none}
 html.jhPC-class #m>*{margin-left:0!important;margin-right:0!important;box-sizing:border-box;min-width:0}
 /* 신청·로그인 화면: 모바일처럼 위에서 아래로 한 줄 (가운데 정렬) */
-html.jhPC-class #m:has(#af),html.jhPC-class #m:has(#f){max-width:860px;margin-left:auto!important;margin-right:auto!important}
+html.jhPC-class #m:has(#af)>*,html.jhPC-class #m:has(#f)>*{max-width:860px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+/* 위쪽 사진은 넘기지 않고 4장을 한 줄에 */
+html.jhPC-class #m>#sl{max-width:none!important;width:100%!important;margin-top:16px!important;margin-bottom:22px!important}html.jhPC-class #sl .e3Box{margin:0!important;padding-left:0!important;padding-right:0!important;max-width:none!important;width:auto!important;overflow:visible!important}html.jhPC-class #sl .e3Tr{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;overflow:visible!important;padding:6px 0 10px!important;margin:0!important;transform:none!important}html.jhPC-class #sl .e3Tr>[aria-hidden="true"],html.jhPC-class #sl .e3D{display:none!important}html.jhPC-class #sl .e3S{width:auto!important;max-width:none!important;flex:none!important;transform:none!important;margin:0!important}
+@media (max-width:1679px){html.jhPC-class #sl .e3S h3,html.jhPC-class #sl .e3S b,html.jhPC-class #sl .e3S strong,html.jhPC-class #sl .e3S .e3T>:first-child{font-size:18px!important;line-height:1.3!important;letter-spacing:-.6px!important}html.jhPC-class #sl .e3S .e3T>:not(:first-child),html.jhPC-class #sl .e3S p{font-size:13px!important;line-height:1.4!important;letter-spacing:-.3px}html.jhPC-class #sl .e3S .e3B{font-size:10.5px!important}html.jhPC-class #sl .e3S .e3T{left:0!important;right:0!important;padding-left:13px!important;padding-right:8px!important;padding-bottom:16px!important}html.jhPC-class #sl .e3S .e3T>*{max-width:none!important}}
 /* 노트북처럼 폭이 좁은 PC: 위쪽 메뉴가 두 줄로 꺾이지 않게 */
 html.jhPC .pcHd a{white-space:nowrap}
 @media (max-width:1439px){
